@@ -619,7 +619,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260920214000_exclude_reviewed_reference_rows_from_classification_alert.sql",
+        "kind": "outer_whitespace_only",
+        "live_line_count": 35,
+        "repository_line_count": 34
+      }
     },
     {
       "version": "20260920165305",
@@ -637,7 +643,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260920220000_add_zero_cost_rules_analysis_queue.sql",
+        "kind": "nontrivial_difference_requires_review",
+        "live_line_count": 83,
+        "repository_line_count": 49
+      }
     },
     {
       "version": "20260920170252",
@@ -817,7 +829,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260922112000_depth_primary_reconciliation_fo_gl_territories.sql",
+        "kind": "nontrivial_difference_requires_review",
+        "live_line_count": 29,
+        "repository_line_count": 113
+      }
     },
     {
       "version": "20260922110659",
@@ -1322,7 +1340,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260923065000_full_291x32_depth_control_plane.sql",
+        "kind": "nontrivial_difference_requires_review",
+        "live_line_count": 252,
+        "repository_line_count": 266
+      }
     },
     {
       "version": "20260924113211",
