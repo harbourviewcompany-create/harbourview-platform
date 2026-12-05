@@ -111,7 +111,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate pinned migration collision recovery
-        run: node --test tests/scripts/production-faithful-migration-replay.test.mjs tests/scripts/production-faithful-migration-replay-resolved-collisions.test.mjs
+        run: node --test tests/scripts/production-faithful-migration-replay.test.mjs tests/scripts/production-faithful-migration-replay-resolved-collisions.test.mjs tests/scripts/migration-ledger-manifest.test.mjs
       - name: Materialize isolated replay workspace and prove canonical history unchanged
         run: |
           set -euo pipefail
