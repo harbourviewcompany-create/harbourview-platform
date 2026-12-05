@@ -1872,6 +1872,12 @@
         "contains_data_mutation": true,
         "contains_ddl": true,
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      },
+      "recovered_archive": {
+        "path": "supabase/release-controls/recovered-migration-sources/20260925170419_progressive_depth_freshness_v2.sql",
+        "sha256": "12a7e72589b1caf56d80791909cef11d721c17ce762b8730bf661a9867724992",
+        "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
+        "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
       }
     },
     {
@@ -1901,6 +1907,12 @@
         "contains_data_mutation": true,
         "contains_ddl": true,
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      },
+      "recovered_archive": {
+        "path": "supabase/release-controls/recovered-migration-sources/20260925170448_progressive_depth_freshness_v2_fix.sql",
+        "sha256": "f83259e515dd7e82cd62b75c285762870b0aee9d7acac17fc692d23d6d29057b",
+        "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
+        "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
       }
     },
     {
@@ -1984,6 +1996,12 @@
         "contains_data_mutation": true,
         "contains_ddl": true,
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      },
+      "recovered_archive": {
+        "path": "supabase/release-controls/recovered-migration-sources/20260925205325_optimize_full_depth_adjudication_promotion_v2.sql",
+        "sha256": "3cfdd5087f87389af11a943989c253d9da26b5e91d4d34fa67e328c2fd31ceed",
+        "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
+        "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
       }
     },
     {
@@ -2009,6 +2027,12 @@
         "contains_data_mutation": false,
         "contains_ddl": false,
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      },
+      "recovered_archive": {
+        "path": "supabase/release-controls/recovered-migration-sources/20260925205338_full_depth_adjudication_promotion_cron_20260925.sql",
+        "sha256": "a4fe3e7ed8235de28d88a202351429ac992870574be4d0a388173bcb9f0199a9",
+        "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
+        "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
       }
     },
     {
@@ -2039,6 +2063,12 @@
         "contains_data_mutation": false,
         "contains_ddl": true,
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      },
+      "recovered_archive": {
+        "path": "supabase/release-controls/recovered-migration-sources/20260925230134_20260925190000_repair_full_depth_contract_version_normalization.sql",
+        "sha256": "2e13a66c97d0a158b59d230ae4e74bf7eef1a577829300615e6210ed920ec152",
+        "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
+        "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
       }
     },
     {
@@ -2088,6 +2118,12 @@
         "contains_data_mutation": true,
         "contains_ddl": true,
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      },
+      "recovered_archive": {
+        "path": "supabase/release-controls/recovered-migration-sources/20260925233444_20260925200000_full_depth_optimization_control_plane.sql",
+        "sha256": "f379d96779a9e84137fa416ad4c209d6aa45e19d832b03ceae7053a9fd0a8baa",
+        "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
+        "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
       }
     },
     {
@@ -2116,6 +2152,12 @@
         "contains_data_mutation": true,
         "contains_ddl": true,
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      },
+      "recovered_archive": {
+        "path": "supabase/release-controls/recovered-migration-sources/20260925233603_20260925203000_full_depth_document_processing_layer.sql",
+        "sha256": "0271b4303236787427eb59620978d9a4eeedaa7560b3d88a45df655e0c1b7805",
+        "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
+        "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
       }
     }
   ],
