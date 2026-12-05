@@ -1,5 +1,5 @@
 {
-  "status": "INCOMPLETE_REFERENCE_SCREENING",
+  "status": "REFERENCE_SCREEN_COMPLETE_SEMANTIC_RECONCILIATION_OPEN",
   "baseline": "f7e92568",
   "scope": "read-only exact version presence; text references do not establish semantic equivalence or release authorization",
   "repository_files": 1253,
@@ -37,7 +37,13 @@
     "supabase/release-controls/migration-live-version-equivalences.json",
     "supabase/release-controls/p0-identity-org-context-activation.json",
     "supabase/release-controls/pending-production-migration-decisions.json",
-    "supabase/release-controls/pending-production-migration-integrity.json"
+    "supabase/release-controls/pending-production-migration-integrity.json",
+    "supabase/release-controls/pr1690-regulatory-tier-activation.json",
+    "supabase/release-controls/production-database-environment-evidence.json",
+    "supabase/release-controls/production-migration-reconciliation-20260912.json",
+    "supabase/release-controls/production-only-migration-source-attestation-20260925.json",
+    "supabase/release-controls/release-closure-migration-classification-20260814.json",
+    "supabase/release-controls/withdrawn-baseline-migrations.json"
   ],
   "entries": [
     {
@@ -48,8 +54,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -59,8 +70,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -70,8 +86,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -81,8 +102,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -92,8 +118,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -103,8 +134,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -114,8 +150,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -125,8 +166,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -136,8 +182,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -147,8 +198,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -158,8 +214,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -169,8 +230,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -180,8 +246,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -191,8 +262,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -202,8 +278,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -213,8 +294,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -224,8 +310,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -235,8 +326,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -246,8 +342,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -257,8 +358,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -268,8 +374,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -279,8 +390,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -290,8 +406,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -301,8 +422,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -312,8 +438,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -323,8 +454,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -334,8 +470,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -345,8 +486,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -356,8 +502,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -367,8 +518,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -378,8 +534,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -389,8 +550,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -400,8 +566,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -411,8 +582,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -422,8 +598,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -433,8 +614,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -445,8 +631,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -457,8 +648,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -469,8 +665,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -481,8 +682,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -493,8 +699,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -505,8 +716,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -517,8 +733,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -528,8 +749,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -540,8 +766,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -552,8 +783,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -563,8 +799,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -575,8 +816,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -586,8 +832,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -598,8 +849,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -610,8 +866,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -622,8 +883,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -634,8 +900,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -646,8 +917,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -658,8 +934,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -669,8 +950,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -681,8 +967,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -692,8 +983,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -704,8 +1000,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -716,8 +1017,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -728,8 +1034,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -740,8 +1051,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -752,8 +1068,13 @@
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -763,8 +1084,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -774,8 +1100,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -785,8 +1116,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -796,8 +1132,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -806,8 +1147,13 @@
         "20260804235500_fix_source_import_batch_function.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -817,8 +1163,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -828,8 +1179,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -839,8 +1195,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -850,7 +1211,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -860,7 +1225,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -870,7 +1239,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -880,8 +1253,13 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/pending-production-migration-decisions.json"
-      ]
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -891,7 +1269,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -901,7 +1283,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -910,8 +1296,13 @@
         "20260810223000_source_expansion_wave1_structured_authorities.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -920,8 +1311,13 @@
         "20260811140000_seed_jurisdictions_identity_from_countries.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -931,7 +1327,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -941,7 +1341,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -951,7 +1355,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -961,7 +1369,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -971,7 +1383,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -981,7 +1397,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -990,8 +1410,13 @@
         "20260814124500_release_closure_security_hardening.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/release-closure-migration-classification-20260814.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1001,7 +1426,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1011,7 +1440,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1021,7 +1454,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1031,7 +1468,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1041,7 +1482,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1051,7 +1496,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1061,7 +1510,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1071,7 +1524,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1081,7 +1538,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1091,7 +1552,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1101,7 +1566,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1111,7 +1580,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1121,7 +1594,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1131,7 +1608,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1141,7 +1622,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1151,7 +1636,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1161,7 +1650,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1171,7 +1664,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1181,7 +1678,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1191,7 +1692,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1201,7 +1706,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1211,7 +1720,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1221,7 +1734,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1231,7 +1748,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1241,7 +1762,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1251,7 +1776,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1261,7 +1790,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1271,7 +1804,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1281,7 +1818,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1291,7 +1832,11 @@
       ],
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1299,7 +1844,11 @@
       "files": [
         "20260919190000_optimize_talent_candidate_rls_and_function_search_path.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1307,7 +1856,11 @@
       "files": [
         "20260920063000_add_missing_digest_foreign_key_indexes.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1315,7 +1868,11 @@
       "files": [
         "20260920064000_optimize_signals_search_and_reviewed_feed.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1323,7 +1880,11 @@
       "files": [
         "20260920065000_optimize_source_registry_and_entity_job_queues.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1331,7 +1892,11 @@
       "files": [
         "20260920190000_optimize_source_snapshot_and_import_lookup.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1339,7 +1904,11 @@
       "files": [
         "20260920193000_optimize_pipeline_pending_work_indexes.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1347,7 +1916,11 @@
       "files": [
         "20260920195000_optimize_source_failure_quarantine_lookup.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1355,7 +1928,11 @@
       "files": [
         "20260920200000_optimize_import_promotion_queue.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1363,7 +1940,11 @@
       "files": [
         "20260920201000_optimize_digest_alert_and_snapshot_queue_indexes.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1371,7 +1952,11 @@
       "files": [
         "20260920202000_optimize_signal_promotion_and_digest_candidate_scans.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1379,7 +1964,11 @@
       "files": [
         "20260920203000_optimize_dedup_pending_target_scan.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1387,7 +1976,11 @@
       "files": [
         "20260920204000_optimize_entity_label_lookup.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1395,7 +1988,11 @@
       "files": [
         "20260920205000_optimize_gemini_embedding_queue_scan.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1403,7 +2000,11 @@
       "files": [
         "20260920210000_recover_orphaned_gemini_embedding_jobs.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1411,7 +2012,11 @@
       "files": [
         "20260920212000_harden_gemini_embedding_quota_and_concurrency.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1419,7 +2024,11 @@
       "files": [
         "20260920213000_fix_pipeline_alert_false_positives.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1427,7 +2036,11 @@
       "files": [
         "20260920214000_exclude_reviewed_reference_rows_from_classification_alert.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1435,7 +2048,11 @@
       "files": [
         "20260920220000_add_zero_cost_rules_analysis_queue.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1445,7 +2062,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1455,7 +2076,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1463,7 +2088,11 @@
       "files": [
         "20260920224000_clean_deadline_rule_metadata.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1473,7 +2102,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1481,7 +2114,11 @@
       "files": [
         "20260922104500_primary_us_jurisdiction_depth_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1489,7 +2126,11 @@
       "files": [
         "20260922104700_primary_vanuatu_nauru_sources.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1497,7 +2138,11 @@
       "files": [
         "20260922104900_primary_wyoming_wisconsin_greenland_sources.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1505,7 +2150,11 @@
       "files": [
         "20260922105500_verified_pathway_calendar_layer.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1513,7 +2162,11 @@
       "files": [
         "20260922110000_jurisdiction_dimension_coverage.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1521,7 +2174,11 @@
       "files": [
         "20260922112000_depth_primary_reconciliation_fo_gl_territories.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1529,7 +2186,11 @@
       "files": [
         "20260922113000_jurisdiction_depth_integrity_view.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1539,7 +2200,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1549,7 +2214,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1559,7 +2228,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1569,7 +2242,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1579,7 +2256,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1589,7 +2270,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1597,7 +2282,11 @@
       "files": [
         "20260922123500_record_kp_primary_source_block.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1605,7 +2294,11 @@
       "files": [
         "20260922124000_primary_cg_law30_2025_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1613,7 +2306,11 @@
       "files": [
         "20260922164500_primary_netherlands_closed_chain_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1621,7 +2318,11 @@
       "files": [
         "20260922165000_primary_netherlands_format_rules.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1629,7 +2330,11 @@
       "files": [
         "20260922190000_primary_gt_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1637,7 +2342,11 @@
       "files": [
         "20260922190500_primary_gy_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1645,7 +2354,11 @@
       "files": [
         "20260922191500_primary_ki_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1653,7 +2366,11 @@
       "files": [
         "20260922192000_primary_gh_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1661,7 +2378,11 @@
       "files": [
         "20260922220000_primary_us_va_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1669,7 +2390,11 @@
       "files": [
         "20260922230000_full_depth_intelligence_contract.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1677,7 +2402,11 @@
       "files": [
         "20260922233000_full_depth_dimension_state_matrix.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1685,7 +2414,11 @@
       "files": [
         "20260922234500_full_depth_dimension_source_registry.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1693,7 +2426,11 @@
       "files": [
         "20260922240000_full_depth_structured_backing_models.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1701,7 +2438,11 @@
       "files": [
         "20260923001000_full_depth_dynamic_evaluator.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1709,7 +2450,11 @@
       "files": [
         "20260923003000_authority_evidence_tranche_001.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1717,7 +2462,11 @@
       "files": [
         "20260923010000_authority_evidence_tranche_002.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1725,7 +2474,11 @@
       "files": [
         "20260923013000_authority_evidence_tranche_003.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1733,7 +2486,11 @@
       "files": [
         "20260923020000_authority_evidence_tranche_004.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1741,7 +2498,11 @@
       "files": [
         "20260923023000_authority_evidence_tranche_005.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1749,7 +2510,11 @@
       "files": [
         "20260923030000_evidence_architecture_hardening_001.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1757,7 +2522,11 @@
       "files": [
         "20260923033000_evidence_snapshot_gate_002.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1765,7 +2534,11 @@
       "files": [
         "20260923034000_evidence_architecture_hardening_003.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1773,7 +2546,11 @@
       "files": [
         "20260923040000_evidence_architecture_hardening_004.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1781,7 +2558,11 @@
       "files": [
         "20260923040500_primary_kz_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1789,7 +2570,11 @@
       "files": [
         "20260923041000_evidence_architecture_hardening_005.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1797,7 +2582,11 @@
       "files": [
         "20260923042000_evidence_architecture_hardening_006.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1808,7 +2597,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1816,7 +2609,11 @@
       "files": [
         "20260923043001_kz_pathway_calendar_format_depth.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1824,7 +2621,11 @@
       "files": [
         "20260923044500_lt_primary_regulatory_depth.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1832,7 +2633,11 @@
       "files": [
         "20260923051000_mu_primary_medicinal_cannabis_depth.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1840,7 +2645,11 @@
       "files": [
         "20260923052500_md_primary_hemp_depth.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1849,7 +2658,11 @@
         "20260923060000_jurisdiction_evidence_depth_291.sql",
         "20260923060000_primary_om_law67_2026_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1857,7 +2670,11 @@
       "files": [
         "20260923060001_primary_om_law67_2026_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1865,7 +2682,11 @@
       "files": [
         "20260923061000_primary_lv_law_2026_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1873,7 +2694,11 @@
       "files": [
         "20260923062000_primary_qa_law9_1987_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1884,7 +2709,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1892,7 +2721,11 @@
       "files": [
         "20260923063001_primary_me_drug_control_2026.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1900,7 +2733,11 @@
       "files": [
         "20260923063500_primary_qa_calendar_effective_date.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1909,7 +2746,11 @@
         "20260923064000_full_depth_ne_pw_sb_st.sql",
         "20260923064000_reconcile_snapshot_depth_automatically.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1917,7 +2758,11 @@
       "files": [
         "20260923064500_kp_source_registry_discovery.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1926,7 +2771,11 @@
         "20260923065000_full_291x32_depth_control_plane.sql",
         "20260923065000_full_depth_tn_to.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1937,7 +2786,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1945,7 +2798,11 @@
       "files": [
         "20260923070001_primary_kw_ly_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1953,7 +2810,11 @@
       "files": [
         "20260923072000_primary_mc_cannabis_control_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1961,7 +2822,11 @@
       "files": [
         "20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1969,7 +2834,11 @@
       "files": [
         "20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1977,7 +2846,11 @@
       "files": [
         "20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1985,7 +2858,11 @@
       "files": [
         "20260923081500_reconcile_adjudicated_evidence_into_291x32_matrix.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -1993,7 +2870,11 @@
       "files": [
         "20260923083000_primary_om_law67_2026_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2001,7 +2882,11 @@
       "files": [
         "20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2009,7 +2894,11 @@
       "files": [
         "20260923101500_primary_evidence_batch_sg_za.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2017,7 +2906,11 @@
       "files": [
         "20260923103000_primary_evidence_batch_sg_za_citations.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2025,7 +2918,11 @@
       "files": [
         "20260923110000_primary_evidence_batch_th_jp_nz.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2033,7 +2930,11 @@
       "files": [
         "20260923113000_primary_evidence_batch_au_ma_ls.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2041,7 +2942,11 @@
       "files": [
         "20260923120000_signal_engine_autonomy_foundations.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2049,7 +2954,11 @@
       "files": [
         "20260923124500_primary_evidence_batch_br_co.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2057,7 +2966,11 @@
       "files": [
         "20260923130000_authoritative_full_depth_capture_queue.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2065,7 +2978,11 @@
       "files": [
         "20260923131000_authoritative_full_depth_evidence_store.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2073,7 +2990,11 @@
       "files": [
         "20260923131500_primary_pathway_depth_br_co.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2081,7 +3002,11 @@
       "files": [
         "20260923134500_primary_pathway_depth_ar_jm.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2089,7 +3014,11 @@
       "files": [
         "20260923140000_signal_autonomy_columns_and_decision_log.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2097,7 +3026,11 @@
       "files": [
         "20260923143000_harden_primary_evidence_br_co_ar_jm.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2105,7 +3038,11 @@
       "files": [
         "20260923150000_primary_evidence_batch_pe_uy.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2113,7 +3050,11 @@
       "files": [
         "20260923153000_primary_evidence_batch_cl_ec.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2121,7 +3062,11 @@
       "files": [
         "20260923160000_source_yield_metrics.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2132,7 +3077,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2140,7 +3089,11 @@
       "files": [
         "20260924073001_primary_sn_drug_code_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2148,7 +3101,11 @@
       "files": [
         "20260924083000_primary_sg_mda_2026_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2158,7 +3115,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2166,7 +3127,11 @@
       "files": [
         "20260924130001_full_depth_v2_capture_control_plane.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2176,7 +3141,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2184,7 +3153,11 @@
       "files": [
         "20260924133000_reconcile_291x32_coverage_states.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2192,7 +3165,11 @@
       "files": [
         "20260924140000_safe_291x32_contract_reconciliation.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2202,7 +3179,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2212,7 +3193,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2222,7 +3207,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2232,7 +3221,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2242,7 +3235,11 @@
         "20260925060000_harden_full_depth_dimension_contract_rls.sql",
         "20260925060000_primary_kg_law69_2024_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2252,7 +3249,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2262,7 +3263,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2271,8 +3276,13 @@
         "20260925072000_fix_structured_adjudication_tier_source_binding.sql"
       ],
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2280,7 +3290,11 @@
       "files": [
         "20260925081500_primary_vu_hemp_medical_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2288,7 +3302,11 @@
       "files": [
         "20260925090000_primary_ml_law83_14_enrichment.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2297,8 +3315,13 @@
         "20260925115700_structured_adjudication_pipeline_table_rls.sql"
       ],
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2306,7 +3329,11 @@
       "files": [
         "20260925120500_bind_angola_primary_legal_source.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2314,7 +3341,11 @@
       "files": [
         "20260925130000_progressive_depth_cycle_v1.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2322,7 +3353,11 @@
       "files": [
         "20260925180000_hv_promote_signals_title_gate_reconcile.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2330,7 +3365,11 @@
       "files": [
         "20260925190000_progressive_depth_cycle_batch_tuning.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2340,7 +3379,11 @@
       ],
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2348,7 +3391,11 @@
       "files": [
         "20260925210000_publish_heatmap_national_tranche2.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2356,7 +3403,11 @@
       "files": [
         "20260925220000_rehydrate_heatmap_us_ca_au_de.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2364,7 +3415,11 @@
       "files": [
         "20260926032000_repair_fo_gl_regulatory_evidence_fk.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2372,7 +3427,11 @@
       "files": [
         "20260926230000_expose_legacy_tier_fields_on_api_countries.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2382,7 +3441,11 @@
       ],
       "references": [
         "supabase/release-controls/globe-client-error-observability-production-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "repository_only",
@@ -2390,7 +3453,11 @@
       "files": [
         "20261011152500_cannabis_export_workspace.sql"
       ],
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "repository_file_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2402,8 +3469,13 @@
         "supabase/release-controls/historical-remote-migration-attestations.json",
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2415,8 +3487,13 @@
         "supabase/release-controls/historical-remote-migration-attestations.json",
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
         "supabase/release-controls/pending-production-migration-decisions.json",
-        "supabase/release-controls/pending-production-migration-integrity.json"
-      ]
+        "supabase/release-controls/pending-production-migration-integrity.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2426,7 +3503,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2436,7 +3517,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2446,7 +3531,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2456,7 +3545,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2466,7 +3559,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2476,7 +3573,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2486,7 +3587,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2496,7 +3601,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2506,7 +3615,11 @@
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json",
         "supabase/release-controls/p0-identity-org-context-activation.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2515,133 +3628,209 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-live-version-equivalences.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920023351",
       "name": "optimize_talent_candidate_rls_and_function_search_path",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920102919",
       "name": "add_missing_digest_foreign_key_indexes",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920103012",
       "name": "optimize_signals_search_and_reviewed_feed",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "schema_or_contract",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920103108",
       "name": "optimize_source_registry_and_entity_job_queues",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920110321",
       "name": "optimize_source_snapshot_and_import_lookup",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920111137",
       "name": "optimize_pipeline_pending_work_indexes",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920114307",
       "name": "optimize_source_failure_quarantine_lookup",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920115632",
       "name": "optimize_import_promotion_queue",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920121528",
       "name": "optimize_digest_alert_and_snapshot_queue_indexes",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920125853",
       "name": "optimize_signal_promotion_and_digest_candidate_scans",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920131840",
       "name": "optimize_dedup_pending_target_scan",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920132048",
       "name": "optimize_entity_label_lookup",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920133006",
       "name": "optimize_gemini_embedding_queue_scan",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920140938",
       "name": "recover_orphaned_gemini_embedding_jobs",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920142018",
       "name": "harden_gemini_embedding_quota_and_concurrency",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920155245",
       "name": "fix_pipeline_alert_false_positives",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920155419",
       "name": "exclude_reviewed_reference_rows_from_classification_alert",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260920165305",
       "name": "add_zero_cost_rules_analysis_queue",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2649,8 +3838,13 @@
       "name": "harden_zero_cost_rules_analysis_batch",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2659,7 +3853,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2668,7 +3866,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2677,7 +3879,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2685,8 +3891,13 @@
       "name": "jurisdiction_data_depth_subnational_source_alignment_v2",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2694,8 +3905,13 @@
       "name": "backfill_jurisdiction_depth_research_queue",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2703,8 +3919,13 @@
       "name": "seed_verified_subnational_regulatory_sources_v2",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2712,8 +3933,13 @@
       "name": "seed_ontario_regulatory_source",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2721,22 +3947,35 @@
       "name": "jurisdiction_data_depth_task_queue",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260922110533",
       "name": "depth_primary_reconciliation_fo_gl_territories",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260922110659",
       "name": "jurisdiction_depth_integrity_view",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2745,7 +3984,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2754,7 +3997,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2763,7 +4010,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2772,7 +4023,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2781,7 +4036,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2790,7 +4049,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2798,8 +4061,13 @@
       "name": "refresh_authoritative_cannabis_source_endpoints_20260922",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2807,8 +4075,13 @@
       "name": "activate_refreshed_authoritative_cannabis_sources_20260922",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2816,8 +4089,13 @@
       "name": "refine_australia_odc_authority_endpoint_20260922",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2825,8 +4103,13 @@
       "name": "activate_canadian_provincial_authority_sources_20260922",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2834,8 +4117,13 @@
       "name": "refresh_canadian_retail_authority_endpoints_20260922",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2843,8 +4131,13 @@
       "name": "refresh_italy_cannabis_authority_endpoint_20260922",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2852,8 +4145,13 @@
       "name": "bind_official_primary_source_hashes_nl_de_by_20260922",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2861,8 +4159,13 @@
       "name": "refresh_current_cannabis_authority_endpoints_20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2870,8 +4173,13 @@
       "name": "20260923012000_source_engine_continuous_worker_timeout_fix",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2879,8 +4187,13 @@
       "name": "refresh-current-authority-endpoints-ag-bs-ch-dk-md-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2888,8 +4201,13 @@
       "name": "align-ag-current-enacted-cannabis-act-endpoint-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2897,8 +4215,13 @@
       "name": "align-target-authority-pages-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2906,8 +4229,13 @@
       "name": "bind-fresh-ch-dk-bs-md-authority-evidence-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2915,8 +4243,13 @@
       "name": "align-primary-hashes-to-fresh-authority-evidence-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2924,8 +4257,13 @@
       "name": "restore-ag-legislation-fetch-endpoint-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2933,8 +4271,13 @@
       "name": "refresh-illinois-authority-endpoint-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2942,8 +4285,13 @@
       "name": "bind-illinois-first-party-evidence-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -2951,50 +4299,79 @@
       "name": "bind-vermont-first-party-cannabis-evidence-20260923",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260924112808",
       "name": "full_depth_intelligence_contract",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260924112814",
       "name": "jurisdiction_evidence_depth_291",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260924113009",
       "name": "full_291x32_depth_control_plane",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260924113211",
       "name": "backfill_291x32_matrix_state",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260924113301",
       "name": "reconcile_291x32_coverage_states",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260924122558",
       "name": "safe_291x32_contract_reconciliation",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3003,7 +4380,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3012,7 +4393,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3021,7 +4406,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3030,7 +4419,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3039,7 +4432,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3048,7 +4445,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3057,7 +4458,11 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3065,8 +4470,13 @@
       "name": "full_depth_capture_invocation_logs",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3074,8 +4484,13 @@
       "name": "full_depth_capture_dispatcher",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3083,8 +4498,13 @@
       "name": "full_depth_capture_dispatcher_url",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3092,8 +4512,13 @@
       "name": "20260925115700_structured_adjudication_pipeline_table_rls",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3101,8 +4526,13 @@
       "name": "20260925072000_full_depth_authority_source_bindings",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3110,8 +4540,13 @@
       "name": "20260925073000_full_depth_dimension_adjudication_engine",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3119,8 +4554,13 @@
       "name": "requeue_full_depth_provider_failures_and_accelerate_authority_discovery",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3128,8 +4568,13 @@
       "name": "promote_verified_discovered_authority_sources_and_bind_full_depth_v2",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3137,8 +4582,13 @@
       "name": "repair_discovered_authority_primary_source_class_mapping",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3146,8 +4596,13 @@
       "name": "repair_discovered_authority_primary_source_one_per_jurisdiction",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3155,8 +4610,13 @@
       "name": "secure_full_depth_provider_secret_accessor",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3164,8 +4624,13 @@
       "name": "expand_full_depth_google_provider_key_fallbacks",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3173,8 +4638,13 @@
       "name": "add_full_depth_google_key_pool_accessor",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "security_or_identity",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3182,8 +4652,13 @@
       "name": "fix_full_depth_applicability_provenance_trigger",
       "statement_count": 1,
       "references": [
-        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
@@ -3192,70 +4667,127 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
-      ]
+      ],
+      "reference_status": "text_reference_only",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925170419",
       "name": "progressive_depth_freshness_v2",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925170448",
       "name": "progressive_depth_freshness_v2_fix",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925170555",
       "name": "progressive_depth_cycle_v1",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925183217",
       "name": "progressive_depth_cycle_batch_tuning",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925205325",
       "name": "optimize_full_depth_adjudication_promotion_v2",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "data_or_evidence",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925205338",
       "name": "full_depth_adjudication_promotion_cron_20260925",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "pipeline_or_operational",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925230134",
       "name": "20260925190000_repair_full_depth_contract_version_normalization",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925233444",
       "name": "20260925200000_full_depth_optimization_control_plane",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     },
     {
       "side": "live_only",
       "version": "20260925233603",
       "name": "20260925203000_full_depth_document_processing_layer",
       "statement_count": 1,
-      "references": []
+      "references": [],
+      "reference_status": "no_text_reference",
+      "provisional_domain": "other_or_manual_review",
+      "source_status": "live_ledger_sql_present",
+      "semantic_status": "unresolved_requires_body_effect_comparison"
     }
-  ]
+  ],
+  "classification_method": "All 18 top-level JSON release control manifests, exact 14 digit tokens and migration filename prefixes; broad textual matches can be incidental; domain inferred from filenames/ledger names and NOT verified SQL effects. Do not treat a reference or provisional classification as authorization or semantic reconciliation.",
+  "unreferenced_counts": {
+    "repository_only": 105,
+    "live_only": 35
+  },
+  "unreferenced_breakdown": {
+    "repository_only/security_or_identity/repository_file_present": 12,
+    "repository_only/schema_or_contract/repository_file_present": 4,
+    "repository_only/pipeline_or_operational/repository_file_present": 14,
+    "repository_only/data_or_evidence/repository_file_present": 59,
+    "repository_only/other_or_manual_review/repository_file_present": 16,
+    "live_only/security_or_identity/live_ledger_sql_present": 1,
+    "live_only/schema_or_contract/live_ledger_sql_present": 2,
+    "live_only/pipeline_or_operational/live_ledger_sql_present": 12,
+    "live_only/data_or_evidence/live_ledger_sql_present": 7,
+    "live_only/other_or_manual_review/live_ledger_sql_present": 13
+  }
 }
