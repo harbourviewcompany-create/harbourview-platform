@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   planHV002RecoveredDepthSources,
   planHV002EvidenceRecovery,
+  planHV002TuvaluReferenceRepair,
   planReplayContentPatches,
   planReplayExclusions,
   planReplayLiveVersionShadows,
@@ -644,4 +645,16 @@ test('HV-002 seven recovered depth sources match live fingerprints and stay outs
     assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),row.git_blob_sha)
     assert.ok(!migrationFiles.some(file => file.startsWith(row.version+'_')))
   }
+})
+
+
+test('HV-002 Tuvalu pathway uses isolated country identity, rejects altered source and retains FK', () => {
+  const readFile = file => fs.readFileSync(path.join(root,'supabase/migrations',file))
+  const r = planHV002TuvaluReferenceRepair({migrationFiles,readFile})
+  assert.ok(r)
+  assert.match(r.content,/select id into strict v_country_id from public\.countries where iso_alpha2='TV'/)
+  assert.match(r.content,/values\(v_country_id,'TV',/)
+  assert.doesNotMatch(r.content,/39d4e117-d0ae-4669-8f0c-b631afee0ef1/)
+  assert.match(r.content,/returning id into pid/)
+  assert.throws(()=>planHV002TuvaluReferenceRepair({migrationFiles,readFile:file=>Buffer.concat([readFile(file),Buffer.from('tampered')])}),/migration hash mismatch/)
 })
