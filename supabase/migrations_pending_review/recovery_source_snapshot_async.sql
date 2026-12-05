@@ -40,7 +40,7 @@ begin
   for src in
     select sr.id, sr.source_url, sr.source_name
     from public.source_registry sr
-    where sr.is_active and sr.crawl_allowed
+    where sr.is_active and sr.crawl_allowed and not sr.requires_auth
       and sr.source_url ~* '^https?://'
       and sr.next_crawl_at <= now()
       and not exists (select 1 from hv_capture_internal.requests q where q.source_id=sr.id)
@@ -102,7 +102,7 @@ begin
     completed_at := clock_timestamp();
     select * into source from public.source_registry where id=req.source_id for update;
     -- A disabled, changed or withdrawn source must not be promoted by an in-flight request.
-    if not found or not source.is_active or not source.crawl_allowed
+    if not found or not source.is_active or not source.crawl_allowed or source.requires_auth
        or source.source_url is distinct from req.source_url then
       delete from hv_capture_internal.requests where source_id=req.source_id;
       continue;
