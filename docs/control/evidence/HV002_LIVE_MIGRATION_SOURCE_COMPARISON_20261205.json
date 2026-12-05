@@ -433,6 +433,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 8,
         "repository_line_count": 16
+      },
+      "semantic_review": {
+        "assessment": "formatting_candidate_not_yet_manifest_alias",
+        "detail": "Manual statement inspection shows the same three CREATE INDEX IF NOT EXISTS names, column expressions and partial predicates; current live pg_indexes confirms all three index definitions. Require reproducible isolated parser/catalog equivalence before pinning.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -553,6 +559,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 61,
         "repository_line_count": 53
+      },
+      "semantic_review": {
+        "assessment": "formatting_candidate_security_review_required",
+        "detail": "Both hv_embed_harvest bodies retire jobs without net._http_response and harvest successful vectors. Internal whitespace and comments differ. Pending-versus-orphaned requests are not distinguished; preserve exact source and verify queued/in-flight/expired response behavior before adopting either.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -577,6 +589,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 117,
         "repository_line_count": 61
+      },
+      "semantic_review": {
+        "assessment": "formatting_candidate_security_review_required",
+        "detail": "Both source bodies define harvest and dispatch with a quota cooldown, advisory lock, one-in-flight rule and dispatch budget. Source contains credential accessor and network call; no raw body exported. Need complete parser/body and behavioral comparison, including pending queue lifecycle and failure status.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -649,6 +667,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 83,
         "repository_line_count": 49
+      },
+      "semantic_review": {
+        "assessment": "substantive_behavioral_difference",
+        "detail": "Live default batch 500, upper bound 1000, regex text cleanup and summary selection differ from repository default/cap 50 and summary-prefix handling. Both restrict execute to service_role. Do not treat as alias; compare later versions and intentional quality/batch contract.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -835,6 +859,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 29,
         "repository_line_count": 113
+      },
+      "semantic_review": {
+        "assessment": "substantive_data_mutation_difference",
+        "detail": "Repository includes an explicit active regulatory-evidence UPDATE for FO/GL absent in live body; claim/pathway and source payloads need row-key-level verification. Historical data only; do not execute against live.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -1346,6 +1376,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 252,
         "repository_line_count": 266
+      },
+      "semantic_review": {
+        "assessment": "substantive_contract_and_acl_difference",
+        "detail": "Live matrix excludes analyst synthesis and uses PUBLIC select policy; repo initially includes jurisdiction_intelligence and different RLS timing. Prior live aggregate verified 291 jurisdictions, 32 dimensions, 9312 rows and no extra dimension. Preserve exact contract invariant; no equivalence.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -1370,6 +1406,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 51,
         "repository_line_count": 71
+      },
+      "semantic_review": {
+        "assessment": "substantive_matrix_transition_difference",
+        "detail": "Live relabels existing v1 dimensions/state to v2; repository uses a temporary SECURITY DEFINER backfill, inserts missing matrix rows, disables/re-enables RLS and asserts 291/9312. Not equivalent; transition and ACL contracts need fixture verification.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -1414,6 +1456,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 67,
         "repository_line_count": 114
+      },
+      "semantic_review": {
+        "assessment": "formatting_and_diagnostic_candidate",
+        "detail": "Both remove the extra jurisdiction_intelligence dimension, copy missing v1 rows to v2, delete v1 rows, fill gaps and assert counts; exception strings and internal whitespace/comment layout differ. Require isolated success/failure contract before alias.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -1877,6 +1925,12 @@
         "kind": "nontrivial_difference_requires_review",
         "live_line_count": 41,
         "repository_line_count": 82
+      },
+      "semantic_review": {
+        "assessment": "composite_migration_not_one_to_one",
+        "detail": "Live defines progressive cycle and cron; repository additionally defines freshness function, combining several historical live changes. Need compare the two recovered freshness versions and later supersession before treating as coverage; no cron activation.",
+        "status": "manual_source_comparison_not_certified",
+        "release_authorization": false
       }
     },
     {
@@ -2064,5 +2118,154 @@
         "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
       }
     }
-  ]
+  ],
+  "current_function_acl_observation": {
+    "scope": "Read-only catalog, no invocation; separate from historical source comparison",
+    "rows": [
+      {
+        "schema": "intelligence_ops",
+        "proname": "enqueue_full_depth_work",
+        "args": "p_work_type text, p_limit integer",
+        "security_definer": true,
+        "settings": [
+          "search_path=public, intelligence_ops, pg_catalog"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": false,
+        "definition_sha256": "6e7682ff5b54783c5411f78665ab16fb7dc152be2e83bed244d1b88619b79240"
+      },
+      {
+        "schema": "intelligence_ops",
+        "proname": "lease_full_depth_work",
+        "args": "p_work_type text, p_worker_id text, p_limit integer, p_lease_seconds integer",
+        "security_definer": true,
+        "settings": [
+          "search_path=public, intelligence_ops, pg_catalog"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": false,
+        "definition_sha256": "34447109e54ed60f683b201c5beb0b3f821a5e76cc73d3609c0fa8e174e22bab"
+      },
+      {
+        "schema": "intelligence_ops",
+        "proname": "materialize_full_depth_document_chunks",
+        "args": "p_limit integer",
+        "security_definer": true,
+        "settings": [
+          "search_path=public, intelligence_ops, extensions, pg_catalog"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": false,
+        "definition_sha256": "61bb0503c2e03182e36c07728e48b8732fdb91e6db60e95f792f07d4f08fd88d"
+      },
+      {
+        "schema": "intelligence_ops",
+        "proname": "requeue_expired_full_depth_work",
+        "args": "",
+        "security_definer": true,
+        "settings": [
+          "search_path=public, intelligence_ops, pg_catalog"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": false,
+        "definition_sha256": "aff21740fb31f3719ec1a30ae8a2141119f3ceea5c6256860f866ca976a1f521"
+      },
+      {
+        "schema": "public",
+        "proname": "hv_embed_dispatch",
+        "args": "p_signal_ids text[]",
+        "security_definer": true,
+        "settings": [
+          "search_path=pg_catalog, public, public, api, signals, regulatory_signals, auth, storage, vault, extensions, net, cron"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": false,
+        "definition_sha256": "7eaaf7a6439ce1217fa049efccdb410f2b62bc60a99aa7f62581200b464377a8"
+      },
+      {
+        "schema": "public",
+        "proname": "hv_embed_harvest",
+        "args": "",
+        "security_definer": true,
+        "settings": [
+          "search_path=public, extensions"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": false,
+        "definition_sha256": "b3800f93fc8b91ec56119b4f683b0806ac07357da786dbc28b9175f20e36cc4b"
+      },
+      {
+        "schema": "public",
+        "proname": "hv_rules_analysis",
+        "args": "p_limit integer",
+        "security_definer": true,
+        "settings": [
+          "search_path=pg_catalog, public"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": true,
+        "definition_sha256": "3d86322829d4f88dcdbaf269dde0a47df2306958a68068034a6499ebdb7cda12"
+      },
+      {
+        "schema": "public",
+        "proname": "normalize_full_depth_contract_version",
+        "args": "",
+        "security_definer": false,
+        "settings": [
+          "search_path=pg_catalog, public"
+        ],
+        "anon_execute": true,
+        "authenticated_execute": true,
+        "service_execute": true,
+        "definition_sha256": "c13527e8e79b876f537ec7037fd9b499f855dc9f2edd7f540b7fe34b0317a08d"
+      },
+      {
+        "schema": "public",
+        "proname": "promote_accepted_full_depth_candidates",
+        "args": "p_limit integer",
+        "security_definer": true,
+        "settings": [
+          "search_path=pg_catalog, public"
+        ],
+        "anon_execute": true,
+        "authenticated_execute": true,
+        "service_execute": true,
+        "definition_sha256": "86572abba16b5347a4be736f1d12213ff56fc8bac0e615b4fdad1dd0537c73c8"
+      },
+      {
+        "schema": "public",
+        "proname": "refresh_depth_freshness_v2",
+        "args": "p_limit integer",
+        "security_definer": true,
+        "settings": [
+          "search_path=pg_catalog, public"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": true,
+        "definition_sha256": "3877f1f962480877e99b51337f5a00b408039bf5600ee7ec8b14b101d0db3952"
+      },
+      {
+        "schema": "public",
+        "proname": "run_progressive_depth_cycle_v1",
+        "args": "",
+        "security_definer": true,
+        "settings": [
+          "search_path=pg_catalog, public"
+        ],
+        "anon_execute": false,
+        "authenticated_execute": false,
+        "service_execute": true,
+        "definition_sha256": "9c716c17c7283a18bbffbe02565342331688efe8db1eba43e8e271946e498323"
+      }
+    ],
+    "existing_pending_fix": "supabase/migrations_pending_review/recovery_privileged_rpc_grants.sql already covers promote_accepted_full_depth_candidates(integer). Keep release HOLD."
+  }
 }
