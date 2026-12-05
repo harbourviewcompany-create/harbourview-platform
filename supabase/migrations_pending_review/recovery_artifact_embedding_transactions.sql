@@ -131,6 +131,27 @@ begin
   return 'reconciliation_required';
 end $$;
 
+-- Abandoned v2 claims require explicit bounded settlement. Legacy claims
+-- are left untouched for separate historical reconciliation.
+create function api.hv_reconcile_expired_artifact_embeddings_v2(p_limit integer default 25)
+returns integer language plpgsql security invoker set search_path=pg_catalog,pg_temp as $$
+declare j record; settled integer:=0;
+begin
+  if p_limit is null or p_limit not between 1 and 100 then
+    raise exception 'invalid_embedding_reconciliation_limit' using errcode='22023'; end if;
+  for j in select id,claimed_by from public.hv_processing_jobs
+    where job_type='embed' and status='running' and worker_version='6.0.0'
+      and claimed_by like 'hv-embed-v2:%' and claimed_at<=clock_timestamp()-interval '5 minutes'
+    order by claimed_at,id limit p_limit for update skip locked
+  loop
+    if api.hv_fail_artifact_embedding_v2(j.id,j.claimed_by,'lease_expired')='reconciliation_required'
+      then settled:=settled+1; end if;
+  end loop;
+  return settled;
+end $$;
+revoke all on function api.hv_reconcile_expired_artifact_embeddings_v2(integer) from public,anon,authenticated;
+grant execute on function api.hv_reconcile_expired_artifact_embeddings_v2(integer) to service_role;
+
 revoke all on function api.hv_claim_artifact_embedding_v2(),
  api.hv_finalize_artifact_embedding_v2(uuid,text,jsonb),api.hv_fail_artifact_embedding_v2(uuid,text,text)
  from public,anon,authenticated;
