@@ -103,7 +103,7 @@ describe('Clinical evidence operating system contracts', () => {
     expect(explorerSource).toContain('countryIso2FromCommandHref(commandHref)')
     expect(explorerSource).toContain('if (!jurisdiction || question.length < 2) return')
     expect(explorerSource).toContain('if (!jurisdiction)')
-    expect(explorerSource).not.toMatch(/jurisdiction\\s*(?:\\?\\?|\\|\\|)\\s*['"](?:CA|Canada)['"]/)
+    expect(explorerSource).not.toMatch(/jurisdiction\s*(?:\?\?|\|\|)\s*['"](?:CA|Canada)['"]/)
     const section = fs.readFileSync(path.join(process.cwd(), 'components/dashboard/mobile-command/sections/ClinicalSection.tsx'), 'utf8')
     expect(section).toContain('if (!countryIso2)')
     expect(section).toContain('<ClinicalWorkspacePage jurisdiction={countryIso2}')
