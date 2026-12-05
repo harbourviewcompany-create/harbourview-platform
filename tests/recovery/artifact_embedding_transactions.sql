@@ -7,6 +7,7 @@ do $$ begin
     or has_function_privilege('anon','api.hv_finalize_artifact_embedding_v2(uuid,text,jsonb)','execute')
     or has_function_privilege('authenticated','api.hv_finalize_artifact_embedding_v2(uuid,text,jsonb)','execute')
     or has_function_privilege('authenticated','api.hv_fail_artifact_embedding_v2(uuid,text,text)','execute')
+    or has_function_privilege('authenticated','api.hv_reconcile_expired_artifact_embeddings_v2(integer)','execute')
     then raise exception 'unexpected embedding execution grant'; end if;
 end $$;
 insert into public.workspaces values ('10000000-0000-4000-8000-000000000001');
@@ -95,8 +96,14 @@ begin
   exception when object_not_in_prerequisite_state then
     if SQLERRM<>'embedding_claim_not_current' then raise; end if;
   end;
-  if api.hv_fail_artifact_embedding_v2(task,token,'lease_expired')<>'reconciliation_required'
-    then raise exception 'failed settlement missing'; end if;
+  begin
+    perform api.hv_reconcile_expired_artifact_embeddings_v2(101);
+    raise exception 'unbounded settlement accepted';
+  exception when invalid_parameter_value then null; end;
+  if api.hv_reconcile_expired_artifact_embeddings_v2(1)<>1 then raise exception 'expired settlement missing'; end if;
+  if api.hv_reconcile_expired_artifact_embeddings_v2(1)<>0 then raise exception 'duplicate expiry settlement'; end if;
+  if api.hv_fail_artifact_embedding_v2(task,token,'lease_expired')<>'claim_not_current'
+    then raise exception 'duplicate failure settlement accepted'; end if;
   if not exists(select 1 from public.hv_processing_jobs where id=task and status='dead_letter')
     or not exists(select 1 from public.hv_job_attempts where job_id=task and status='failed')
     or exists(select 1 from public.hv_embeddings where artifact_id='20000000-0000-4000-8000-000000000002')
