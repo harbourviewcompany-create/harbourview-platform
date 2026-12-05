@@ -130,6 +130,16 @@ jobs:
           git diff --exit-code -- supabase/migrations supabase/release-controls
           echo MIGRATION_REPLAY_PREPARATION=PASS
 
+  depth-matrix-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Execute exact matrix migration in disposable fixture
+        run: bash tests/recovery/run_depth_matrix_reconciliation.sh
+
   full-schema-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 30
