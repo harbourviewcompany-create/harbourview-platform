@@ -34,6 +34,7 @@ export async function GET(request: Request) {
 
   const stale24h = new Date(Date.now() - 24 * 3_600_000).toISOString()
   const stale7d  = new Date(Date.now() - 7 * 86_400_000).toISOString()
+  const stale30d = new Date(Date.now() - 30 * 86_400_000).toISOString()
 
   // Keep query failures distinct from measured zeroes. This endpoint is an
   // operational health check, not a best-effort presentation feed.
@@ -73,6 +74,12 @@ export async function GET(request: Request) {
     publicClient.from('source_yield_metrics').select('*', { count: 'exact', head: true }),
     supabase.from('source_snapshots').select('*', { count: 'exact', head: true })
       .eq('processing_status', 'pending').eq('fetch_status', 'success'),
+    supabase.from('source_snapshots').select('*', { count: 'exact', head: true })
+      .gte('captured_at', stale30d),
+    supabase.from('source_snapshots').select('*', { count: 'exact', head: true })
+      .eq('fetch_status', 'extract_failed').eq('processing_status', 'promoted'),
+    supabase.from('source_snapshots').select('*', { count: 'exact', head: true })
+      .eq('fetch_status', 'success').is('captured_text', null),
   ] as const)
 
   const [
@@ -91,16 +98,19 @@ export async function GET(request: Request) {
     { count: autonomyPoliciesCount },
     { count: sourceYieldMetricsCount },
     { count: pendingCaptureProcessing },
+    { count: captures30d },
+    { count: failedButPromoted },
+    { count: successWithNullText },
   ] = results
 
   const metricNames = ['pending_extraction', 'stale_extraction', 'total_sources', 'active_sources',
     'offline_sources', 'degraded_sources', 'top_failing_sources', 'circuit_breakers', 'trajectory',
     'signals_7d', 'product_outcome', 'decision_events_7d', 'autonomy_policies', 'source_yield_metrics',
-    'pending_capture_processing']
+    'pending_capture_processing', 'captures_30d', 'failed_but_promoted', 'success_with_null_text']
   const failed = results.flatMap((result, i) => result.error ? [metricNames[i]] : [])
   const requiredCounts = [pendingExtraction, staleExtraction, totalSources, activeSources, offlineSources,
     degradedSources, signalCount7d, decisionEvents7d, autonomyPoliciesCount, sourceYieldMetricsCount,
-    pendingCaptureProcessing]
+    pendingCaptureProcessing, captures30d, failedButPromoted, successWithNullText]
   if (failed.length || requiredCounts.some(count => count == null) || !outcomeRpc.data) {
     return NextResponse.json({ ok: false, status: 'unknown', error: 'health_metrics_unavailable',
       failed_metrics: failed }, { status: 503 })
@@ -167,6 +177,13 @@ export async function GET(request: Request) {
       pending_extraction: pendingExtraction ?? 0,
       pending_capture_processing: pendingCaptureProcessing ?? 0,
       stale_over_24h:     staleExtraction ?? 0,
+    },
+    // Diagnostic indicators, not verdicts on individual evidence records.
+    snapshot_quality: {
+      captures_30d: captures30d,
+      capture_activity: captures30d === 0 ? 'no_captures_30d' : 'captures_observed',
+      extraction_failed_and_promoted: failedButPromoted,
+      success_with_null_text: successWithNullText,
     },
     sources: {
       total:    totalSources ?? 0,
