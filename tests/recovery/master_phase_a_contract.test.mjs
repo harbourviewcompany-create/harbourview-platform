@@ -61,3 +61,32 @@ test('all twelve recovered suites are in the default gate and retained as target
   assert.equal(pkg.scripts['test:quarantined'],'npm run test:recovered');
   for(const path of expected) assert.doesNotThrow(()=>readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
 });
+
+test('extraction persistence requires exactly one acknowledged row and correct identity',async()=>{
+  const {requireExtractionWrite}=await import('../../supabase/functions/hv-extract/persistence.ts');
+  const id='fixture-snapshot';
+  assert.doesNotThrow(()=>requireExtractionWrite({data:[{id}],error:null},'ack',id));
+  assert.doesNotThrow(()=>requireExtractionWrite({data:[{id}],error:null},'insert'));
+  for(const result of [
+    {data:null,error:null},{data:[],error:null},{data:[{id},{id}],error:null},
+    {data:[{id:'wrong'}],error:null},{data:[{}],error:null},{data:[null],error:null},
+    {data:[{id}],error:{message:'private fixture error'}}
+  ])assert.throws(()=>requireExtractionWrite(result,'ack',id),/^Error: ack_unconfirmed$/);
+});
+
+test('extraction worker verifies writes before terminal acknowledgement and exposes reconciliation',()=>{
+  const worker=readFileSync(new URL('../../supabase/functions/hv-extract/index.ts',import.meta.url),'utf8');
+  assert.match(worker,/\.eq\("id", snapshotId\)\.eq\("fetch_status", "success"\)\.select\("id"\)/);
+  assert.equal((worker.match(/\.from\("source_snapshots"\)\.update\(/g)||[]).length,1);
+  for(const [write,ack] of [
+    ['requireExtractionWrite(reviewWrite, "editorial_review_insert")','await acknowledgeSnapshot(snapshot.id, "extract_failed", reason)'],
+    ['requireExtractionWrite(editorialWrite, "editorial_insert")','await acknowledgeSnapshot(snapshot.id, "extracted")'],
+    ['requireExtractionWrite(stagingWrite, "signal_staging_insert")','await acknowledgeSnapshot(snapshot.id, "extracted")']
+  ]) {
+    const pos=worker.indexOf(write);
+    assert.ok(pos>=0&&worker.indexOf(ack,pos)>pos);
+  }
+  assert.match(worker,/requireExtractionWrite\(result, "review_staging_insert"\)/);
+  assert.match(worker,/status: "needs_reconciliation", reason: "existing_handoff"/);
+  assert.match(worker,/respond\(reconciliationRequired \? 503 : 200/);
+});
