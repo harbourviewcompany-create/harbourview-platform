@@ -250,3 +250,13 @@ export async function requireAdminAuth(request?: NextRequest) {
 
   forbidden();
 }
+
+// Only for a server route forwarding the verified user's own JWT to a scoped
+// database RPC. Never return this token to the browser or use a service key.
+export async function getAdminReviewSession(request: NextRequest) {
+  const result = await getAdminAuthCheck(request)
+  if (!result.ok) return { ok: false as const, reason: result.reason }
+  const accessToken = await resolveAccessToken(request)
+  if (!accessToken) return { ok: false as const, reason: 'missing_access_token' as const }
+  return { ok: true as const, accessToken, auth: result.auth }
+}
