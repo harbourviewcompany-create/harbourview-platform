@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # HV-002: disposable runner, official PostgreSQL 17 Supabase image.
-# Never use a project ref, DB URL, hosted credentials, host mounts or published ports.
+# Never use a project ref, hosted DB URL, hosted credentials, host mounts or published ports.
 # Source: https://github.com/supabase/supabase/blob/master/docker/docker-compose.yml
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-image=supabase/postgres:17.6.1.136
+image=supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
+storage_image=supabase/storage-api:v1.98.7
 work="$(mktemp -d)"
-name="hv-schema-replay-${GITHUB_RUN_ID:-$$}"
+name="hv-schema-replay-${GITHUB_RUN_ID:-$}"
+storage_name="$name-storage"
 cleanup() {
-  docker rm -f -v "$name" >/dev/null 2>&1 || true
+  docker rm -f -v "$storage_name" "$name" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -19,6 +21,8 @@ cp scripts/prepare-production-faithful-migration-replay.mjs "$work/scripts/"
 (cd "$work" && node scripts/prepare-production-faithful-migration-replay.mjs --apply)
 # Only the image pull uses runner networking; the database always uses network none.
 docker pull "$image"
+docker pull "$storage_image"
+docker image inspect --format 'REPLAY_STORAGE_IMAGE={{index .RepoDigests 0}}' "$storage_image"
 docker image inspect --format 'REPLAY_IMAGE={{index .RepoDigests 0}}' "$image"
 export LC_ALL=C
 mapfile -t files < <(find "$work/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print | sort)
@@ -45,6 +49,47 @@ run_replay() {
   # Fail closed rather than permit scheduled work even in the disconnected DB.
   test "$(run_sql -Atc "select current_setting('cron.launch_active_jobs')")" = off
   run_sql -Atc "select 'REPLAY_POSTGRES=' || current_setting('server_version')"
+  # Official Storage service owns its schema migration chain; do not fabricate buckets/objects.
+  # The sidecar shares the DB's network-none namespace (loopback only), is removed
+  # before any historical application migration and never receives hosted credentials.
+  run_sql -Atc "select 'BOOTSTRAP_BEFORE auth.users=' || (to_regclass('auth.users') is not null) || ' storage.buckets=' || (to_regclass('storage.buckets') is not null) || ' storage.objects=' || (to_regclass('storage.objects') is not null)"
+  if ! docker exec -i "$name" psql -X -h 127.0.0.1 -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -c "alter role supabase_storage_admin password 'fixture-only'" > "$work/storage-role.log" 2>&1; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=storage_fixture_role
+    grep -Eo 'ERROR: +[0-9A-Z]{5}|FATAL: +[0-9A-Z]{5}' "$work/storage-role.log" | sort -u || true
+    return 1
+  fi
+  local fixture_jwt_secret='hv-recovery-fixture-only-jwt-signing-secret-not-for-production'
+  local anon_key service_key
+  make_fixture_token() {
+    node -e 'const crypto=require("node:crypto"); const [role,key]=process.argv.slice(1); const enc=x=>Buffer.from(JSON.stringify(x)).toString("base64url"); const input=enc({alg:"HS256",typ:"JWT"})+"."+enc({role,iss:"supabase",iat:1700000000,exp:4102444800}); process.stdout.write(input+"."+crypto.createHmac("sha256",key).update(input).digest("base64url"))' "$1" "$fixture_jwt_secret"
+  }
+  anon_key="$(make_fixture_token anon)"
+  service_key="$(make_fixture_token service_role)"
+  docker run -d --name "$storage_name" --network "container:$name" --no-healthcheck \
+    --security-opt no-new-privileges \
+    -e DATABASE_URL=postgres://supabase_storage_admin:fixture-only@127.0.0.1:5432/postgres \
+    -e ANON_KEY="$anon_key" -e SERVICE_KEY="$service_key" -e AUTH_JWT_SECRET="$fixture_jwt_secret" \
+    -e STORAGE_PUBLIC_URL=http://127.0.0.1:5000 -e STORAGE_BACKEND=file \
+    -e GLOBAL_S3_BUCKET=fixture -e FILE_STORAGE_BACKEND_PATH=/var/lib/storage \
+    -e TENANT_ID=fixture -e REGION=local -e FILE_SIZE_LIMIT=52428800 -e ENABLE_IMAGE_TRANSFORMATION=false \
+    "$storage_image" > /dev/null
+  test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
+  local storage_ready=false
+  for i in $(seq 1 120); do
+    if docker exec "$storage_name" wget --no-verbose --tries=1 --spider http://127.0.0.1:5000/status >/dev/null 2>&1 && \
+      [[ "$(run_sql -Atc "select to_regclass('storage.buckets') is not null and to_regclass('storage.objects') is not null")" = t ]]; then storage_ready=true; break; fi
+    if [[ "$(docker inspect --format '{{.State.Running}}' "$storage_name")" != true ]]; then break; fi
+    sleep 1
+  done
+  if [[ "$storage_ready" != true ]]; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=official_storage_bootstrap
+    docker logs "$storage_name" > "$work/storage.log" 2>&1 || true
+    # Only emit diagnostic SQLSTATE/standard error codes, not raw startup payloads.
+    grep -Eo '"code":"[0-9A-Z]{5}"|ECONNREFUSED|ENOTFOUND|EACCES' "$work/storage.log" | sort -u || true
+    return 1
+  fi
+  docker rm -f -v "$storage_name" > /dev/null
+  echo OFFICIAL_STORAGE_BOOTSTRAP=PASS
   for file in "${files[@]}"; do
     if ! run_sql < "$file" > "$work/sql.log" 2>&1; then
       # Do not emit raw historical statements or error DETAILs to the runner log.
