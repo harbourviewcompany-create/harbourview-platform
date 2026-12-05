@@ -4,6 +4,7 @@ import path from 'node:path'
 import test from 'node:test'
 import {
   planHV002RecoveredDepthSources,
+  planHV002EvidenceRecovery,
   planReplayContentPatches,
   planReplayExclusions,
   planReplayLiveVersionShadows,
@@ -609,4 +610,19 @@ test('HV-002 replays the three archived depth sources in historical order and re
   assert.throws(() => planHV002RecoveredDepthSources({ migrationFiles, readFile: file => Buffer.concat([readFile(file), Buffer.from('tampered')]) }), /hash mismatch/)
   assert.throws(() => planHV002RecoveredDepthSources({ migrationFiles: [...migrationFiles, entries[0].destination], readFile }), /collides/)
   assert.throws(() => planHV002RecoveredDepthSources({ migrationFiles: migrationFiles.filter(f => !f.startsWith('20260922101323_')), readFile }), /dependency missing/)
+})
+
+
+test('HV-002 restores exact 127-row ledger payload only in replay and rejects altered evidence', () => {
+  const readCanonical = file => fs.readFileSync(path.join(root, 'supabase/migrations', file))
+  const readArchive = file => fs.readFileSync(path.join(root, 'supabase/release-controls/recovered-migration-sources', file))
+  const r = planHV002EvidenceRecovery({ migrationFiles, readCanonical, readArchive })
+  assert.ok(r)
+  assert.equal((r.content.match(/^\s*\('hv-mkt-complete-/gm) ?? []).length, 127)
+  assert.match(r.content, /hv-mkt-complete-fo-20260913/)
+  assert.match(r.content, /hv-mkt-complete-gl-20260913/)
+  assert.match(r.content, /api\.refresh_verified_market_access_tiers/)
+  assert.match(r.content, /v_published <> 291/)
+  assert.throws(() => planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => Buffer.concat([readCanonical(file),Buffer.from('tampered')]),readArchive }), /placeholder hash mismatch/)
+  assert.throws(() => planHV002EvidenceRecovery({ migrationFiles, readCanonical, readArchive: file => Buffer.concat([readArchive(file),Buffer.from('tampered')]) }), /evidence hash mismatch/)
 })
