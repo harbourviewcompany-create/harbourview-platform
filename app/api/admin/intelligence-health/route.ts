@@ -35,23 +35,9 @@ export async function GET(request: Request) {
   const stale24h = new Date(Date.now() - 24 * 3_600_000).toISOString()
   const stale7d  = new Date(Date.now() - 7 * 86_400_000).toISOString()
 
-  const [
-    { count: pendingExtraction },
-    { count: staleExtraction },
-    { count: totalSources },
-    { count: activeSources },
-    { count: offlineSources },
-    { count: degradedSources },
-    { data: topFailers },
-    { data: circuitRows },
-    { data: coverageRows },
-    { data: trajectoryRows },
-    { count: signalCount7d },
-    outcomeRpc,
-    { count: decisionEvents7d },
-    { count: autonomyPoliciesCount },
-    { count: sourceYieldMetricsCount },
-  ] = await Promise.all([
+  // Keep query failures distinct from measured zeroes. This endpoint is an
+  // operational health check, not a best-effort presentation feed.
+  const results = await Promise.all([
     supabase.from('source_snapshots').select('*', { count: 'exact', head: true })
       .eq('processing_status', 'pending_extraction'),
     supabase.from('source_snapshots').select('*', { count: 'exact', head: true })
@@ -74,9 +60,6 @@ export async function GET(request: Request) {
       .eq('state', 'open')
       .order('failure_count', { ascending: false })
       .limit(20),
-    supabase.from('source_registry')
-      .select('iso')
-      .eq('is_active', true),
     supabase.from('hv_regulatory_trajectory')
       .select('iso, trajectory, sentiment_score, period_end')
       .order('period_end', { ascending: false })
@@ -84,27 +67,87 @@ export async function GET(request: Request) {
     supabase.from('ia_signals').select('*', { count: 'exact', head: true })
       .gte('detected_at', stale7d.slice(0, 10)),
     publicClient.rpc('hv_intelligence_outcome_check'),
-    publicClient
-      .from('signal_decision_events')
-      .select('*', { count: 'exact', head: true })
+    publicClient.from('signal_decision_events').select('*', { count: 'exact', head: true })
       .gte('created_at', stale7d),
-    publicClient
-      .from('autonomy_policies')
-      .select('*', { count: 'exact', head: true }),
-    publicClient
-      .from('source_yield_metrics')
-      .select('*', { count: 'exact', head: true }),
-  ])
+    publicClient.from('autonomy_policies').select('*', { count: 'exact', head: true }),
+    publicClient.from('source_yield_metrics').select('*', { count: 'exact', head: true }),
+    supabase.from('source_snapshots').select('*', { count: 'exact', head: true })
+      .eq('processing_status', 'pending').eq('fetch_status', 'success'),
+  ] as const)
 
-  const isoSet = new Set((coverageRows ?? []).map((r: { iso: string | null }) => r.iso).filter(Boolean))
+  const [
+    { count: pendingExtraction },
+    { count: staleExtraction },
+    { count: totalSources },
+    { count: activeSources },
+    { count: offlineSources },
+    { count: degradedSources },
+    { data: topFailers },
+    { data: circuitRows },
+    { data: trajectoryRows },
+    { count: signalCount7d },
+    outcomeRpc,
+    { count: decisionEvents7d },
+    { count: autonomyPoliciesCount },
+    { count: sourceYieldMetricsCount },
+    { count: pendingCaptureProcessing },
+  ] = results
 
-  const { data: crawlTimes } = await supabase
+  const metricNames = ['pending_extraction', 'stale_extraction', 'total_sources', 'active_sources',
+    'offline_sources', 'degraded_sources', 'top_failing_sources', 'circuit_breakers', 'trajectory',
+    'signals_7d', 'product_outcome', 'decision_events_7d', 'autonomy_policies', 'source_yield_metrics',
+    'pending_capture_processing']
+  const failed = results.flatMap((result, i) => result.error ? [metricNames[i]] : [])
+  const requiredCounts = [pendingExtraction, staleExtraction, totalSources, activeSources, offlineSources,
+    degradedSources, signalCount7d, decisionEvents7d, autonomyPoliciesCount, sourceYieldMetricsCount,
+    pendingCaptureProcessing]
+  if (failed.length || requiredCounts.some(count => count == null) || !outcomeRpc.data) {
+    return NextResponse.json({ ok: false, status: 'unknown', error: 'health_metrics_unavailable',
+      failed_metrics: failed }, { status: 503 })
+  }
+
+  // Traverse all active sources with a stable, unique ordering and a bounded
+  // page size. Never publish a partial count after a failed or truncated page.
+  const isoSet = new Set<string>()
+  const seenIds = new Set<string>()
+  let expected: number | null = null
+  const pageSize = 500
+  for (let offset = 0; offset < 100_000;) {
+    const page = await supabase.from('source_registry').select('id, iso', { count: 'exact' })
+      .eq('is_active', true).order('id', { ascending: true }).range(offset, offset + pageSize - 1)
+    if (page.error || page.count == null || !page.data || page.count > 100_000 ||
+        (expected != null && page.count !== expected)) {
+      return NextResponse.json({ ok: false, status: 'unknown', error: 'source_coverage_unavailable' }, { status: 503 })
+    }
+    expected = page.count
+    for (const row of page.data) {
+      if (seenIds.has(row.id)) {
+        return NextResponse.json({ ok: false, status: 'unknown', error: 'source_coverage_unavailable' }, { status: 503 })
+      }
+      seenIds.add(row.id)
+      if (row.iso) isoSet.add(row.iso)
+    }
+    offset += page.data.length
+    if (offset === expected) break
+    if (!page.data.length || offset > expected) {
+      return NextResponse.json({ ok: false, status: 'unknown', error: 'source_coverage_unavailable' }, { status: 503 })
+    }
+  }
+  if (seenIds.size !== expected) {
+    return NextResponse.json({ ok: false, status: 'unknown', error: 'source_coverage_unavailable' }, { status: 503 })
+  }
+
+  const { data: crawlTimes, error: crawlError } = await supabase
     .from('source_registry')
     .select('next_crawl_at, network_status')
     .eq('is_active', true)
     .not('next_crawl_at', 'is', null)
     .order('next_crawl_at', { ascending: false })
     .limit(1)
+
+  if (crawlError) {
+    return NextResponse.json({ ok: false, status: 'unknown', error: 'crawl_schedule_unavailable' }, { status: 503 })
+  }
 
   const lastCrawlAt = crawlTimes?.[0]?.next_crawl_at ?? null
 
@@ -122,6 +165,7 @@ export async function GET(request: Request) {
     product_outcome_error: outcomeRpc.error?.message ?? null,
     snapshot_backlog: {
       pending_extraction: pendingExtraction ?? 0,
+      pending_capture_processing: pendingCaptureProcessing ?? 0,
       stale_over_24h:     staleExtraction ?? 0,
     },
     sources: {
