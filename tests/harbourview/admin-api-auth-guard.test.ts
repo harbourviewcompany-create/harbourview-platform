@@ -43,7 +43,14 @@ describe('admin API route auth guard', () => {
       const repoPath = relative(process.cwd(), file).replace(/\\/g, '/')
       const src = readFileSync(file, 'utf8')
       const hasMarker = AUTH_MARKERS.some((m) => src.includes(m))
-      if (!hasMarker) violations.push(repoPath)
+      // Only the dedicated review endpoint uses this verified session helper.
+      // Do not broadly allow a new marker in unrelated routes.
+      const verifiedReviewPath = repoPath === 'app/api/admin/snapshot-review/route.ts'
+        && /import\s*\{\s*getAdminReviewSession\s*\}\s*from\s*['"]@\/lib\/auth\/adminGuard['"]/.test(src)
+        && /const session = await getAdminReviewSession\(req\)/.test(src)
+        && /if \(!session\.ok\)/.test(src)
+        && /if \(!session\.auth\.roles\.includes\('admin'\)\)/.test(src)
+      if (!hasMarker && !verifiedReviewPath) violations.push(repoPath)
     }
 
     expect(
