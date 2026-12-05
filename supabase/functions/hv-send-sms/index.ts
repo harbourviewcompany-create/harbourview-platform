@@ -16,12 +16,13 @@
  *   hv_alert_tick() already uses for its Resend email path, so this is
  *   safe to deploy and call before those secrets exist.
  *
- *   verify_jwt=true is the only auth gate. Twilio SMS costs real money per
- *   message but nowhere near github-bridge's admin-PAT blast radius, so
- *   this matches hv-classify's security posture (a valid Supabase JWT is
- *   enough) rather than adding a separate shared-secret layer.
+ *   Gateway JWT verification is not sufficient authorization. A dedicated
+ *   server-only secret is required before credentials or provider calls.
  */
 
+import { matchesRequiredSecret } from '../_shared/harbourview-auth.ts'
+
+const SMS_CRON_SECRET = Deno.env.get('HV_SMS_CRON_SECRET')
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
 
@@ -58,9 +59,14 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return json(null, 204)
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
-  let body: { body?: string }
+  if (!SMS_CRON_SECRET || SMS_CRON_SECRET.length < 32) return json({ error: 'service_not_configured' }, 503)
+  if (!matchesRequiredSecret(SMS_CRON_SECRET, req.headers.get('x-harbourview-cron-secret'))) {
+    return json({ error: 'unauthorized' }, 401)
+  }
+
+  let body: { body?: string } | null
   try { body = await req.json() } catch { return json({ error: 'Invalid JSON' }, 400) }
-  if (!body.body || typeof body.body !== 'string') {
+  if (!body || typeof body.body !== 'string' || !body.body.trim() || body.body.length > 1500) {
     return json({ error: 'body.body (message text) is required' }, 400)
   }
 
@@ -76,7 +82,7 @@ Deno.serve(async (req: Request) => {
   const form = new URLSearchParams()
   form.set('From', creds.from_number)
   form.set('To', creds.to_number)
-  form.set('Body', body.body.slice(0, 1500))
+  form.set('Body', body.body)
 
   const auth = btoa(`${creds.account_sid}:${creds.auth_token}`)
 
@@ -91,11 +97,11 @@ Deno.serve(async (req: Request) => {
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
-      return json({ ok: false, error: `Twilio ${res.status}: ${JSON.stringify(data)}` }, 502)
+      return json({ ok: false, error: `provider_rejected:${res.status}` }, 502)
     }
     return json({ ok: true, sid: data.sid, status: data.status })
   } catch (e) {
-    return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500)
+    return json({ ok: false, error: 'provider_request_failed' }, 500)
   }
 })
 
