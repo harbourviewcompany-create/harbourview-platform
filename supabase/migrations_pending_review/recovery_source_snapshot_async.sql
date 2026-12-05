@@ -87,6 +87,7 @@ declare
   response record;
   source record;
   text_content text;
+  media_type text;
   content_hash text;
   previous_hash text;
   outcome text;
@@ -123,6 +124,7 @@ begin
     text_content:=null; content_hash:=null; previous_hash:=null;
     outcome:='error'; error_code:='response_missing_or_expired';
     if found then
+      media_type:=lower(btrim(split_part(coalesce(response.content_type,''),';',1)));
       if response.timed_out is true then
         error_code:='request_timed_out';
       elsif response.error_msg is not null then
@@ -131,11 +133,11 @@ begin
         outcome:='http_error'; error_code:='http_status_'||coalesce(response.status_code::text,'unknown');
       elsif octet_length(coalesce(response.content,'')) > 2097152 then
         outcome:='extract_failed'; error_code:='response_too_large';
-      elsif response.content_type ilike 'text/html%' or response.content_type ilike 'application/xhtml+xml%' then
+      elsif media_type in ('text/html','application/xhtml+xml') then
         text_content:=regexp_replace(regexp_replace(regexp_replace(coalesce(response.content,''),
           '<script[^>]*>.*?</script>',' ','gis'),'<style[^>]*>.*?</style>',' ','gis'),'<[^>]+>',' ','g');
         error_code:='empty_extracted_text';
-      elsif response.content_type ilike 'text/plain%' then
+      elsif media_type='text/plain' then
         text_content:=response.content; error_code:='empty_extracted_text';
       else
         -- Do not misrepresent binary/PDF content as usable text.
