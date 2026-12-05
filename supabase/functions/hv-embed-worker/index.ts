@@ -1,6 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+import { matchesRequiredSecret } from "../_shared/harbourview-auth.ts";
+
 const CRON_CALLER_HEADER = "x-harbourview-cron-caller";
 const WORKER_ID          = "hv-embed-worker";
 const WORKER_VERSION     = "5.0.0";
@@ -61,6 +63,10 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ ok: false, error: "POST only" }), { status: 405, headers: jsonHeaders });
   }
 
+  const workerSecret = Deno.env.get("HV_EMBED_CRON_SECRET");
+  if (!workerSecret || workerSecret.length < 32) return new Response(JSON.stringify({ok:false,error:"service_not_configured"}), {status:503,headers:jsonHeaders});
+  if (!matchesRequiredSecret(workerSecret, req.headers.get("x-harbourview-cron-secret"))) return new Response(JSON.stringify({ok:false,error:"unauthorized"}), {status:401,headers:jsonHeaders});
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const openaiKey   = Deno.env.get("OPENAI_API_KEY"); // optional
@@ -94,11 +100,14 @@ Deno.serve(async (req: Request) => {
   }
 
   const jobIds = jobs.map((j: { id: string }) => j.id);
-  await supabase.from("hv_processing_jobs")
+  const {data: claimedJobs, error: updateClaimError} = await supabase.from("hv_processing_jobs")
     .update({ status: "claimed", claimed_at: new Date().toISOString(), claimed_by: WORKER_ID, worker_version: WORKER_VERSION })
-    .in("id", jobIds).eq("status", "pending");
+    .in("id", jobIds).eq("status", "pending")
+    .select("id, artifact_id, attempt_count, max_attempts");
+  if (updateClaimError) return new Response(JSON.stringify({ok:false,error:"claim_update_failed"}), {status:500,headers:jsonHeaders});
 
-  for (const job of jobs as { id: string; artifact_id: string; attempt_count: number; max_attempts: number }[]) {
+  // Only the conditional UPDATE winners may perform provider work.
+  for (const job of (claimedJobs ?? []) as { id: string; artifact_id: string; attempt_count: number; max_attempts: number }[]) {
     const attemptNum   = (job.attempt_count ?? 0) + 1;
     const attemptStart = Date.now();
 
@@ -198,7 +207,7 @@ Deno.serve(async (req: Request) => {
   }
 
   return new Response(
-    JSON.stringify({ ok: true, caller, processed, errored, total_jobs: jobs.length, duration_ms: Date.now() - startedAt, results }),
+    JSON.stringify({ ok: true, caller, processed, errored, total_jobs: claimedJobs?.length ?? 0, duration_ms: Date.now() - startedAt, results }),
     { status: 200, headers: jsonHeaders }
   );
 });
