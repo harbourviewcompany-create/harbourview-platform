@@ -89,4 +89,45 @@ begin
     raise exception 'Duplicate or missing snapshots';
   end if;
 end $$;
+
+-- A source can lose approval or change between dispatch and collection.
+-- Assert no snapshot, no freshness mutation, and no retained request.
+do $$
+declare
+  item record;
+  result jsonb;
+begin
+  insert into public.source_registry(source_url) values
+    ('https://fixture.invalid/withdrawn'),('https://fixture.invalid/changed'),
+    ('https://fixture.invalid/disabled'),('https://fixture.invalid/now-auth');
+  insert into hv_capture_internal.approved_sources(source_id,approved_url)
+    select id,source_url from public.source_registry where source_url in
+      ('https://fixture.invalid/withdrawn','https://fixture.invalid/changed',
+       'https://fixture.invalid/disabled','https://fixture.invalid/now-auth');
+  for item in select id,source_url,row_number() over(order by source_url) as n
+    from public.source_registry where source_url in
+      ('https://fixture.invalid/withdrawn','https://fixture.invalid/changed',
+       'https://fixture.invalid/disabled','https://fixture.invalid/now-auth')
+  loop
+    insert into hv_capture_internal.requests(source_id,request_id,source_url,dispatched_at,expires_at)
+      values(item.id,-910000-item.n,item.source_url,now()-interval '1 minute',now()+interval '30 minutes');
+    insert into net._http_response(id,status_code,content_type,content,timed_out)
+      values(-910000-item.n,200,'text/plain','must not publish',false);
+  end loop;
+  delete from hv_capture_internal.approved_sources where approved_url='https://fixture.invalid/withdrawn';
+  update public.source_registry set source_url='https://fixture.invalid/changed-new'
+    where source_url='https://fixture.invalid/changed';
+  update public.source_registry set is_active=false where source_url='https://fixture.invalid/disabled';
+  update public.source_registry set requires_auth=true where source_url='https://fixture.invalid/now-auth';
+  result:=hv_capture_internal.collect(10);
+  if exists(select 1 from hv_capture_internal.requests where request_id between -910004 and -910001)
+    then raise exception 'Ineligible in-flight requests were retained'; end if;
+  if exists(select 1 from public.source_snapshots where captured_text='must not publish')
+    then raise exception 'Ineligible source response was published'; end if;
+  if exists(select 1 from public.source_registry where source_url in
+    ('https://fixture.invalid/withdrawn','https://fixture.invalid/changed-new',
+     'https://fixture.invalid/disabled','https://fixture.invalid/now-auth')
+     and (last_checked_at is not null or consecutive_failures<>0))
+    then raise exception 'Ineligible response changed freshness or failure counters'; end if;
+end $$;
 rollback;
