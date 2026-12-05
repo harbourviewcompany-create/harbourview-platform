@@ -31,3 +31,12 @@ begin
 end $$;
 create trigger fixture_fail_task_finalization before update on public.pipeline_tasks
 for each row execute function public.fixture_fail_task_finalization();
+
+-- Synthetic JWT-subject and authority fixture, not an Auth service emulator.
+create function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
+$$;
+create table public.user_roles(user_id uuid references auth.users(id),role text not null);
+create table public.workspace_members(workspace_id uuid references public.workspaces(id),
+  user_id uuid references auth.users(id),role text not null,status text not null);
+grant usage on schema api to authenticated,anon;
