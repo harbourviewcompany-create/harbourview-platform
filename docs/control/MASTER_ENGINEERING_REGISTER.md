@@ -118,3 +118,24 @@ Next: certify corrected SQL fixtures, review the latest branch CI, complete call
 - HV-008: real isolated pg_net now certified, full-schema triggers, concurrency, egress/DNS/redirect safety and extraction/provenance still required.
 
 Release remains HOLD. No production changes authorized.
+
+## Development optimization decision checkpoint — 2026-12-05
+
+Decision evidence (not a new independent audit):
+- [Application run 47560239056](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47560239056), job 145799600214: typecheck and build passed; standard regression 204 files passed, 2 skipped; 1,411 assertions passed, 15 todo. Explicit quarantine run: 6 files passed, 6 failed, 15 failed assertions. Lint: 69 errors, 249 warnings. Release certification failed. These are historical exact-run results, not current-head certification.
+- Quarantine failure distribution: clinical interaction query (3), clinical corpus release (3), evidence OS (1), Command Centre (4), globe radial clearance (1), identity/org context (3). Includes behavioral and source-text assertions; do not weaken either without establishing the intended contract. Clinical fixture fallback and identity/membership behaviors require security/provenance review, not indiscriminate restoration.
+- [Compared intervening edits](https://github.com/harbourviewcompany-create/harbourview-platform/compare/5312d64e1b862b9fa51bcdafaac3a52a42119252...608f719560eb2650918212bf7614d9369f30cc5d): concurrent changes include Command Centre, KYB gate/create route and new KYB authorization test, clinical/identity/globe tests, and isolated workflow. Preserve these; do not duplicate or overwrite while exact-code results are pending.
+- Observed head 608f719560eb2650918212bf7614d9369f30cc5d: [isolated contracts 47561185490](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47561185490) in progress, [application certification 47561185525](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47561185525) queued, [governance 47561185501](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47561185501) failed at inspection. Do not claim green status from prior revisions.
+
+### Prioritization decision
+| Candidate | Evidence | Decision |
+|---|---|---|
+| HV-001/003 privilege and caller verification | E003/E004, managed ACL and deployed parity unresolved | P0 mandatory gate; continue independent read-only caller evidence and full-schema isolated validation |
+| HV-006 application certification | Concrete CI failures, concurrent candidate fixes | P0; inspect exact candidate CI before further overlapping edits; retain all failing assertions |
+| HV-002/004/005/007 migration, governance and recovery | E005/E007/E010 | P0; proceed on independent nonproduction tasks; no unauthorized credentials, ruleset mutation or deployment |
+| HV-008 snapshot pipeline | E006: 2,202 failures of 2,203 cron runs; isolated pg_net passed historically | First evidence-backed intelligence vertical slice after prerequisite security gates; design/isolated tests can proceed without activation |
+| HV-017/018/019 broad knowledge/search/AI architecture | No comparable quality, cost, or retrieval baseline certified | Defer architecture expansion; inventory existing capabilities and define evidence-based experiments before selecting new infrastructure |
+
+ADR-ME-06: select a gated recovery + intelligence reliability strategy, not a rewrite or new technology adoption. Existing security/recovery requirements override discretionary weighted scores. Snapshot reliability is a demonstrated bottleneck; this does not prove it is the sole or globally optimal commercial investment. Prioritize measurable end-to-end source freshness, capture/harvest success, idempotency, evidence linkage and retrieval quality before expanding agent/graph infrastructure. Reassess after exact-head CI, caller inventory and full-schema results. Customer demand, live cost, and intelligence retrieval benchmarks are unknown; external competitor/technology comparison remains outstanding, not certified. No new hosted service selected.
+
+Release HOLD; no production authorization or new deployment requested.
