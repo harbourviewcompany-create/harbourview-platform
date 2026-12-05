@@ -166,6 +166,18 @@ jobs:
       - name: Compare historical indexes and freshness function in disconnected PostgreSQL
         run: bash tests/recovery/run_historical_source_contracts.sh
 
+  artifact-embedding-transactions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify real pgvector embedding transaction
+        run: |
+          bash -n tests/recovery/run_artifact_embedding_transactions.sh
+          bash tests/recovery/run_artifact_embedding_transactions.sh
+
   full-schema-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 30
