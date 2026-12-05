@@ -1,7 +1,7 @@
 # Test-only image, built on a disposable GitHub runner. No production credentials.
 FROM postgres:17.6
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential git ca-certificates libcurl4-openssl-dev postgresql-server-dev-17 \
+    build-essential git ca-certificates libcurl4-openssl-dev libicu-dev libssl-dev libxml2-dev postgresql-server-dev-17 \
     && rm -rf /var/lib/apt/lists/*
 RUN git init /tmp/pg_net && cd /tmp/pg_net \
     && git remote add origin https://github.com/supabase/pg_net.git \
