@@ -99,6 +99,16 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ ok: true, message: "No pending embed jobs", processed: 0 }), { status: 200, headers: jsonHeaders });
   }
 
+  // Validate the existing API contract before claiming work or calling a paid
+  // provider. Never silently fall back to a different database schema.
+  const [embeddingProbe, attemptProbe] = await Promise.all([
+    supabase.from("hv_embeddings").select("id").limit(0),
+    supabase.from("hv_job_attempts").select("job_id").limit(0),
+  ]);
+  if (embeddingProbe.error || attemptProbe.error || !Array.isArray(embeddingProbe.data) || !Array.isArray(attemptProbe.data)) {
+    return new Response(JSON.stringify({ok:false,error:"embedding_storage_unavailable"}), {status:503,headers:jsonHeaders});
+  }
+
   const jobIds = jobs.map((j: { id: string }) => j.id);
   const {data: claimedJobs, error: updateClaimError} = await supabase.from("hv_processing_jobs")
     .update({ status: "claimed", claimed_at: new Date().toISOString(), claimed_by: WORKER_ID, worker_version: WORKER_VERSION })
@@ -111,15 +121,17 @@ Deno.serve(async (req: Request) => {
     const attemptNum   = (job.attempt_count ?? 0) + 1;
     const attemptStart = Date.now();
 
-    await supabase.from("hv_job_attempts").insert({
+    try {
+    const attemptWrite = await supabase.from("hv_job_attempts").insert({
       job_id: job.id, attempt_num: attemptNum, status: "started",
       worker_id: WORKER_ID, worker_version: WORKER_VERSION,
-    });
-    await supabase.from("hv_processing_jobs")
+    }).select("job_id");
+    if (attemptWrite.error || attemptWrite.data?.length !== 1 || attemptWrite.data[0].job_id !== job.id) throw new Error("attempt_start_unconfirmed");
+    const runningWrite = await supabase.from("hv_processing_jobs")
       .update({ status: "running", started_at: new Date().toISOString(), attempt_count: attemptNum })
-      .eq("id", job.id);
+      .eq("id", job.id).eq("status", "claimed").select("id");
+    if (runningWrite.error || runningWrite.data?.length !== 1 || runningWrite.data[0].id !== job.id) throw new Error("job_start_unconfirmed");
 
-    try {
       const { data: artifact, error: artErr } = await supabase
         .from("hv_artifacts").select("id, title, body, workspace_id")
         .eq("id", job.artifact_id).single();
@@ -130,6 +142,14 @@ Deno.serve(async (req: Request) => {
       if (artifact.title?.trim()) chunks.push({ index: 0, text: artifact.title.trim(), field: "title" });
       if (artifact.body?.trim())  chunks.push({ index: chunks.length, text: artifact.body.trim().slice(0, 8000), field: "body" });
       if (chunks.length === 0) throw new Error("No embeddable text");
+
+      // A replacement of existing current vectors requires a certified atomic
+      // supersession transaction. Preserve existing vectors and do not spend
+      // on an ambiguous retry or incomplete prior handoff.
+      const existing = await supabase.from("hv_embeddings").select("id")
+        .eq("artifact_id", artifact.id).eq("is_current", true).limit(1);
+      if (existing.error || !Array.isArray(existing.data)) throw new Error("embedding_lookup_unconfirmed");
+      if (existing.data.length) throw new Error("embedding_reconciliation_required");
 
       const texts = chunks.map((c) => c.text);
 
@@ -154,13 +174,15 @@ Deno.serve(async (req: Request) => {
         modelId = LOCAL_MODEL; provider = "supabase_onnx"; dimensions = LOCAL_DIM; useCol = "embedding_384";
       }
 
+      if (!Array.isArray(vectors) || vectors.length !== chunks.length ||
+          vectors.some(v => !Array.isArray(v) || v.length !== dimensions ||
+            v.some(x => typeof x !== "number" || !Number.isFinite(x)) ||
+            !v.some(x => x !== 0))) throw new Error("embedding_vector_contract_failed");
+
+      const rows: Record<string, unknown>[] = [];
       for (let i = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
         const chunkHash = await sha256Hex(chunk.text);
-
-        await supabase.from("hv_embeddings")
-          .update({ is_current: false, superseded_at: new Date().toISOString() })
-          .eq("artifact_id", artifact.id).eq("source_field", chunk.field).eq("is_current", true);
 
         const row: Record<string, unknown> = {
           artifact_id: artifact.id, workspace_id: artifact.workspace_id,
@@ -171,14 +193,24 @@ Deno.serve(async (req: Request) => {
           source_field: chunk.field, content_hash: chunkHash, is_current: true,
         };
         row[useCol] = `[${vectors[i].join(",")}]`;
-        await supabase.from("hv_embeddings").insert(row);
+        rows.push(row);
       }
+      // One bulk insert, not independent chunk writes. Confirmation is required
+      // before the job can be recorded as completed.
+      const vectorWrite = await supabase.from("hv_embeddings").insert(rows).select("id,artifact_id,chunk_index");
+      if (vectorWrite.error || vectorWrite.data?.length !== rows.length ||
+          new Set(vectorWrite.data.map(r => r.chunk_index)).size !== rows.length ||
+          vectorWrite.data.some(r => r.artifact_id !== artifact.id || !r.id ||
+            !Number.isInteger(r.chunk_index) || r.chunk_index < 0 || r.chunk_index >= rows.length))
+        throw new Error("embedding_write_unconfirmed");
 
       const durationMs = Date.now() - attemptStart;
-      await supabase.from("hv_processing_jobs").update({
+      const completeWrite = await supabase.from("hv_processing_jobs").update({
         status: "completed", completed_at: new Date().toISOString(),
         output_payload: { chunks_embedded: chunks.length, model: modelId, provider, dimensions },
-      }).eq("id", job.id);
+      }).eq("id", job.id).eq("status", "running").select("id");
+      if (completeWrite.error || completeWrite.data?.length !== 1 || completeWrite.data[0].id !== job.id)
+        throw new Error("embedding_completion_unconfirmed");
       await supabase.from("hv_job_attempts")
         .update({ status: "completed", ended_at: new Date().toISOString(), duration_ms: durationMs })
         .eq("job_id", job.id).eq("attempt_num", attemptNum);
@@ -197,7 +229,7 @@ Deno.serve(async (req: Request) => {
         status: nextStatus, failed_at: new Date().toISOString(), last_error: msg, attempt_count: attemptNum,
         dead_lettered_at:   nextStatus === "dead_letter" ? new Date().toISOString() : null,
         dead_letter_reason: nextStatus === "dead_letter" ? msg : null,
-      }).eq("id", job.id);
+      }).eq("id", job.id).in("status", ["claimed", "running"]);
       await supabase.from("hv_job_attempts")
         .update({ status: "failed", ended_at: new Date().toISOString(), duration_ms: durationMs, error: msg })
         .eq("job_id", job.id).eq("attempt_num", attemptNum);
@@ -207,7 +239,7 @@ Deno.serve(async (req: Request) => {
   }
 
   return new Response(
-    JSON.stringify({ ok: true, caller, processed, errored, total_jobs: claimedJobs?.length ?? 0, duration_ms: Date.now() - startedAt, results }),
-    { status: 200, headers: jsonHeaders }
+    JSON.stringify({ ok: errored === 0, caller, processed, errored, total_jobs: claimedJobs?.length ?? 0, duration_ms: Date.now() - startedAt, results }),
+    { status: errored ? 503 : 200, headers: jsonHeaders }
   );
 });
