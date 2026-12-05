@@ -99,3 +99,40 @@ end $$;
 SQL
 echo HV002_ARCHIVED_FRESHNESS_FIX_CONTRACT=PASS
 echo HV002_HISTORICAL_FRESHNESS_EVIDENCE_GAP=REPRODUCED
+
+# Execute the exact generated Dutch repair with real PostgreSQL FKs and transaction.
+# Use an environment-generated pathway UUID, never the archived production UUID.
+node --input-type=module - "$work/nl.sql" <<'JS'
+import fs from 'node:fs'
+import { planHV002AdditionalReferenceRepairs } from './scripts/prepare-production-faithful-migration-replay.mjs'
+const file='20260922165000_primary_netherlands_format_rules.sql'
+const [repair]=planHV002AdditionalReferenceRepairs({migrationFiles:[file],readFile:f=>fs.readFileSync('supabase/migrations/'+f)})
+fs.writeFileSync(process.argv[2],repair.content)
+JS
+sql <<'SQL'
+create table public.regulatory_pathways(id uuid primary key,iso_alpha2 text not null,slug text not null);
+create table public.product_formats(id uuid primary key,slug text unique not null);
+create table public.pathway_format_rules(
+ pathway_id uuid references public.regulatory_pathways,format_id uuid references public.product_formats,
+ status text,conditions jsonb,notes text,source_urls text[],verification text,last_verified_at timestamptz,
+ effective_date date,packaging_labelling text,primary key(pathway_id,format_id)
+);
+create table public.jurisdiction_dimension_coverage(jurisdiction_key text,dimension_key text,status text,applicability text,evidence_basis text,last_evaluated_at timestamptz,notes text);
+create table public.jurisdiction_data_depth_tasks(jurisdiction_key text,dimension_key text,status text,notes text);
+insert into public.product_formats values
+ ('20000000-0000-0000-0000-000000000001','dried_flower'),('20000000-0000-0000-0000-000000000002','edibles');
+insert into public.jurisdiction_dimension_coverage(jurisdiction_key,dimension_key,status) values ('NL','verified_format_rules','open');
+insert into public.jurisdiction_data_depth_tasks(jurisdiction_key,dimension_key,status) values ('NL','verified_format_rules','open');
+SQL
+if sql -f - < "$work/nl.sql" > "$work/nl-negative.log" 2>&1; then
+  echo HV002_NL_REFERENCE_MISSING_GUARD=FAIL; exit 1
+fi
+grep -q 'HV-002 missing or ambiguous NL experiment pathway' "$work/nl-negative.log"
+test "$(sql -Atc 'select count(*) from public.pathway_format_rules')" = 0
+sql -c "insert into public.regulatory_pathways values ('30000000-0000-0000-0000-000000000001','NL','nl-experiment')"
+sql -f - < "$work/nl.sql"
+sql -f - < "$work/nl.sql"
+test "$(sql -Atc "select count(*) from public.pathway_format_rules where pathway_id='30000000-0000-0000-0000-000000000001' and verification='verified'")" = 2
+test "$(sql -Atc "select count(*) from public.jurisdiction_dimension_coverage where jurisdiction_key='NL' and dimension_key='verified_format_rules' and status='verified_populated'")" = 1
+test "$(sql -Atc "select count(*) from public.jurisdiction_data_depth_tasks where jurisdiction_key='NL' and dimension_key='verified_format_rules' and status='verified'")" = 1
+echo HV002_NL_REFERENCE_GENERATED_SQL=PASS

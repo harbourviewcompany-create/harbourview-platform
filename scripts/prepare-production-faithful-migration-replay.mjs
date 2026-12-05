@@ -917,7 +917,7 @@ export function planHV002AdditionalReferenceRepairs({ migrationFiles, readFile }
       file: '20260922165000_primary_netherlands_format_rules.sql',
       hash: '042ad9442b69c8052d2cf5326160b547775119d2',
       changes: [
-        ['begin;\n', "begin;\n\n-- Replay-only stable pathway reference; missing or ambiguous prerequisite must fail.\ndo $ begin\n  if (select count(*) from public.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment') <> 1 then\n    raise exception 'HV-002 missing or ambiguous NL experiment pathway';\n  end if;\nend $;\n", 1],
+        ['begin;\n', "begin;\n\n-- Replay-only stable pathway reference; missing or ambiguous prerequisite must fail.\ndo $hv002_nl$ begin\n  if (select count(*) from public.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment') <> 1 then\n    raise exception 'HV-002 missing or ambiguous NL experiment pathway';\n  end if;\nend $hv002_nl$;\n", 1],
         ["'01fdfa6a-1295-4f84-8ade-dbabf9b245be'", "(select id from public.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment')", 4],
       ],
     },
