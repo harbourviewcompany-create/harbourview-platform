@@ -1,0 +1,54 @@
+name: Recovery application certification
+on:
+  push:
+    branches: ['recovery/snapshot-security-20261205']
+    paths:
+      - '.github/workflows/recovery-application-certification.yml'
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'supabase/functions/**'
+      - 'tests/**'
+      - 'package*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: recovery-app-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  application-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies (no lifecycle scripts or production secrets)
+        run: npm ci --ignore-scripts
+      - name: Pull local check runtime
+        run: docker pull node:24-bookworm
+      - name: Run offline application checks
+        run: |
+          docker run --rm --network none -v "$PWD:/work" -w /work \
+            -e CI=true -e NEXT_TELEMETRY_DISABLED=1 \
+            -e NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
+            -e NEXT_PUBLIC_SUPABASE_ANON_KEY=fixture-only-anon-key \
+            -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=fixture-only-publishable-key \
+            node:24-bookworm bash -c '
+              status=0
+              check() {
+                label="$1"; shift
+                echo "RECOVERY_CHECK_START=$label"
+                if "$@"; then echo "RECOVERY_CHECK_PASS=$label"; else echo "RECOVERY_CHECK_FAIL=$label"; status=1; fi
+              }
+              check typecheck npm run typecheck
+              check lint npm run lint
+              check regression npm test
+              check build npm run build
+              exit "$status"
+            '
