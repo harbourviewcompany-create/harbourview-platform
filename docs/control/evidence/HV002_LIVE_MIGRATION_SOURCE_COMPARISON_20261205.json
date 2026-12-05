@@ -331,7 +331,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260920190000_optimize_source_snapshot_and_import_lookup.sql",
+        "kind": "outer_whitespace_only",
+        "live_line_count": 11,
+        "repository_line_count": 10
+      }
     },
     {
       "version": "20260920111137",
@@ -349,7 +355,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260920193000_optimize_pipeline_pending_work_indexes.sql",
+        "kind": "outer_whitespace_only",
+        "live_line_count": 14,
+        "repository_line_count": 15
+      }
     },
     {
       "version": "20260920114307",
@@ -367,7 +379,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260920195000_optimize_source_failure_quarantine_lookup.sql",
+        "kind": "outer_whitespace_only",
+        "live_line_count": 3,
+        "repository_line_count": 4
+      }
     },
     {
       "version": "20260920115632",
@@ -385,7 +403,13 @@
         }
       ],
       "classification": "same_name_different_body",
-      "release_authorization": false
+      "release_authorization": false,
+      "body_comparison": {
+        "repository_path": "supabase/migrations/20260920200000_optimize_import_promotion_queue.sql",
+        "kind": "outer_whitespace_only",
+        "live_line_count": 6,
+        "repository_line_count": 7
+      }
     },
     {
       "version": "20260920121528",
