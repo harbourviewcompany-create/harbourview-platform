@@ -119,7 +119,7 @@ describe('Clinical interaction DB versus fixture contract', () => {
     for (const entry of [
       { data: null, error: { message: 'schema unavailable' }, expected: 'error' },
       { data: [], error: null, expected: 'empty' },
-    ] as const) {
+    ]) {
       const query = makeQuery({ data: entry.data, error: entry.error })
       mocks.createSupabaseServiceClient.mockResolvedValue({ from: vi.fn(() => query) })
       const result = await searchClinicalInteractions({ q: 'fixture' })
