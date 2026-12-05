@@ -24,6 +24,7 @@ function setup(options: { rows?: Row[]; failedTable?: string; nullCount?: boolea
       select: (columns: string, params?: { head?: boolean }) => { selected = columns; head = params?.head ?? false; return q },
       eq: (column: string, value: unknown) => { filters.push([column, value]); return q },
       lt: () => q, gt: () => q, gte: () => q, not: () => q, order: () => q, limit: () => q,
+      is: (column: string, value: unknown) => { filters.push([column, value]); return q },
       range: (start: number, finish: number) => { offset = start; end = finish; offsets.push(start); return q },
       then: (resolve: (value: Result) => unknown) => {
         if (table === options.failedTable) return Promise.resolve(resolve(failure()))
@@ -35,7 +36,9 @@ function setup(options: { rows?: Row[]; failedTable?: string; nullCount?: boolea
         if (selected === 'next_crawl_at, network_status' && options.scheduleFailure) return Promise.resolve(resolve(failure()))
         if (head) {
           const isPendingCapture = filters.some(([column, value]) => column === 'processing_status' && value === 'pending')
-          return Promise.resolve(resolve(response(null, options.nullCount && table === 'ia_signals' ? null : isPendingCapture ? 4 : 0)))
+          const failedPromoted = filters.some(([column, value]) => column === 'fetch_status' && value === 'extract_failed') && filters.some(([column, value]) => column === 'processing_status' && value === 'promoted')
+          const successNullText = filters.some(([column, value]) => column === 'fetch_status' && value === 'success') && filters.some(([column, value]) => column === 'captured_text' && value === null)
+          return Promise.resolve(resolve(response(null, options.nullCount && table === 'ia_signals' ? null : isPendingCapture ? 4 : failedPromoted ? 3 : successNullText ? 2 : 0)))
         }
         return Promise.resolve(resolve(response([])))
       },
@@ -77,6 +80,15 @@ describe('intelligence health measurement integrity', () => {
     expect(body.sources.jurisdictions_covered).toBe(0)
     expect(body.snapshot_backlog.pending_capture_processing).toBe(4)
     expect(body.snapshot_backlog.pending_extraction).toBe(0)
+  })
+  it('reports capture inactivity and conflicting states without claiming evidence validity', async () => {
+    setup()
+    const res = await GET(request())
+    expect(res.status).toBe(200)
+    expect((await res.json()).snapshot_quality).toEqual({
+      captures_30d: 0, capture_activity: 'no_captures_30d',
+      extraction_failed_and_promoted: 3, success_with_null_text: 2,
+    })
   })
   it('does not report database errors as successful zero metrics', async () => {
     setup({ failedTable: 'ia_signals' })
