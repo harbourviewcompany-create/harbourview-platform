@@ -1,0 +1,112 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const mocks = vi.hoisted(() => ({ createClient: vi.fn() }))
+vi.mock('@supabase/supabase-js', () => ({ createClient: mocks.createClient }))
+vi.mock('@/lib/supabase/env', () => ({ SUPABASE_DB_SCHEMA: 'api' }))
+
+import { GET } from '@/app/api/admin/intelligence-health/route'
+
+type Row = { id: string; iso: string | null }
+type Result = { count: number | null; data: unknown; error: { message: string } | null }
+const response = (data: unknown = null, count: number | null = null): Result => ({ data, count, error: null })
+const failure = (): Result => ({ data: null, count: null, error: { message: 'private fixture database error' } })
+
+function setup(options: { rows?: Row[]; failedTable?: string; nullCount?: boolean; pageFailure?: boolean; duplicatePage?: boolean; scheduleFailure?: boolean } = {}) {
+  const rows = options.rows ?? []
+  const offsets: number[] = []
+  const from = vi.fn((table: string) => {
+    let selected = ''
+    let head = false
+    let offset = 0
+    let end = 0
+    const filters: Array<[string, unknown]> = []
+    const q = {
+      select: (columns: string, params?: { head?: boolean }) => { selected = columns; head = params?.head ?? false; return q },
+      eq: (column: string, value: unknown) => { filters.push([column, value]); return q },
+      lt: () => q, gt: () => q, gte: () => q, not: () => q, order: () => q, limit: () => q,
+      range: (start: number, finish: number) => { offset = start; end = finish; offsets.push(start); return q },
+      then: (resolve: (value: Result) => unknown) => {
+        if (table === options.failedTable) return Promise.resolve(resolve(failure()))
+        if (selected === 'id, iso') {
+          if (options.pageFailure && offset > 0) return Promise.resolve(resolve(failure()))
+          const slice = options.duplicatePage && offset > 0 ? rows.slice(0, end - offset + 1) : rows.slice(offset, end + 1)
+          return Promise.resolve(resolve(response(slice, rows.length)))
+        }
+        if (selected === 'next_crawl_at, network_status' && options.scheduleFailure) return Promise.resolve(resolve(failure()))
+        if (head) {
+          const isPendingCapture = filters.some(([column, value]) => column === 'processing_status' && value === 'pending')
+          return Promise.resolve(resolve(response(null, options.nullCount && table === 'ia_signals' ? null : isPendingCapture ? 4 : 0)))
+        }
+        return Promise.resolve(resolve(response([])))
+      },
+    }
+    return q
+  })
+  const rpc = vi.fn().mockResolvedValue(response({
+    ok: true, status: 'healthy', checked_at: '2026-12-05T00:00:00Z',
+    metrics: { newest_promoted_at: null, feed_age_hours: null, last_digest_date: null, digest_age_days: null, unclassified_14d: 0, reviewed_7d: 0, negative_feedback_7d: 0 }, alerts: [],
+  }))
+  mocks.createClient.mockReturnValue({ from, rpc })
+  return { offsets }
+}
+
+const request = (authorized = true) => new Request('https://fixture.invalid/api/admin/intelligence-health', {
+  headers: authorized ? { authorization: 'Bearer fixture-secret' } : {},
+})
+
+describe('intelligence health measurement integrity', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.stubEnv('CRON_SECRET', 'fixture-secret')
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:54321')
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'fixture-only')
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('requires authorization before database access', async () => {
+    expect((await GET(request(false))).status).toBe(401)
+    expect(mocks.createClient).not.toHaveBeenCalled()
+  })
+  it('preserves measured zeroes and separately exposes capture backlog', async () => {
+    setup()
+    const res = await GET(request())
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.ok).toBe(true)
+    expect(body.sources.total).toBe(0)
+    expect(body.sources.jurisdictions_covered).toBe(0)
+    expect(body.snapshot_backlog.pending_capture_processing).toBe(4)
+    expect(body.snapshot_backlog.pending_extraction).toBe(0)
+  })
+  it('does not report database errors as successful zero metrics', async () => {
+    setup({ failedTable: 'ia_signals' })
+    const res = await GET(request())
+    expect(res.status).toBe(503)
+    const body = await res.json()
+    expect(body.ok).toBe(false)
+    expect(body.failed_metrics).toContain('signals_7d')
+    expect(JSON.stringify(body)).not.toContain('private fixture database error')
+  })
+  it('rejects absent exact counts', async () => {
+    setup({ nullCount: true })
+    expect((await GET(request())).status).toBe(503)
+  })
+  const rows: Row[] = Array.from({ length: 1201 }, (_, i) => ({ id: String(i), iso: i < 1000 ? 'CA' : 'DE' }))
+  it('counts jurisdictions beyond the first thousand records', async () => {
+    const { offsets } = setup({ rows })
+    const res = await GET(request())
+    expect(res.status).toBe(200)
+    expect((await res.json()).sources.jurisdictions_covered).toBe(2)
+    expect(offsets).toEqual([0, 500, 1000])
+  })
+  it.each([{ pageFailure: true }, { duplicatePage: true }])('rejects incomplete coverage %j', async (options) => {
+    setup({ rows, ...options })
+    const res = await GET(request())
+    expect(res.status).toBe(503)
+    expect((await res.json()).error).toBe('source_coverage_unavailable')
+  })
+  it('rejects unavailable schedule data', async () => {
+    setup({ scheduleFailure: true })
+    expect((await GET(request())).status).toBe(503)
+  })
+})
