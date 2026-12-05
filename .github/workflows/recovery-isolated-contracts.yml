@@ -63,3 +63,39 @@ jobs:
           persist-credentials: false
       - name: Real pg_net HTTPS transaction contract
         run: bash tests/recovery/run_real_pgnet.sh
+
+  organization-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start disposable organization PostgreSQL 17
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name hv-org-db --network none -e POSTGRES_PASSWORD=fixture-only postgres:17.6
+          for i in $(seq 1 60); do
+            if docker exec hv-org-db pg_isready -U postgres >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Apply exact organization migrations and verify atomic and RLS contracts
+        run: |
+          set -euo pipefail
+          run_sql() { docker exec -i hv-org-db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres; }
+          run_sql < tests/recovery/organization_fixture_bootstrap.sql
+          run_sql < tests/fixtures/p0-org-onboarding-baseline.sql
+          run_sql < supabase/migrations/20260814122000_p0_identity_org_context.sql
+          run_sql < supabase/migrations/20260920154810_create_atomic_org_onboarding.sql
+          run_sql < tests/recovery/organization_atomic_contract.sql
+      - name: Restore synthetic organization database and verify data and access controls
+        run: |
+          set -euo pipefail
+          docker exec hv-org-db pg_dump -U postgres -Fc -d postgres -f /tmp/org-fixture.dump
+          docker exec hv-org-db createdb -U postgres org_restored
+          docker exec hv-org-db pg_restore -U postgres --exit-on-error -d org_restored /tmp/org-fixture.dump
+          docker exec -i hv-org-db psql -X -v ON_ERROR_STOP=1 -U postgres -d org_restored < tests/recovery/organization_restore_verify.sql
+      - name: Destroy disposable organization database
+        if: always()
+        run: docker rm -f hv-org-db >/dev/null 2>&1 || true
