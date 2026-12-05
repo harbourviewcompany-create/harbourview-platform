@@ -110,7 +110,7 @@ begin
         'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'hv_edge_anon_key' limit 1),
         'x-harbourview-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'hv_sms_cron_secret' limit 1)
       ),
-      body := jsonb_build_object('body', 'Harbourview CRITICAL alert(s):' || E'\n' || v_critical_new_body),
+      body := jsonb_build_object('body', left('Harbourview CRITICAL alert(s):' || E'\n' || v_critical_new_body, 1500)),
       timeout_milliseconds := 15000
     ) into v_sms_rid;
   end if;
