@@ -120,7 +120,14 @@ SQL
   echo REPLAY_EMPTY_MIGRATION_LEDGER=PASS
   for file in "${files[@]}"; do
     docker cp "$file" "$name:/tmp/hv-replay-step.sql" >/dev/null
-    if ! run_sql -f /tmp/hv-replay-step.sql > "$work/sql.log" 2>&1; then
+    # This historical restoration uses ON COMMIT DROP for a temporary table.
+    # Supabase migration execution provides a transaction boundary; plain psql
+    # autocommit would drop it before INSERT. Pin this specific replay contract.
+    local -a transaction_args=()
+    if [[ "$(basename "$file")" = 20260622162300_restore_core_education_modules.sql ]]; then
+      transaction_args=(-1)
+    fi
+    if ! run_sql "${transaction_args[@]}" -f /tmp/hv-replay-step.sql > "$work/sql.log" 2>&1; then
       # Do not emit raw historical statements or error DETAILs to the runner log.
       echo "FULL_SCHEMA_REPLAY_FAILED attempt=$attempt applied=$count file=$(basename "$file")"
       grep -Eo 'hv-replay-step\.sql:[0-9]+: (ERROR|FATAL): +[0-9A-Z]{5}|ERROR: +[0-9A-Z]{5}|FATAL: +[0-9A-Z]{5}' "$work/sql.log" | sort -u || true
