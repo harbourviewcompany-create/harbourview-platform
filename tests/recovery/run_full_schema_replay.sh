@@ -146,6 +146,15 @@ SQL
   echo "FULL_SCHEMA_REPLAY_APPLIED attempt=$attempt count=$count"
   docker exec "$name" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only \
     | sed '/^\\restrict /d; /^\\unrestrict /d' > "$work/schema-$attempt.sql"
+  # Only attempt restoration after both independent replays produced equal schemas.
+  if [[ "$attempt" = 2 ]]; then
+    if ! cmp -s "$work/schema-1.sql" "$work/schema-2.sql"; then
+      echo FULL_SCHEMA_REPLAY_BLOCKED=schema_repeatability
+      return 1
+    fi
+    echo FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS
+    bash tests/recovery/verify_reconstructed_database_restore.sh "$name" "$work"
+  fi
   docker rm -f -v "$name" >/dev/null
 }
 run_replay 1
