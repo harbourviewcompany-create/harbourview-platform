@@ -11,6 +11,9 @@ const evidenceRoute = read('app/api/clinical/evidence/route.ts')
 const interactionRoute = read('app/api/clinical/interactions/route.ts')
 const interactionQuery = read('lib/server/clinicalInteractionQuery.ts')
 const explorer = read('components/dashboard/mobile-command/ClinicalEvidenceExplorer.tsx')
+const clinicalWorkspace = read('components/dashboard/pages/ClinicalWorkspacePage.tsx')
+const workspaceRoute = read('app/api/clinical/workspace/route.ts')
+const workspaceQuery = read('lib/server/clinicalPrescriberWorkspaceQuery.ts')
 
 const depthEvidenceSlugs = [
   'ev-dravet-cbd-adjunctive',
@@ -126,26 +129,36 @@ describe('Clinical corpus-depth governed release contract', () => {
     expect(evidenceRoute).toContain('jurisdiction: request.nextUrl.searchParams.get')
     expect(evidenceRoute).toContain('country: request.nextUrl.searchParams.get')
     expect(evidenceRoute).toContain('const jurisdiction = parsed.data.jurisdiction ?? parsed.data.country')
-    expect(explorer).toContain("params.set('country', countryIso2)")
+    expect(explorer).toContain("new URLSearchParams({ q: question, jurisdiction, limit: '8' })")
+    expect(clinicalWorkspace).toContain('jurisdiction: normalizedJurisdiction')
+    expect(workspaceRoute).toContain("jurisdiction: request.nextUrl.searchParams.get('jurisdiction')")
   })
 
   it('keeps interactions DB-first and fixtures as an explicit fallback', () => {
     const dbQueryIndex = interactionQuery.indexOf(".from('clinical_medication_interactions')")
     const awaitQueryIndex = interactionQuery.indexOf('const { data, error } = await query')
     const errorFallbackIndex = interactionQuery.indexOf('if (error)')
-    const emptyFallbackIndex = interactionQuery.indexOf('if (!interactions.length)')
+    const provenanceIndex = interactionQuery.indexOf('mapped.rejectedForProvenance > 0')
+    const emptyFallbackIndex = interactionQuery.indexOf('const fixtures = fromFixtures(opts)', provenanceIndex)
     expect(dbQueryIndex).toBeGreaterThan(0)
     expect(awaitQueryIndex).toBeGreaterThan(dbQueryIndex)
     expect(errorFallbackIndex).toBeGreaterThan(awaitQueryIndex)
-    expect(emptyFallbackIndex).toBeGreaterThan(errorFallbackIndex)
+    expect(provenanceIndex).toBeGreaterThan(errorFallbackIndex)
+    expect(emptyFallbackIndex).toBeGreaterThan(provenanceIndex)
+    expect(interactionQuery).toContain("state: 'review-required'")
+    expect(interactionQuery).toContain("process.env.NODE_ENV !== 'production' && process.env.HARBOURVIEW_CLINICAL_FIXTURES === '1'")
   })
 
   it('keeps the interactions API/mobile primarySource contract wired', () => {
     expect(interactionRoute).toContain('primarySource: {')
-    expect(interactionRoute).toContain('publisher: ix.primarySourceTitle')
-    expect(interactionRoute).toContain('url: ix.primarySourceUrl ?? undefined')
-    expect(explorer).toContain('primarySource?: { publisher?: string; url?: string }')
-    expect(explorer).toContain('ix.primarySource?.url')
+    expect(interactionRoute).toContain('publisher: interaction.primarySourceTitle')
+    expect(interactionRoute).toContain('url: interaction.primarySourceUrl')
+    expect(interactionRoute).toContain('locator: interaction.sourceLocator')
+    expect(workspaceQuery).toContain('searchClinicalInteractions({ limit: 100 })')
+    expect(workspaceQuery).toContain('interactions: interactionResult.interactions')
+    expect(clinicalWorkspace).toContain('(workspace?.interactions ?? []).map')
+    expect(clinicalWorkspace).toContain('href={item.primarySourceUrl}')
+    expect(clinicalWorkspace).toContain('item.sourceLocator')
   })
 
   it('does not add public grants for private governance provenance', () => {
