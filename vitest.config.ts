@@ -81,6 +81,8 @@ export default defineConfig({
       '.claude/**',
       'tests/e2e/**',
       'tests/scripts/*.test.mjs',
+      // These Node test runner contracts execute separately in recovery CI.
+      'tests/recovery/*_contract.test.mjs',
       'supabase/functions/**/*.test.ts',
       ...(applyQuarantine ? QUARANTINED_SUITES : []),
     ],
