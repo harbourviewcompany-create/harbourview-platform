@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 image=supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
-storage_image=supabase/storage-api:v1.98.7
+storage_image=supabase/storage-api@sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f
 work="$(mktemp -d)"
 name="hv-schema-replay-${GITHUB_RUN_ID:-$}"
 storage_name="$name-storage"
@@ -90,6 +90,15 @@ run_replay() {
   fi
   docker rm -f -v "$storage_name" > /dev/null
   echo OFFICIAL_STORAGE_BOOTSTRAP=PASS
+  # Managed Supabase provisions pg_net before application migrations. Use the real
+  # installed extension rather than a fabricated net schema or HTTP stub.
+  if ! run_sql -c "create extension if not exists pg_net" > "$work/extension.log" 2>&1; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=pg_net_bootstrap
+    grep -Eo 'ERROR: +[0-9A-Z]{5}|FATAL: +[0-9A-Z]{5}' "$work/extension.log" | sort -u || true
+    return 1
+  fi
+  run_sql -Atc "select 'REPLAY_PG_NET=' || extversion from pg_extension where extname='pg_net'"
+  test "$(run_sql -Atc "select to_regnamespace('net') is not null")" = t
   for file in "${files[@]}"; do
     if ! run_sql < "$file" > "$work/sql.log" 2>&1; then
       # Do not emit raw historical statements or error DETAILs to the runner log.
