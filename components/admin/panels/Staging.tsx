@@ -17,6 +17,74 @@ function asArray(x) {
   return []
 }
 
+function AcceptedEvidenceSearch({ onOpen }) {
+  const [query, setQuery] = useState('')
+  const [activeQuery, setActiveQuery] = useState('')
+  const [result, setResult] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const pending = useRef(false)
+
+  const search = async (term, after = null) => {
+    if (pending.current) return
+    pending.current = true
+    setBusy(true)
+    setError(null)
+    setResult(null)
+    try {
+      const res = await fetch('/api/admin/snapshot-review', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'search_accepted', query: term, after, limit: 10 }),
+      })
+      const body = await res.json()
+      if (!res.ok || !Array.isArray(body.result?.items)) throw new Error(body.error || 'Search unavailable')
+      setActiveQuery(term)
+      setResult(body.result)
+    } catch (e) {
+      setError(e.message || 'Search unavailable')
+    } finally {
+      pending.current = false
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card-section">
+      <div className="card-section-title">Accepted internal evidence</div>
+      <p style={{ fontSize: 12, marginBottom: 8 }}>
+        Search reviewed titles and summaries. Results retain their source provenance and publication hold.
+        Internal acceptance is not independent factual certification.
+      </p>
+      <form onSubmit={(e) => { e.preventDefault(); search(query) }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <input aria-label="Search accepted evidence" value={query} maxLength={200}
+          disabled={busy} onChange={(e) => setQuery(e.target.value)} placeholder="Title or summary; blank lists accepted evidence" />
+        <button className="btn btn-gold btn-sm" disabled={busy} type="submit">Search</button>
+      </form>
+      {busy && <p role="status">Checking reviewed evidence…</p>}
+      {error && <p role="alert">{error}</p>}
+      {result && (
+        <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
+          {!result.items.length && <p>No accepted evidence matches this search.</p>}
+          {result.items.map((item) => (
+            <article key={item.staging_id} style={{ borderBottom: '1px solid #1A2640', paddingBottom: 10 }}>
+              <strong>{item.title || 'Untitled source'}</strong>
+              <p style={{ fontSize: 12 }}>{item.summary}</p>
+              <p style={{ fontSize: 11, overflowWrap: 'anywhere' }}>{item.source_url}</p>
+              <p style={{ fontSize: 11 }}>Captured {fmtDate(item.captured_at)} · Reviewed {fmtDate(item.reviewed_at)} · Publication held</p>
+              <button className="btn btn-ghost btn-sm" onClick={() => onOpen({
+                id: item.staging_id, proposed_title: item.title, source_system: 'source_engine',
+                status: 'needs_review', importer_version: 'hv-extract-review-v1',
+              })}>Inspect original evidence</button>
+            </article>
+          ))}
+          {result.next_cursor && <button className="btn btn-ghost btn-sm"
+            onClick={() => search(activeQuery, result.next_cursor)} disabled={busy}>Next page</button>}
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function Staging({ api, toast }) {
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
@@ -352,6 +420,8 @@ export function Staging({ api, toast }) {
           </div>
         )}
       </div>
+
+      <AcceptedEvidenceSearch onOpen={openDetail} />
 
       {detail && (
         <div
