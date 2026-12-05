@@ -130,4 +130,39 @@ begin
      and (last_checked_at is not null or consecutive_failures<>0))
     then raise exception 'Ineligible response changed freshness or failure counters'; end if;
 end $$;
+
+-- MIME type matching must allow parameters/case, not lookalike prefixes.
+do $$
+declare
+  item record;
+  result jsonb;
+begin
+  insert into public.source_registry(source_url) values
+    ('https://fixture.invalid/mime-valid'),('https://fixture.invalid/mime-invalid'),
+    ('https://fixture.invalid/mime-xhtml-invalid');
+  insert into hv_capture_internal.approved_sources(source_id,approved_url)
+    select id,source_url from public.source_registry where source_url like 'https://fixture.invalid/mime-%';
+  for item in select id,source_url,row_number() over(order by source_url) as n
+    from public.source_registry where source_url like 'https://fixture.invalid/mime-%'
+  loop
+    insert into hv_capture_internal.requests(source_id,request_id,source_url,dispatched_at,expires_at)
+      values(item.id,-920000-item.n,item.source_url,now()-interval '1 minute',now()+interval '30 minutes');
+    insert into net._http_response(id,status_code,content_type,content,timed_out)
+      values(-920000-item.n,200,case
+        when item.source_url like '%/mime-valid' then 'Text/Plain; charset=UTF-8'
+        when item.source_url like '%/mime-invalid' then 'text/plain-not-valid'
+        else 'application/xhtml+xml-extra' end,'MIME fixture content',false);
+  end loop;
+  result:=hv_capture_internal.collect(10);
+  if (result->>'collected')::integer<>3 or (result->>'success')::integer<>1
+     or (result->>'errors')::integer<>2 then raise exception 'Unexpected MIME classification: %',result; end if;
+  if not exists(select 1 from public.source_snapshots where captured_url='https://fixture.invalid/mime-valid'
+    and fetch_status='success' and processing_status='pending' and raw_html_hash is not null)
+    then raise exception 'Valid parameterized MIME type rejected'; end if;
+  if (select count(*) from public.source_snapshots where captured_url in
+    ('https://fixture.invalid/mime-invalid','https://fixture.invalid/mime-xhtml-invalid')
+    and fetch_status='extract_failed' and processing_status='skipped'
+    and error_message='unsupported_content_type' and captured_text is null and raw_html_hash is null)<>2
+    then raise exception 'Lookalike MIME types were accepted or retained as evidence'; end if;
+end $$;
 rollback;
