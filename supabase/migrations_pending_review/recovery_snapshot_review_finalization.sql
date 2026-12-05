@@ -62,6 +62,35 @@ begin
   if not found then raise exception 'claim_expired_during_finalization'; end if;
   return jsonb_build_object('status','needs_review','staging_id',stage_id);
 end $$;
+-- Prevent generic administrative patch/delete or legacy promotion from
+-- releasing an unverified v1 candidate. A separately reviewed decision RPC
+-- must replace this conservative hold contract before governed release.
+create function public.hv_guard_snapshot_review_hold()
+returns trigger language plpgsql security invoker set search_path = pg_catalog, pg_temp as $$
+begin
+  if tg_op<>'INSERT' then
+    if old.importer_version='hv-extract-review-v1' then
+      raise exception 'governed_snapshot_review_required' using errcode='55000';
+    end if;
+  end if;
+  if tg_op<>'DELETE' then
+    if new.importer_version='hv-extract-review-v1' and (
+      tg_op<>'INSERT' or new.status is distinct from 'needs_review'
+      or new.proposed_classification::text is distinct from 'internal'
+      or new.promoted_artifact_id is not null or new.reviewed_at is not null
+      or new.reviewed_by is not null or new.normalized_payload->>'needs_review' is distinct from 'true'
+    ) then
+      raise exception 'invalid_snapshot_review_hold' using errcode='55000';
+    end if;
+    return new;
+  end if;
+  return old;
+end $$;
+revoke all on function public.hv_guard_snapshot_review_hold() from public,anon,authenticated;
+create trigger hv_snapshot_review_hold_guard
+before insert or update or delete on public.hv_import_staging
+for each row execute function public.hv_guard_snapshot_review_hold();
+
 revoke all on function api.hv_finalize_snapshot_review(uuid,text,jsonb) from public,anon,authenticated;
 grant execute on function api.hv_finalize_snapshot_review(uuid,text,jsonb) to service_role;
 commit;
