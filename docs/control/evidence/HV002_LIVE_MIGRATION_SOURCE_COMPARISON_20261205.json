@@ -1,0 +1,1820 @@
+{
+  "baseline": "f9a7f6702ad1e5b00907f72327803474db2373d7",
+  "method": "Read-only SHA-256 and Git blob SHA-1 of stored statement body, compared against all canonical migration and recovered SQL blobs at pinned tree; no SQL bodies exported. Byte match is not deployment or semantic approval.",
+  "summary": {
+    "referenced/same_name_different_body": 55,
+    "referenced/source_not_present_by_hash_or_exact_name": 5,
+    "referenced/byte_identical_source_present": 7,
+    "strict_unreferenced/byte_identical_source_present": 8,
+    "strict_unreferenced/same_name_different_body": 20,
+    "strict_unreferenced/source_not_present_by_hash_or_exact_name": 7
+  },
+  "rows": [
+    {
+      "version": "20260730112526",
+      "name": "job_search_seed_remaining_settings_and_opportunities",
+      "statement_count": 1,
+      "body_bytes": 8148,
+      "git_blob_sha": "523cef6ce44f0b6a1748b471ae0d0004183f87fb",
+      "sha256": "ad822510342dcfd48366b40f04efe7a7020d6f452f13517c69e92688b49d848e",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260730112526_job_search_seed_remaining_settings_and_opportunities.sql",
+          "git_blob_sha": "03aaedcec85ee5ca8b47634e02b1c41ed1d6d0df"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260731090302",
+      "name": "job_search_adzuna_vault_credentials",
+      "statement_count": 1,
+      "body_bytes": 737,
+      "git_blob_sha": "3a038e88ad3ab1e0b0655d06920571f6d321c05c",
+      "sha256": "87247ac30d2077119a9a72ca80948b92f4a7fc5d751e83408e8a984d196eb9d3",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260819232736",
+      "name": "clinical_jurisdiction_supply_outlook",
+      "statement_count": 1,
+      "body_bytes": 4213,
+      "git_blob_sha": "d5778b84281064ae561081b51b94c725486f0705",
+      "sha256": "bd3e361edc6132d931bcb4ce82716814a6d8cf40206f75f82eef221cf33f0c65",
+      "unreferenced": false,
+      "exact_matches": [
+        "supabase/migrations/20260819160000_clinical_jurisdiction_supply_outlook.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260819160000_clinical_jurisdiction_supply_outlook.sql",
+          "git_blob_sha": "d5778b84281064ae561081b51b94c725486f0705"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260820100423",
+      "name": "clinical_cross_border_formulary_check",
+      "statement_count": 1,
+      "body_bytes": 5199,
+      "git_blob_sha": "c0ee6a1a6edc8976a249839d59a1aed163abe86e",
+      "sha256": "88eea74c69c6cc87ebcb08287d64a4d5438835d4f49484680f5256caa40d290a",
+      "unreferenced": false,
+      "exact_matches": [
+        "supabase/migrations/20260819190000_clinical_cross_border_formulary_check.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260819190000_clinical_cross_border_formulary_check.sql",
+          "git_blob_sha": "c0ee6a1a6edc8976a249839d59a1aed163abe86e"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260821220328",
+      "name": "seed_subnational_regulatory_tiers",
+      "statement_count": 1,
+      "body_bytes": 9510,
+      "git_blob_sha": "a5644571f51553fed52d5c62a06930c9780d91ec",
+      "sha256": "a58d0aa5609e96dd78b116455a887919323cd7f9656e96ae0fac236f22fe7578",
+      "unreferenced": false,
+      "exact_matches": [
+        "supabase/migrations/20260820140000_seed_subnational_regulatory_tiers.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260820140000_seed_subnational_regulatory_tiers.sql",
+          "git_blob_sha": "a5644571f51553fed52d5c62a06930c9780d91ec"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260821220419",
+      "name": "talent_job_board",
+      "statement_count": 1,
+      "body_bytes": 10749,
+      "git_blob_sha": "40008867d865a1cdbfba4934468583e600d78d10",
+      "sha256": "e0eb8ea9348934439bed989654cc06cdaed313036d079bd4645edeea5c0129b7",
+      "unreferenced": false,
+      "exact_matches": [
+        "supabase/migrations/20260821120000_talent_job_board.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260821120000_talent_job_board.sql",
+          "git_blob_sha": "40008867d865a1cdbfba4934468583e600d78d10"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260821220431",
+      "name": "talent_applications_unique",
+      "statement_count": 1,
+      "body_bytes": 243,
+      "git_blob_sha": "81b5eb2d54d18fc813410bf6df6732b59e6a4cb1",
+      "sha256": "df1c9067a34dd751bb32100f1a732544f12605db0ba566a0d7b00ee36a509bc8",
+      "unreferenced": false,
+      "exact_matches": [
+        "supabase/migrations/20260821121000_talent_applications_unique.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260821121000_talent_applications_unique.sql",
+          "git_blob_sha": "81b5eb2d54d18fc813410bf6df6732b59e6a4cb1"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260821220443",
+      "name": "clinical_framework_alignment_optional",
+      "statement_count": 1,
+      "body_bytes": 2444,
+      "git_blob_sha": "564f91b1d700394a9f217422d909147db2901858",
+      "sha256": "940a4d5eaf97f19c8cf02a7c636881e2b63d2b26646efea5526e2c3b4e684abe",
+      "unreferenced": false,
+      "exact_matches": [
+        "supabase/migrations/20260821190000_clinical_framework_alignment_optional.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260821190000_clinical_framework_alignment_optional.sql",
+          "git_blob_sha": "564f91b1d700394a9f217422d909147db2901858"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260822173834",
+      "name": "talent_production_integration_repair",
+      "statement_count": 1,
+      "body_bytes": 4318,
+      "git_blob_sha": "189083f8cf879ce923ae2a2930c119c440f99e00",
+      "sha256": "d7ad9f1514668ffe1abb4d2a3a06cb8d5a1a30fa4fe7f26cc920aaef26654142",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260822172000_talent_production_integration_repair.sql",
+          "git_blob_sha": "bca03e36e026f52d9df29373d8ef48bbd14ea1d8"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260822214001",
+      "name": "talent_api_schema_exposure",
+      "statement_count": 1,
+      "body_bytes": 2284,
+      "git_blob_sha": "160d7de785ad60e8833512e7acbba440b27252a8",
+      "sha256": "9621eb9ebcee2df3882a94337a0174fbac5f33ac8ff039151507b39cb3d46746",
+      "unreferenced": false,
+      "exact_matches": [
+        "supabase/migrations/20260822174500_talent_api_schema_exposure.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260822174500_talent_api_schema_exposure.sql",
+          "git_blob_sha": "160d7de785ad60e8833512e7acbba440b27252a8"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260828111619",
+      "name": "fix_counterparty_extraction_cte_scope",
+      "statement_count": 1,
+      "body_bytes": 2008,
+      "git_blob_sha": "26d0bc0ff264c04467e0ea9cdf3b1a25cad44f7b",
+      "sha256": "93d1207c5762ee7807ad0cb12a3d77684e66aa4cf1c8f783f72244cf746c6b2d",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260828022000_fix_counterparty_extraction_cte_scope.sql",
+          "git_blob_sha": "f4571c461361e29575d2827fa883f1517a3bd34c"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260828140346",
+      "name": "signal_timeline_population_hardening",
+      "statement_count": 1,
+      "body_bytes": 2802,
+      "git_blob_sha": "19b5e248029faa203922aaf16e2fc3dcb21840db",
+      "sha256": "1dca697ca696631c8dad9c4c9bdc4c04dc90948d1cd5e981eadf6b04ea7204ef",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260828143000_signal_timeline_population_hardening.sql",
+          "git_blob_sha": "7ead22876aead1bfd567d228c5441d5ffce1abff"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920023351",
+      "name": "optimize_talent_candidate_rls_and_function_search_path",
+      "statement_count": 1,
+      "body_bytes": 3333,
+      "git_blob_sha": "883a2c848d914c65e372a73eba0ada78aa0f9dcc",
+      "sha256": "3fb4191c9d5c737994a2217df38862975d947cd57acc736b4a02c7a6dc9c90b3",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260919190000_optimize_talent_candidate_rls_and_function_search_path.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260919190000_optimize_talent_candidate_rls_and_function_search_path.sql",
+          "git_blob_sha": "883a2c848d914c65e372a73eba0ada78aa0f9dcc"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920102919",
+      "name": "add_missing_digest_foreign_key_indexes",
+      "statement_count": 1,
+      "body_bytes": 255,
+      "git_blob_sha": "10a0a57d9b65003ac748bde08dba3122ceaabb12",
+      "sha256": "87217f3ccca7a8924bfc1c297b70da0b25e0f03e12600d60f053910759b66d2e",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260920063000_add_missing_digest_foreign_key_indexes.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920063000_add_missing_digest_foreign_key_indexes.sql",
+          "git_blob_sha": "10a0a57d9b65003ac748bde08dba3122ceaabb12"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920103012",
+      "name": "optimize_signals_search_and_reviewed_feed",
+      "statement_count": 1,
+      "body_bytes": 356,
+      "git_blob_sha": "3333d3aebcc112ce6feeb35689ab6708eb5c0377",
+      "sha256": "73bc0b35400476aa16ec4a3035c4804633d938392b32e43630ca32350cebc234",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260920064000_optimize_signals_search_and_reviewed_feed.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920064000_optimize_signals_search_and_reviewed_feed.sql",
+          "git_blob_sha": "3333d3aebcc112ce6feeb35689ab6708eb5c0377"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920103108",
+      "name": "optimize_source_registry_and_entity_job_queues",
+      "statement_count": 1,
+      "body_bytes": 666,
+      "git_blob_sha": "6535337233790df08de9eca0622b261815e4344b",
+      "sha256": "9748eb586140a037319b5c7ec590e2e3355790d786ab9cf16c70068e8743863b",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260920065000_optimize_source_registry_and_entity_job_queues.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920065000_optimize_source_registry_and_entity_job_queues.sql",
+          "git_blob_sha": "6535337233790df08de9eca0622b261815e4344b"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920110321",
+      "name": "optimize_source_snapshot_and_import_lookup",
+      "statement_count": 1,
+      "body_bytes": 421,
+      "git_blob_sha": "2bc5df9a0598b663f40b212646917283b24aed77",
+      "sha256": "b00cb80a8a0dc3728d02a8f4a3bd7c890b166f074f569e6b755b2b91cfbc3ac1",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920190000_optimize_source_snapshot_and_import_lookup.sql",
+          "git_blob_sha": "6f4e5ee10421d2d7eacd5af9b06036195bb3efbf"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920111137",
+      "name": "optimize_pipeline_pending_work_indexes",
+      "statement_count": 1,
+      "body_bytes": 571,
+      "git_blob_sha": "750136f09d247bf5ecd178a8b780fab2c523b5cb",
+      "sha256": "7f0a90d622af76ad2f8e2a1536fcf9632dd5e6a870fa766a30555f8ca6ae7314",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920193000_optimize_pipeline_pending_work_indexes.sql",
+          "git_blob_sha": "f4ae96d400e9e7330f9cac01260c01bc48d6b36b"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920114307",
+      "name": "optimize_source_failure_quarantine_lookup",
+      "statement_count": 1,
+      "body_bytes": 180,
+      "git_blob_sha": "a6a5f4f1aa387aefd33230590cad85783ed81391",
+      "sha256": "aab21c3e13afe922b1cb2beb8f662152c12e307e96bed5be8afb40c0823a0b4a",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920195000_optimize_source_failure_quarantine_lookup.sql",
+          "git_blob_sha": "06d2f6fec281fe4c545d20a27741b66e8cfc01be"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920115632",
+      "name": "optimize_import_promotion_queue",
+      "statement_count": 1,
+      "body_bytes": 272,
+      "git_blob_sha": "bd378c9dc4c94923774b3ab3c08fe314bba45e2b",
+      "sha256": "9536fe535565f02669a9dafe4ca35080c2afa4d9190949042b517a53c464fe66",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920200000_optimize_import_promotion_queue.sql",
+          "git_blob_sha": "aa40984a5eabc30ac450327fab8e86088bb67c6e"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920121528",
+      "name": "optimize_digest_alert_and_snapshot_queue_indexes",
+      "statement_count": 1,
+      "body_bytes": 558,
+      "git_blob_sha": "911a1f5fa03c27a4208afe64bf23d4c6b709acd8",
+      "sha256": "a03f9b3b4756be0ff9c29c8a4b8972c45cb940c0877d50c742cfb4c2620fdd9d",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920201000_optimize_digest_alert_and_snapshot_queue_indexes.sql",
+          "git_blob_sha": "f7e53994696211d07a68d7713bcb2422dd7f7746"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920125853",
+      "name": "optimize_signal_promotion_and_digest_candidate_scans",
+      "statement_count": 1,
+      "body_bytes": 527,
+      "git_blob_sha": "6a055e49a2902fef8bb271c4257d82727a99d94a",
+      "sha256": "db7df4fadd2d0bfd4984471a0534eda2c637772511750f76265d390d6eff6aab",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920202000_optimize_signal_promotion_and_digest_candidate_scans.sql",
+          "git_blob_sha": "4b02bdc50b45bed26b0ddf644474f0db168d46ab"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920131840",
+      "name": "optimize_dedup_pending_target_scan",
+      "statement_count": 1,
+      "body_bytes": 157,
+      "git_blob_sha": "d7251c9aa5d2dff0809eb3bc86c6473b6f415f60",
+      "sha256": "2df764e41c985331c45a26ecd0a6f61e0f1b0479cf152205b97ececadfa00ece",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920203000_optimize_dedup_pending_target_scan.sql",
+          "git_blob_sha": "a7fb7aa649e4881ed540610aba2a50d75f4d94cd"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920132048",
+      "name": "optimize_entity_label_lookup",
+      "statement_count": 1,
+      "body_bytes": 104,
+      "git_blob_sha": "6a6164918de23b760bad6562d7839a4a671ca8d5",
+      "sha256": "cd2af44aa27b81b86f3bda58dcae0f2050d6608bb365aea06ec50e06bde89ba9",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920204000_optimize_entity_label_lookup.sql",
+          "git_blob_sha": "673f5e814ce4c854e576726f6802e00a39612faf"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920133006",
+      "name": "optimize_gemini_embedding_queue_scan",
+      "statement_count": 1,
+      "body_bytes": 164,
+      "git_blob_sha": "80919ca507396c8d5c32491c20507978047abdf7",
+      "sha256": "0b94e465b30d260861659bd6509fb8368f2b7f64ee001d5c3299f987eb6b1ec2",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920205000_optimize_gemini_embedding_queue_scan.sql",
+          "git_blob_sha": "98c9a12abe87b8c621dc0a3729ee1feb1f8e3f64"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920140938",
+      "name": "recover_orphaned_gemini_embedding_jobs",
+      "statement_count": 1,
+      "body_bytes": 1623,
+      "git_blob_sha": "8eb36d3ed53651949d1af69e6b20a225f350c0cc",
+      "sha256": "bccdcb72ddca35a1851a7f37020336b8fac0fd0a8bff4aac6f62b8c56685412b",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920210000_recover_orphaned_gemini_embedding_jobs.sql",
+          "git_blob_sha": "92e2301b0348e03eb669cb60c69eeff5d5f85cfb"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920142018",
+      "name": "harden_gemini_embedding_quota_and_concurrency",
+      "statement_count": 1,
+      "body_bytes": 4032,
+      "git_blob_sha": "7236a7182125d7b56b256443ee16af73b4ece84e",
+      "sha256": "c1847ee459dd7b319f4000e502831c7df6f9dc086c59025e2ff56dae7b2376a5",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920212000_harden_gemini_embedding_quota_and_concurrency.sql",
+          "git_blob_sha": "237eec73a0d2483225cfc733555381301b11a25f"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920155245",
+      "name": "fix_pipeline_alert_false_positives",
+      "statement_count": 1,
+      "body_bytes": 1862,
+      "git_blob_sha": "b76ee25ab3f6b666793f6046ac100a1a5693823e",
+      "sha256": "43b1785e7dba57c87f9a2ebce273f4ddc2742d4c4c4854f2c56fc7cd1803df68",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920213000_fix_pipeline_alert_false_positives.sql",
+          "git_blob_sha": "bcd198d8b1febd62deae0708468b1c80167c76cb"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920155419",
+      "name": "exclude_reviewed_reference_rows_from_classification_alert",
+      "statement_count": 1,
+      "body_bytes": 990,
+      "git_blob_sha": "aec8924fe245c8d43ee5e22d180845977a5b3e31",
+      "sha256": "f9cff75342ee352a94022dbcafcc8fa04aeda705c65627d77dad153d34fe2b5f",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920214000_exclude_reviewed_reference_rows_from_classification_alert.sql",
+          "git_blob_sha": "9327817ae78c108c0c5e79a5655bdf6958202ae6"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920165305",
+      "name": "add_zero_cost_rules_analysis_queue",
+      "statement_count": 1,
+      "body_bytes": 3353,
+      "git_blob_sha": "8fed32ad5a6ea9291a0bcbf320e59d2fa748fd9e",
+      "sha256": "bd7fd0c9194ce19c6d02241073c58f010cb61fff62c6b5a7d5a046a91de5360f",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920220000_add_zero_cost_rules_analysis_queue.sql",
+          "git_blob_sha": "3f06aeefbe8345bd522347190c3b5532f5d8faf2"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920170252",
+      "name": "harden_zero_cost_rules_analysis_batch",
+      "statement_count": 1,
+      "body_bytes": 2422,
+      "git_blob_sha": "6536199664e6ccad9f83b3909a3dfb7618e177cd",
+      "sha256": "50cca0b4bacd20dc65e45493e3df91d9e92f92c77c425f9e21cd306d31ea388b",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260920170252_harden_zero_cost_rules_analysis_batch.sql",
+          "git_blob_sha": "c0b25902eed4ed8a398f09b8c90494c7a489b687"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920182846",
+      "name": "20260920223000_harden_zero_cost_enrichment",
+      "statement_count": 1,
+      "body_bytes": 3333,
+      "git_blob_sha": "8969b43713cede2000e59a1cc5bd29dae34bb70f",
+      "sha256": "7e26da8a7c1ba606c88eb0a6f21fb7c5ab7243d74bd9d03841c1ede0efb832c3",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920223000_harden_zero_cost_enrichment.sql",
+          "git_blob_sha": "6d59c87f6515bfbe5b36688c511ad76a041cf5ab"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920183010",
+      "name": "20260920223500_refine_deadline_extraction",
+      "statement_count": 1,
+      "body_bytes": 1631,
+      "git_blob_sha": "25458be94bfbc436ab6d56ae3970e62b7fff3a34",
+      "sha256": "c048dc3d510da686734f8e7d0fe9d43baf567ceb3f322d0c6f891c480727d1e0",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920223500_refine_deadline_extraction.sql",
+          "git_blob_sha": "d0e2ffc90668e4a0fca203b5483e3a0f9b289d83"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260920215219",
+      "name": "20260920224500_repair_limited_rules_analysis",
+      "statement_count": 1,
+      "body_bytes": 1786,
+      "git_blob_sha": "25bcbf07a4891793b704b5b064c2a7fc739b542b",
+      "sha256": "c3bc1106733e526e13c22451d3d94882fb21386db68ee9a0c45e7efda6a398c3",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260920224500_repair_limited_rules_analysis.sql",
+          "git_blob_sha": "810b7ba34b55db1bdcd6d6106a596b5841f4521c"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922101715",
+      "name": "jurisdiction_data_depth_subnational_source_alignment_v2",
+      "statement_count": 1,
+      "body_bytes": 10561,
+      "git_blob_sha": "a8f319c9f5c05d9cbd2684f76366149dc1e34097",
+      "sha256": "086fcff0d0598be831122e5fd1ad9c1138e433b3a2ed5efc01eb74f1556ef0de",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql",
+          "git_blob_sha": "e9170b83d016793b7e24f4d0768b2aba6add30b1"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922101742",
+      "name": "backfill_jurisdiction_depth_research_queue",
+      "statement_count": 1,
+      "body_bytes": 627,
+      "git_blob_sha": "ae815ed4f6035771c651f175fd1392394b4b7adc",
+      "sha256": "f0e629e196832ceb8ef3e45776c2e7e5dcd02b3d16df664fceef82668302134f",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922101742_backfill_jurisdiction_depth_research_queue.sql",
+          "git_blob_sha": "3a201138bef8b2df56ad36cb026927e065b2378d"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922101831",
+      "name": "seed_verified_subnational_regulatory_sources_v2",
+      "statement_count": 1,
+      "body_bytes": 1303,
+      "git_blob_sha": "05d4967e03710d7076afdbcb3d44dfd8aa6070f1",
+      "sha256": "9b4f618efad9fa14b20144842c43a35c745e72821a3d10df3b5c91756cb5c887",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922101831_seed_verified_subnational_regulatory_sources_v2.sql",
+          "git_blob_sha": "578956f1df7ca51c1a5b034294f251d5f7a2aa92"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922101839",
+      "name": "seed_ontario_regulatory_source",
+      "statement_count": 1,
+      "body_bytes": 674,
+      "git_blob_sha": "be4e108658e92b25462249c46795d636c1238499",
+      "sha256": "64470fd10d133fb86eb5020b26182bf6c3231d9abb1143f4469964dace885f72",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922101839_seed_ontario_regulatory_source.sql",
+          "git_blob_sha": "aab8a89745e37d1dced48d2f835abe4f6744c0d4"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922101846",
+      "name": "jurisdiction_data_depth_task_queue",
+      "statement_count": 1,
+      "body_bytes": 3004,
+      "git_blob_sha": "acba408b36e9447d30330621bac18b7e9d292343",
+      "sha256": "de66ee7015c25a268d00451c475aca2698f0864a7c55e0987ae709944b95cdc0",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922101846_jurisdiction_data_depth_task_queue.sql",
+          "git_blob_sha": "b882b83b6a09d0ddb590c386c85dce1f652a1aaf"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922110533",
+      "name": "depth_primary_reconciliation_fo_gl_territories",
+      "statement_count": 1,
+      "body_bytes": 11828,
+      "git_blob_sha": "3c70f860134f3ec991abaad81b235b5c75db7484",
+      "sha256": "058801fe9a81cd071b8db50d98fea78fd134887ca784db14b9c5da319018b816",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922112000_depth_primary_reconciliation_fo_gl_territories.sql",
+          "git_blob_sha": "2f36e2ddad129613a8c3f21361f4e3674e249cae"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922110659",
+      "name": "jurisdiction_depth_integrity_view",
+      "statement_count": 1,
+      "body_bytes": 1707,
+      "git_blob_sha": "5c3e2170b1973bef00d56ba7baaa750652759265",
+      "sha256": "721f52bdadbe19e95750afb9923d12e08a50cd1d5994e6b558047ef30fbfcb7c",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260922113000_jurisdiction_depth_integrity_view.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922113000_jurisdiction_depth_integrity_view.sql",
+          "git_blob_sha": "5c3e2170b1973bef00d56ba7baaa750652759265"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922113553",
+      "name": "20260922120000_primary_tv_va_source_enrichment",
+      "statement_count": 1,
+      "body_bytes": 5418,
+      "git_blob_sha": "e0b6d8981f0a43d3f686572d8e3c2c70d13ddce5",
+      "sha256": "9935476efee0f29a914da0eab747d0f917d45a06d92be2c80aa880991fe60892",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922120000_primary_tv_va_source_enrichment.sql",
+          "git_blob_sha": "1b57c7b0db0bf9cbf5a47090fac7615f5f7d2bde"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922113644",
+      "name": "20260922120500_reconcile_tv_va_depth_integrity",
+      "statement_count": 1,
+      "body_bytes": 3638,
+      "git_blob_sha": "fa17b474181ed9fb2c46890b17b397ca4dac9742",
+      "sha256": "a37cff68bac10afc5b07b8afcec8746b9b231a4896c4774e14cf734a159ff8f0",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922120500_reconcile_tv_va_depth_integrity.sql",
+          "git_blob_sha": "2757e5653d19979fcd6f6f5fbcec75fddcba3c21"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922114014",
+      "name": "20260922121000_primary_ca_ke_regulatory_enrichment",
+      "statement_count": 1,
+      "body_bytes": 9277,
+      "git_blob_sha": "c59ebfc6164a7ae0eb98900bd7d930f64403248f",
+      "sha256": "7d65ad71860f277a5e57f70ed8bd2cb4d1696dc9b0b93f584a45532466365c2e",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922121000_primary_ca_ke_regulatory_enrichment.sql",
+          "git_blob_sha": "54c81048e917777ac430f2f0cab7228f7798908d"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922114024",
+      "name": "20260922121500_reconcile_ca_ke_depth_coverage",
+      "statement_count": 1,
+      "body_bytes": 2263,
+      "git_blob_sha": "e877e517c5187db8da07411a1da272512e3e955a",
+      "sha256": "47b57c144e3c9e8551206c5e71c682ed1e0f06f7fdcedcc5d33b127a32bfa7bc",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922121500_reconcile_ca_ke_depth_coverage.sql",
+          "git_blob_sha": "410f1df7778752ad281e4c540627aa80f5280536"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922114129",
+      "name": "20260922122000_reconcile_va_source_registry_coverage",
+      "statement_count": 1,
+      "body_bytes": 415,
+      "git_blob_sha": "7c4fcd61123e9babfc1a1481b6c57fd2179ccef1",
+      "sha256": "626d92adec087db6ae86d4d70b36008a6e868e6180c56f4d29ade4f78bd2c877",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922122000_reconcile_va_source_registry_coverage.sql",
+          "git_blob_sha": "0a3b55bb4cb0c8a0ddacbb22d493690d35d32927"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922114156",
+      "name": "20260922122500_add_va_blocked_evidence_task",
+      "statement_count": 1,
+      "body_bytes": 674,
+      "git_blob_sha": "2f37554445c27a8f133f4d5e589c679b6ad1426e",
+      "sha256": "4647e72a7ca93e99095a700cef038122ee2fd156b5f54ffc12e574e929913151",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922122500_add_va_blocked_evidence_task.sql",
+          "git_blob_sha": "61d9907638e7cacf856e8e8f14cd3cb6c0ab3829"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922230557",
+      "name": "refresh_authoritative_cannabis_source_endpoints_20260922",
+      "statement_count": 1,
+      "body_bytes": 1914,
+      "git_blob_sha": "bc6f4a9d60ca89f32513437145b60a7d5358e1b1",
+      "sha256": "d0afd8f5615cd1a17dbb654d9c63daab22cbebdd0002a9b5339ba19b3ef7dedb",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922230557_refresh_authoritative_cannabis_source_endpoints_20260922.sql",
+          "git_blob_sha": "b6c88846fa747e55e62f4509d7a46af86b5447f8"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922230647",
+      "name": "activate_refreshed_authoritative_cannabis_sources_20260922",
+      "statement_count": 1,
+      "body_bytes": 265,
+      "git_blob_sha": "987b7e96b31481b0c6480e9664da8c4e35b44922",
+      "sha256": "04e67a23f585ed6afea424ae6798799d6df2dd73369bd64ec57465e49d238d06",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922230647_activate_refreshed_authoritative_cannabis_sources_20260922.sql",
+          "git_blob_sha": "85afa84f15638d98f748773b85455172ee302abb"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922230800",
+      "name": "refine_australia_odc_authority_endpoint_20260922",
+      "statement_count": 1,
+      "body_bytes": 301,
+      "git_blob_sha": "c1a348f20633836d75baae88ea78dce376008cf1",
+      "sha256": "946abc67864b8ba4094dd4d8240f1ad6173d00eb22be0fba6e27edf8db946a2e",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922230800_refine_australia_odc_authority_endpoint_20260922.sql",
+          "git_blob_sha": "408ea9fed87e4bd591d90527dae7e70f17987d4d"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922230955",
+      "name": "activate_canadian_provincial_authority_sources_20260922",
+      "statement_count": 1,
+      "body_bytes": 347,
+      "git_blob_sha": "56a3ecb8416719e54b8d826c852ed1c2b9c2599f",
+      "sha256": "c98e1ec6f2ea3a8fd52c5b5272236e1a5a1284020972d70ffbc4e6448f7220ad",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922230955_activate_canadian_provincial_authority_sources_20260922.sql",
+          "git_blob_sha": "785a7777db9f7ec787edd29842fd9a65bc21265f"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922231124",
+      "name": "refresh_canadian_retail_authority_endpoints_20260922",
+      "statement_count": 1,
+      "body_bytes": 973,
+      "git_blob_sha": "cba9e7bc7fc0698e85a7cbc9be3383a7f63810d9",
+      "sha256": "88b432bdeee7f5709108a16ed3f6bde6d64c0650ca9d62e6d72f013b21ad234e",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922231124_refresh_canadian_retail_authority_endpoints_20260922.sql",
+          "git_blob_sha": "fd37f85b38750a6f92383859f816451788ef5096"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922231319",
+      "name": "refresh_italy_cannabis_authority_endpoint_20260922",
+      "statement_count": 1,
+      "body_bytes": 460,
+      "git_blob_sha": "121ed8afc37d8d618f63dfb3ac5cccff46785ba0",
+      "sha256": "a4babf6eb85b7e3c298ac1a87905a7c506972f747a86ac71a39fd3367a18c001",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922231319_refresh_italy_cannabis_authority_endpoint_20260922.sql",
+          "git_blob_sha": "9c39ae8f4325a256a1dacbd7fe9648875f0349f3"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260922231639",
+      "name": "bind_official_primary_source_hashes_nl_de_by_20260922",
+      "statement_count": 1,
+      "body_bytes": 541,
+      "git_blob_sha": "8258a75772317947303c5c5dd065743fec2c2bda",
+      "sha256": "1cc5ef66fefaa44e77be9639366386dcacebd2e677c61a49bd2ea17d1b6504fc",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260922231639_bind_official_primary_source_hashes_nl_de_by_20260922.sql",
+          "git_blob_sha": "f23eba67a8efa990e68d23a9c466a1d7adf4e8d1"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923080456",
+      "name": "refresh_current_cannabis_authority_endpoints_20260923",
+      "statement_count": 1,
+      "body_bytes": 3090,
+      "git_blob_sha": "d4538f55d12104d74ff75fc02cab3e7a5006cf80",
+      "sha256": "cda2e8dd6c1ec5abbd34bf08889ea1a9b2cb3bd79b2517d925045fd16dfe772e",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923080456_refresh_current_cannabis_authority_endpoints_20260923.sql",
+          "git_blob_sha": "0b3e75a923fa46020f80db0ee40f6375087fb076"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923084523",
+      "name": "20260923012000_source_engine_continuous_worker_timeout_fix",
+      "statement_count": 1,
+      "body_bytes": 695,
+      "git_blob_sha": "ce349bc1a0bc94b01b279c92cf9ebc83a05627ff",
+      "sha256": "fa99902652c369548e092c23634eeb5a636c9c849a370e2e02ea1f557e906e82",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923090443",
+      "name": "refresh-current-authority-endpoints-ag-bs-ch-dk-md-20260923",
+      "statement_count": 1,
+      "body_bytes": 2371,
+      "git_blob_sha": "4dbcbf1fa2a412904e008c2236353275076a3281",
+      "sha256": "3484ac537dcf87c79a27170a8b42b7a5a1a6de28f9e2fd333b8c3c8f881d79ae",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923090443_refresh-current-authority-endpoints-ag-bs-ch-dk-md-20260923.sql",
+          "git_blob_sha": "796ca1559b83c8e4309510e43e495e00a4f24b22"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923090925",
+      "name": "align-ag-current-enacted-cannabis-act-endpoint-20260923",
+      "statement_count": 1,
+      "body_bytes": 459,
+      "git_blob_sha": "b8cbf69c6e1b5fd9048c627c26a6c6e3f8b59bb2",
+      "sha256": "297b8d0bc65215812dc82d57c5de66b3b5a7b2fcf42432df3069eabbc70adf9b",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923090925_align-ag-current-enacted-cannabis-act-endpoint-20260923.sql",
+          "git_blob_sha": "788c67ebb8f217d635ca6ea1c77831fe4701313f"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923093347",
+      "name": "align-target-authority-pages-20260923",
+      "statement_count": 1,
+      "body_bytes": 912,
+      "git_blob_sha": "aadbad20c843a8b09e7f1a5d9d98a2c2655adb5f",
+      "sha256": "8039ae0f9c34e68aa4bb932141e6959ef50b8ea3b246f4478910d37e74eced5a",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923093347_align-target-authority-pages-20260923.sql",
+          "git_blob_sha": "873847c16248074c36edcabe5b41161e4e718eec"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923093443",
+      "name": "bind-fresh-ch-dk-bs-md-authority-evidence-20260923",
+      "statement_count": 1,
+      "body_bytes": 3114,
+      "git_blob_sha": "92e98cc840aae917aa22897d4ef376f41af0b060",
+      "sha256": "879ad9c91818a58edf4e8ca22cb52fabda3426c97885ac2e725998dcae2e0f91",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923093443_bind-fresh-ch-dk-bs-md-authority-evidence-20260923.sql",
+          "git_blob_sha": "78f5c5faf0071a52051bd539dc53a832e9dda65c"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923093459",
+      "name": "align-primary-hashes-to-fresh-authority-evidence-20260923",
+      "statement_count": 1,
+      "body_bytes": 1029,
+      "git_blob_sha": "83590f083633b945d2d76efea07832526b83633e",
+      "sha256": "93cc57adba072e8a518d059ffad114b1c83e6a1552128c25182e8dd3982e7402",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923093459_align-primary-hashes-to-fresh-authority-evidence-20260923.sql",
+          "git_blob_sha": "f4e7141592c0462c0a28b2353fe1f9a9ba4a2d2d"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923093511",
+      "name": "restore-ag-legislation-fetch-endpoint-20260923",
+      "statement_count": 1,
+      "body_bytes": 405,
+      "git_blob_sha": "a4bbba16c2bbf717615ccb0010a324e48e47e5ac",
+      "sha256": "e74cc099b376fc842853d08916d4eb4612f476fa9b8e92586592a403205b878e",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923093511_restore-ag-legislation-fetch-endpoint-20260923.sql",
+          "git_blob_sha": "67bf82b6aab02802139c3be454c066d621df1824"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923093637",
+      "name": "refresh-illinois-authority-endpoint-20260923",
+      "statement_count": 1,
+      "body_bytes": 162,
+      "git_blob_sha": "81df9a5450cccbd0fe8a0ec9c8bd1b05f6d23feb",
+      "sha256": "ece6d388785dbb8522fec3b6eda4da9b0ef11039e99d6b000a39b8b7ae55a47c",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923093637_refresh-illinois-authority-endpoint-20260923.sql",
+          "git_blob_sha": "dd05e96f803f03df6a12ab09e4f8d96cc4b4a018"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923093724",
+      "name": "bind-illinois-first-party-evidence-20260923",
+      "statement_count": 1,
+      "body_bytes": 1421,
+      "git_blob_sha": "9013cfba47a148a4c0c4ca1da0e8f6c5b1e65d80",
+      "sha256": "bef61afcf1123df46a6a65312031ca528f8d633f16cadff8b2ec1e2edf9447b4",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923093724_bind-illinois-first-party-evidence-20260923.sql",
+          "git_blob_sha": "bcecf2ca95cd18d512892027eed5922260b9be80"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260923093907",
+      "name": "bind-vermont-first-party-cannabis-evidence-20260923",
+      "statement_count": 1,
+      "body_bytes": 1717,
+      "git_blob_sha": "1bcf038fb5468dd65203b342df12820d325ad5e0",
+      "sha256": "2afbc5c37adfdebb9268fa1ead4798b72bd44dd92b7c1d4629556def5d5b1853",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260923093907_bind-vermont-first-party-cannabis-evidence-20260923.sql",
+          "git_blob_sha": "2d77477d9694facd1a6755dadaab26b44ff5781b"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260924112808",
+      "name": "full_depth_intelligence_contract",
+      "statement_count": 1,
+      "body_bytes": 10057,
+      "git_blob_sha": "8e3a5d1307bc4a8b56a4d837064190c82d674665",
+      "sha256": "8acf3858f22bff11b4f5c12d39826e03b82f25b8e4ab1aa81e958c040d8e101d",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260922230000_full_depth_intelligence_contract.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260922230000_full_depth_intelligence_contract.sql",
+          "git_blob_sha": "8e3a5d1307bc4a8b56a4d837064190c82d674665"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260924112814",
+      "name": "jurisdiction_evidence_depth_291",
+      "statement_count": 1,
+      "body_bytes": 12682,
+      "git_blob_sha": "8f0d763dd859003e52a43cfb46a7d58882dd62ee",
+      "sha256": "436c9eb0c2c8f0a85361b23638e9f58d01a73c300116fe393201dd30b4435403",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260923060000_jurisdiction_evidence_depth_291.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260923060000_jurisdiction_evidence_depth_291.sql",
+          "git_blob_sha": "8f0d763dd859003e52a43cfb46a7d58882dd62ee"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260924113009",
+      "name": "full_291x32_depth_control_plane",
+      "statement_count": 1,
+      "body_bytes": 15412,
+      "git_blob_sha": "740c82cff94a61d6de8de293eec2ec42929ca87c",
+      "sha256": "670cdbbbf8ee178a2157c09037485499c92b4a4763d939e9eb8c859513d723a3",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260923065000_full_291x32_depth_control_plane.sql",
+          "git_blob_sha": "7451f04ace90a5ccb2ba4cb6c7fadfabe1f22bf3"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260924113211",
+      "name": "backfill_291x32_matrix_state",
+      "statement_count": 1,
+      "body_bytes": 2040,
+      "git_blob_sha": "034882426d70bc11ceb7f651ad769a4b87953d93",
+      "sha256": "00216701328f820e0514077f029dae3ed2f6014c842a9a9398593006c91a4caf",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260924130000_backfill_291x32_matrix_state.sql",
+          "git_blob_sha": "5e01342aca9d73ffee858c3b354770828b814a02"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260924113301",
+      "name": "reconcile_291x32_coverage_states",
+      "statement_count": 1,
+      "body_bytes": 2249,
+      "git_blob_sha": "81c3f5637d11ecb1a8c79a02b2880fd2907c2f5a",
+      "sha256": "f471ee182db2d5c569366d2646ef709d464872a5c1ccab39f76dba0722015647",
+      "unreferenced": true,
+      "exact_matches": [
+        "supabase/migrations/20260924133000_reconcile_291x32_coverage_states.sql"
+      ],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260924133000_reconcile_291x32_coverage_states.sql",
+          "git_blob_sha": "81c3f5637d11ecb1a8c79a02b2880fd2907c2f5a"
+        }
+      ],
+      "classification": "byte_identical_source_present",
+      "release_authorization": false
+    },
+    {
+      "version": "20260924122558",
+      "name": "safe_291x32_contract_reconciliation",
+      "statement_count": 1,
+      "body_bytes": 3628,
+      "git_blob_sha": "55e3b7b1af1d997191642ff2e8e121521f13b55a",
+      "sha256": "3d379f7de135d47fc6212b6b5337ba83e97bb893b9ccff24da82747522fa147b",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260924140000_safe_291x32_contract_reconciliation.sql",
+          "git_blob_sha": "da7a194db10d09ee7e4e797e572ecae9ed1ca4aa"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101224",
+      "name": "20260924152000_regulatory_tier_evidence_reconciliation",
+      "statement_count": 1,
+      "body_bytes": 4881,
+      "git_blob_sha": "7abe99dc6cd3640f547a116bbddbaf2332f8d74f",
+      "sha256": "a377ba8adc8d7ba940f9ebec3d3a16a85038a964778fda67496b8d4a4c7a7eb7",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260924152000_regulatory_tier_evidence_reconciliation.sql",
+          "git_blob_sha": "d7dafea03077f8999526037aa7dde91ddb318e27"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101233",
+      "name": "20260924162000_regulator_evidence_depth_backfill",
+      "statement_count": 1,
+      "body_bytes": 3385,
+      "git_blob_sha": "7933134bd69deda47bda3adca101e0ac9fb7b9ad",
+      "sha256": "6a8074e82242f196aca4142fcd5bccaba9700676f97d481f0f5897c975b6809a",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260924162000_regulator_evidence_depth_backfill.sql",
+          "git_blob_sha": "286e62cbb63b77b23b9211ad8de53683d15ee0c4"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101240",
+      "name": "20260924170000_structured_dimension_adjudication_engine_v2",
+      "statement_count": 1,
+      "body_bytes": 14077,
+      "git_blob_sha": "35fa6b3db81e8ef9b31f2644fb5ff65062455de4",
+      "sha256": "be2a9988be1fd5c755bd83f092d9fe4ca897c2fd98dec9e29d95e123937eb978",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260924170000_structured_dimension_adjudication_engine_v2.sql",
+          "git_blob_sha": "45e2e6571fd6b1a1a6e6ef4657f24f9c424d6e79"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101244",
+      "name": "20260924170100_structured_adjudication_engine_rls",
+      "statement_count": 1,
+      "body_bytes": 805,
+      "git_blob_sha": "2f87fdeea9f9a3042e51a2793d52fb32d8f6de00",
+      "sha256": "94660acbf531731e0f0e252ff5a60f7c6bb33be2c4ca1ced36b83691f732b75f",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260924170100_structured_adjudication_engine_rls.sql",
+          "git_blob_sha": "ad8f767e95ea1a678cd5ff4bd5d56145943988b9"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101329",
+      "name": "20260925070000_fix_structured_adjudication_gate_insert",
+      "statement_count": 1,
+      "body_bytes": 10514,
+      "git_blob_sha": "ab1a31ba77b481935a5a830021e0b5bd4d7dafd0",
+      "sha256": "91f05c154305a1d6ae854259c8b14591d03085bd5244f84ca39945dea3383e20",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260925070000_fix_structured_adjudication_gate_insert.sql",
+          "git_blob_sha": "275199dbc9f906f73e4612565ac8470eff0d3d4a"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101359",
+      "name": "20260925071000_fix_structured_adjudication_registered_source_url",
+      "statement_count": 1,
+      "body_bytes": 10533,
+      "git_blob_sha": "33d2b7a752272fedf201be17aa6a229284a501bb",
+      "sha256": "bb8e77deb9636e39bae8c42b76da8d1e6a090dfa9d6780d0209610434ff8c65b",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260925071000_fix_structured_adjudication_registered_source_url.sql",
+          "git_blob_sha": "2d5d97df133743bfb59e5b4524db464a20d34465"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101426",
+      "name": "20260925072000_fix_structured_adjudication_tier_source_binding",
+      "statement_count": 1,
+      "body_bytes": 10558,
+      "git_blob_sha": "ad1b9f24dd046d64be0c917496c241cb1b0ad9a6",
+      "sha256": "31d356ed9cd2aa83d057ab317fb38fa14dfaa693dc7c69e27d5bf8980d3c7864",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260925072000_fix_structured_adjudication_tier_source_binding.sql",
+          "git_blob_sha": "84b8ccbc5ec35608fecb2d2ae0f58039f76df623"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925101503",
+      "name": "full_depth_capture_invocation_logs",
+      "statement_count": 1,
+      "body_bytes": 4094,
+      "git_blob_sha": "fc2631fc2877ca26a5019e65c9d6ee37fc04cedd",
+      "sha256": "9fe921402b06932324794f45db8e763a30293dc93457b7a6dbf2a84d9411317d",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925115756",
+      "name": "full_depth_capture_dispatcher",
+      "statement_count": 1,
+      "body_bytes": 1802,
+      "git_blob_sha": "347868495ace405c0522e1ec604ff8e1b24085fc",
+      "sha256": "9f073c4734ad833e070d7603c68b763b36374a893deb621645969b099d864df5",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925115756_full_depth_capture_dispatcher.sql",
+          "git_blob_sha": "19355c7c7c94a828b4d1eab0cd0f7db75eb68430"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925115815",
+      "name": "full_depth_capture_dispatcher_url",
+      "statement_count": 1,
+      "body_bytes": 501,
+      "git_blob_sha": "43bd2f175d4ea446c0a866d89b5bfe9ca15b7806",
+      "sha256": "b3eb0dbf83e961f17a46cf7b7e4bc88752b875db2207f07191a116c86e6eec74",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925115815_full_depth_capture_dispatcher_url.sql",
+          "git_blob_sha": "b215e643e8d6db737a7f143f58645b2e32d3e809"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925115841",
+      "name": "20260925115700_structured_adjudication_pipeline_table_rls",
+      "statement_count": 1,
+      "body_bytes": 1008,
+      "git_blob_sha": "627c2a76400e8e59fda0961f2014855a58815b54",
+      "sha256": "1815ac2bf4e21febe12bb2faa32144eb4d1a6a18e722330057051f2004c751ad",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260925115700_structured_adjudication_pipeline_table_rls.sql",
+          "git_blob_sha": "10e15c7a27e86dc078b0c357ccac67c52bbdcf74"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925120408",
+      "name": "20260925072000_full_depth_authority_source_bindings",
+      "statement_count": 1,
+      "body_bytes": 2672,
+      "git_blob_sha": "2d5e61f0f01dafa65dc034d7fd89775ad4560303",
+      "sha256": "c24b5deaed00452c0cb002e81bb81a00e1dfbb3d60c9ecf9b74bc6cde235f35a",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925121126",
+      "name": "20260925073000_full_depth_dimension_adjudication_engine",
+      "statement_count": 1,
+      "body_bytes": 4753,
+      "git_blob_sha": "769446f5f50293b2429a262bfd96a5f5eb73a669",
+      "sha256": "4b7f9117cba822f94ec6146df504c0912910da8493f149d66c9bde4ef77846a3",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925130901",
+      "name": "requeue_full_depth_provider_failures_and_accelerate_authority_discovery",
+      "statement_count": 1,
+      "body_bytes": 799,
+      "git_blob_sha": "0db21346d44202bb1c76576d339228ca4527b503",
+      "sha256": "6dd7352bdcfb96de9fd11ea97f0a52a04c8f63e70eee40ec392c60ade45a4b17",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925130901_requeue_full_depth_provider_failures_and_accelerate_authority_discovery.sql",
+          "git_blob_sha": "6542975786ea46a0b5fbea48670b5c1acee339fb"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925130957",
+      "name": "promote_verified_discovered_authority_sources_and_bind_full_depth_v2",
+      "statement_count": 1,
+      "body_bytes": 4376,
+      "git_blob_sha": "56a9910b512901f422f198d60187fac7d543cb83",
+      "sha256": "bfb92f7f5ec09dee7924cca4a7df1c61af32c6007bb393aaad7c536c0cff0f2a",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925130957_promote_verified_discovered_authority_sources_and_bind_full_depth_v2.sql",
+          "git_blob_sha": "ce660d079ec85eb8e5cdf8e7a8831769e23a3d1e"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925131034",
+      "name": "repair_discovered_authority_primary_source_class_mapping",
+      "statement_count": 1,
+      "body_bytes": 4178,
+      "git_blob_sha": "e4ce1180adc99a23b269d8c94cbed6a700981c8d",
+      "sha256": "7b2daa1f5aa13a2c88249885e07b17b3c2dcb4a9e49464488474d5073bea5887",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925131034_repair_discovered_authority_primary_source_class_mapping.sql",
+          "git_blob_sha": "c76479ae1914e152fb4d8bb6588c0de33f082995"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925131055",
+      "name": "repair_discovered_authority_primary_source_one_per_jurisdiction",
+      "statement_count": 1,
+      "body_bytes": 4239,
+      "git_blob_sha": "4a60f021cbf03b1e1df8e30f322605dfedf207ca",
+      "sha256": "2b289544b8f4a054dbe855d1c1e6cdba90ef4a70e36f3d15bb99d0351a2e0b68",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925131055_repair_discovered_authority_primary_source_one_per_jurisdiction.sql",
+          "git_blob_sha": "1fd95023073172f99730a6491a3f53b4f2907029"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925131318",
+      "name": "secure_full_depth_provider_secret_accessor",
+      "statement_count": 1,
+      "body_bytes": 607,
+      "git_blob_sha": "3bac0320fc3a6fff0ce7328be6787b18a2eee319",
+      "sha256": "8cc2cea76271d0b3ae0cc5172037f433fba6097dbc4f1efdfa307601d13dca6b",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925131318_secure_full_depth_provider_secret_accessor.sql",
+          "git_blob_sha": "510779eef2a44642f8e9b0dab11806a62ab6f50c"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925131545",
+      "name": "expand_full_depth_google_provider_key_fallbacks",
+      "statement_count": 1,
+      "body_bytes": 972,
+      "git_blob_sha": "ab5c7e069a115b01a98aa130d578f40e2c606a08",
+      "sha256": "dd410e333df2ef85403887f951287927b1b194beb621ab7bf62d9ccca63cfc92",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925131545_expand_full_depth_google_provider_key_fallbacks.sql",
+          "git_blob_sha": "fa5e629ecac28d7a031bd785c2f775fe4f4d6f8d"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925131628",
+      "name": "add_full_depth_google_key_pool_accessor",
+      "statement_count": 1,
+      "body_bytes": 578,
+      "git_blob_sha": "d5e6322d5e8293149b3271fe71b23e8f8e3eeaf1",
+      "sha256": "354effb97db07296bdc5b52e073e4cf1caa5daf21f81edd5821ef3855461d448",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925131628_add_full_depth_google_key_pool_accessor.sql",
+          "git_blob_sha": "a7230ec9b2785a882b47c852c76c60c6f2a41969"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925144959",
+      "name": "fix_full_depth_applicability_provenance_trigger",
+      "statement_count": 1,
+      "body_bytes": 1172,
+      "git_blob_sha": "fd7ef6789f0522da1b42c4010b98fb3887c06cec",
+      "sha256": "6d2629f9f72028ff7482a071e1971cc444b0c7fd397f6e1200a528c784412cb7",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/release-controls/recovered-migration-sources/20260925144959_fix_full_depth_applicability_provenance_trigger.sql",
+          "git_blob_sha": "22d3ac8be3a5169558f292b40fab80a6f9d07ea2"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925145633",
+      "name": "publish_heatmap_au_de_subnational",
+      "statement_count": 1,
+      "body_bytes": 6167,
+      "git_blob_sha": "8f81b85539caa54631f495f6fda0f861c7856404",
+      "sha256": "8e2cd7d81b1464b09c83ead1a77931be0f788de8f14e518ac02e793817d88e0f",
+      "unreferenced": false,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260925200000_publish_heatmap_au_de_subnational.sql",
+          "git_blob_sha": "49fbc5990346c5af956832295e1f6d8e4553b333"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925170419",
+      "name": "progressive_depth_freshness_v2",
+      "statement_count": 1,
+      "body_bytes": 2811,
+      "git_blob_sha": "160ff4a0beb7780ac74b4b07cb7367ea1d7c9065",
+      "sha256": "12a7e72589b1caf56d80791909cef11d721c17ce762b8730bf661a9867724992",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925170448",
+      "name": "progressive_depth_freshness_v2_fix",
+      "statement_count": 1,
+      "body_bytes": 3305,
+      "git_blob_sha": "fa6cc3ceaaaaef3d74681a2908064c272c74d6c6",
+      "sha256": "f83259e515dd7e82cd62b75c285762870b0aee9d7acac17fc692d23d6d29057b",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925170555",
+      "name": "progressive_depth_cycle_v1",
+      "statement_count": 1,
+      "body_bytes": 3449,
+      "git_blob_sha": "b77635b9a8a34164c9e880eba9d3873c6a2cf771",
+      "sha256": "5c06d568edb637fb30b37810d4075799d64c1a86e2ae0dc1ba8bd926344648ed",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260925130000_progressive_depth_cycle_v1.sql",
+          "git_blob_sha": "a762856a92f0ac218c152c302432bc45bee8472e"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925183217",
+      "name": "progressive_depth_cycle_batch_tuning",
+      "statement_count": 1,
+      "body_bytes": 3110,
+      "git_blob_sha": "a0ffcd7f269337e3483cf66c8e4fef8a250b6e84",
+      "sha256": "1737404dee632b2877f971b5fb72e2356a1ee2de5f17b833f39943a1bd17c184",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [
+        {
+          "path": "supabase/migrations/20260925190000_progressive_depth_cycle_batch_tuning.sql",
+          "git_blob_sha": "57e1df737db878f832a067d7496e3017872403f8"
+        }
+      ],
+      "classification": "same_name_different_body",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925205325",
+      "name": "optimize_full_depth_adjudication_promotion_v2",
+      "statement_count": 1,
+      "body_bytes": 2825,
+      "git_blob_sha": "eac2d1a7c270e064d82f51802cf63bafbbed1141",
+      "sha256": "3cfdd5087f87389af11a943989c253d9da26b5e91d4d34fa67e328c2fd31ceed",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925205338",
+      "name": "full_depth_adjudication_promotion_cron_20260925",
+      "statement_count": 1,
+      "body_bytes": 365,
+      "git_blob_sha": "1a2ae7967ad1ba241dd9bcd884a23656a77e67b9",
+      "sha256": "a4fe3e7ed8235de28d88a202351429ac992870574be4d0a388173bcb9f0199a9",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925230134",
+      "name": "20260925190000_repair_full_depth_contract_version_normalization",
+      "statement_count": 1,
+      "body_bytes": 1050,
+      "git_blob_sha": "637ccec37ff23799b6bc775e419a61bff9f66243",
+      "sha256": "2e13a66c97d0a158b59d230ae4e74bf7eef1a577829300615e6210ed920ec152",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925233444",
+      "name": "20260925200000_full_depth_optimization_control_plane",
+      "statement_count": 1,
+      "body_bytes": 10976,
+      "git_blob_sha": "a626aa8d001b29e793d7ccff47f96c1ae3b78249",
+      "sha256": "f379d96779a9e84137fa416ad4c209d6aa45e19d832b03ceae7053a9fd0a8baa",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    },
+    {
+      "version": "20260925233603",
+      "name": "20260925203000_full_depth_document_processing_layer",
+      "statement_count": 1,
+      "body_bytes": 2000,
+      "git_blob_sha": "df10b9e5f018ffe521c2a9f31a4d70e8c3790213",
+      "sha256": "0271b4303236787427eb59620978d9a4eeedaa7560b3d88a45df655e0c1b7805",
+      "unreferenced": true,
+      "exact_matches": [],
+      "name_candidates": [],
+      "classification": "source_not_present_by_hash_or_exact_name",
+      "release_authorization": false
+    }
+  ]
+}
