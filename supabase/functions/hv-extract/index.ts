@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { requireExtractionWrite } from "./persistence.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL       = Deno.env.get("SUPABASE_URL") ?? "";
@@ -291,32 +292,22 @@ function normalizeExtraction(raw: ExtractionResult): ExtractionResult & { _score
   return { ...raw, relevance_score, effective_date, _score_malformed };
 }
 
-// Files a snapshot into hv_import_staging as a pending needs_review row.
-//
-// This is the ONLY way a snapshot the extractor could not use stays reachable.
-// The batch query selects `fetch_status = 'success'`, so once a row is marked
-// 'extract_failed' no later run will pick it up again, and nothing in this repo
-// resets that status -- "extract_failed" is terminal in practice, not a retry
-// queue. Without a staging row the snapshot is therefore invisible to BOTH the
-// automated pipeline and manual review.
-//
-// Who calls this, and who deliberately does not:
-//   - signal path, all providers failed      -> calls this
-//   - signal path, unusable relevance_score  -> calls this
-//   - editorial path                         -> does NOT; it files a
-//     `stage: "needs_review"` row in editorial_items, which is that pipeline's
-//     own review surface.
-//   - the catch-all at the bottom of the loop -> does NOT, on purpose. Its most
-//     likely cause is `staging_insert_failed`, so a second insert into the same
-//     table would usually fail the same way; the thrown message is preserved on
-//     the snapshot's error_message instead.
+// A failed extraction is terminal only after its review record is durably acknowledged.
+// A write failure leaves the snapshot eligible for explicit reconciliation.
+async function acknowledgeSnapshot(snapshotId: string, status: "extracted" | "extract_failed", reason?: string): Promise<void> {
+  const result = await supabase.from("source_snapshots").update({
+    fetch_status: status, ...(reason === undefined ? {} : { error_message: reason.slice(0, 500) }),
+  }).eq("id", snapshotId).eq("fetch_status", "success").select("id");
+  requireExtractionWrite(result, "snapshot_acknowledgement", snapshotId);
+}
+
 async function stageNeedsReview(
   snapshot: Snapshot,
   batchId: string,
   reason: string,
   reviewNote: string,
-): Promise<string | null> {
-  const { error } = await supabase.from("hv_import_staging").insert({
+): Promise<void> {
+  const result = await supabase.from("hv_import_staging").insert({
     workspace_id: HV_WORKSPACE_ID,
     source_system: "source_engine",
     source_record_id: snapshot.id,
@@ -336,8 +327,8 @@ async function stageNeedsReview(
     status: "pending",
     retry_count: 0,
     review_note: reviewNote.slice(0, 500),
-  });
-  return error?.message ?? null;
+  }).select("id");
+  requireExtractionWrite(result, "review_staging_insert");
 }
 
 function isMainstreamMediaSnapshot(snapshot: Snapshot): boolean {
@@ -427,11 +418,25 @@ Deno.serve(async (req: Request) => {
   });
 
   const results: Record<string, unknown>[] = [];
-  let extracted = 0, staged = 0, skippedLowRelevance = 0, failed = 0;
+  let extracted = 0, staged = 0, skippedLowRelevance = 0, failed = 0, reconciliationRequired = 0;
   const batchId = crypto.randomUUID();
 
   for (const snapshot of (snapshots ?? []) as Snapshot[]) {
     try {
+      // A prior durable artifact with an unacknowledged snapshot must be reviewed,
+      // not blindly inserted again. This is not a concurrency lock.
+      if (!dryRun) {
+        const [priorStage, priorEditorial] = await Promise.all([
+          supabase.from("hv_import_staging").select("id").eq("workspace_id", HV_WORKSPACE_ID).eq("source_system", "source_engine").eq("source_record_id", snapshot.id).limit(1),
+          supabase.from("editorial_items").select("id").eq("snapshot_id", snapshot.id).limit(1),
+        ]);
+        if (priorStage.error || priorEditorial.error || !priorStage.data || !priorEditorial.data) throw new Error("prior_handoff_query_unconfirmed");
+        if (priorStage.data.length || priorEditorial.data.length) {
+          reconciliationRequired++;
+          results.push({ snapshot_id: snapshot.id, status: "needs_reconciliation", reason: "existing_handoff" });
+          continue;
+        }
+      }
       if (isMainstreamMediaSnapshot(snapshot)) {
         const outcome = await extractEditorial(snapshot);
         extracted++;
@@ -439,7 +444,7 @@ Deno.serve(async (req: Request) => {
         if (!outcome) {
           const reason = (extractEditorial as any)._lastError ?? "no_llm_provider_available";
           if (!dryRun) {
-            await supabase.from("editorial_items").insert({
+            const reviewWrite = await supabase.from("editorial_items").insert({
               source_id: snapshot.source_id,
               snapshot_id: snapshot.id,
               headline: (snapshot.captured_title ?? "Untitled -- needs manual review").slice(0, 300),
@@ -453,8 +458,9 @@ Deno.serve(async (req: Request) => {
               tone: "other",
               stage: "needs_review",
               published_at: snapshot.published_at ?? new Date().toISOString(),
-            });
-            await supabase.from("source_snapshots").update({ fetch_status: "extract_failed", error_message: reason.slice(0, 500) }).eq("id", snapshot.id);
+            }).select("id");
+            requireExtractionWrite(reviewWrite, "editorial_review_insert");
+            await acknowledgeSnapshot(snapshot.id, "extract_failed", reason);
           }
           failed++;
           results.push({ snapshot_id: snapshot.id, status: "needs_review", pipeline: "editorial", reason });
@@ -467,13 +473,13 @@ Deno.serve(async (req: Request) => {
 
         if (!editorial.is_cannabis_relevant || !editorial.headline) {
           skippedLowRelevance++;
-          if (!dryRun) await supabase.from("source_snapshots").update({ fetch_status: "extracted" }).eq("id", snapshot.id);
+          if (!dryRun) await acknowledgeSnapshot(snapshot.id, "extracted");
           results.push({ snapshot_id: snapshot.id, status: "skipped", reason: "not_cannabis_relevant" });
           continue;
         }
 
         if (!dryRun) {
-          const { error: editErr } = await supabase.from("editorial_items").insert({
+          const editorialWrite = await supabase.from("editorial_items").insert({
             source_id: snapshot.source_id,
             snapshot_id: snapshot.id,
             headline: editorial.headline.slice(0, 300),
@@ -487,9 +493,9 @@ Deno.serve(async (req: Request) => {
             tone: editorial.tone,
             stage: "qualified",
             published_at: snapshot.published_at ?? new Date().toISOString(),
-          });
-          if (editErr) throw new Error(`editorial_insert_failed: ${editErr.message}`);
-          await supabase.from("source_snapshots").update({ fetch_status: "extracted" }).eq("id", snapshot.id);
+          }).select("id");
+          requireExtractionWrite(editorialWrite, "editorial_insert");
+          await acknowledgeSnapshot(snapshot.id, "extracted");
           staged++;
         }
 
@@ -503,17 +509,13 @@ Deno.serve(async (req: Request) => {
       if (!outcome) {
         const reason = (extractSignal as any)._lastError ?? "no_llm_provider_available";
         if (!dryRun) {
-          const stageErr = await stageNeedsReview(
+          await stageNeedsReview(
             snapshot,
             batchId,
             reason,
             `Auto-extraction failed on all configured providers: ${reason.slice(0, 300)}`,
           );
-          // If the review row could not be written, say so on the snapshot
-          // itself -- otherwise 'extract_failed' is the only trace left and it
-          // looks like an ordinary provider failure that someone can find.
-          const detail = stageErr ? `${reason} | needs_review staging insert FAILED: ${stageErr}` : reason;
-          await supabase.from("source_snapshots").update({ fetch_status: "extract_failed", error_message: detail.slice(0, 500) }).eq("id", snapshot.id);
+          await acknowledgeSnapshot(snapshot.id, "extract_failed", reason);
         }
         failed++;
         results.push({ snapshot_id: snapshot.id, status: "needs_review", pipeline: "signal", reason });
@@ -538,17 +540,13 @@ Deno.serve(async (req: Request) => {
         const reason = `malformed relevance_score from ${outcome.backend}: ${JSON.stringify((outcome.result as { relevance_score?: unknown }).relevance_score).slice(0, 200)}`;
         failed++;
         if (!dryRun) {
-          const stageErr = await stageNeedsReview(
+          await stageNeedsReview(
             snapshot,
             batchId,
             reason,
             `Provider returned an unusable relevance_score; content was never assessed. ${reason.slice(0, 300)}`,
           );
-          const detail = stageErr ? `${reason} | needs_review staging insert FAILED: ${stageErr}` : reason;
-          await supabase.from("source_snapshots").update({
-            fetch_status: "extract_failed",
-            error_message: detail.slice(0, 500),
-          }).eq("id", snapshot.id);
+          await acknowledgeSnapshot(snapshot.id, "extract_failed", reason);
         }
         results.push({ snapshot_id: snapshot.id, status: "needs_review", reason: "malformed_relevance_score", backend: outcome.backend });
         continue;
@@ -556,7 +554,7 @@ Deno.serve(async (req: Request) => {
 
       if (extraction.signal_type === "none" || extraction.relevance_score < minRelevance) {
         skippedLowRelevance++;
-        if (!dryRun) await supabase.from("source_snapshots").update({ fetch_status: "extracted" }).eq("id", snapshot.id);
+        if (!dryRun) await acknowledgeSnapshot(snapshot.id, "extracted");
         results.push({ snapshot_id: snapshot.id, status: "skipped", reason: "low_relevance", signal_type: extraction.signal_type, relevance_score: extraction.relevance_score });
         continue;
       }
@@ -567,10 +565,11 @@ Deno.serve(async (req: Request) => {
       const contentHash     = await sha256(`${snapshot.captured_url}|${extraction.summary}`);
 
       if (!dryRun) {
-        const { data: dupCheck } = await supabase.from("hv_import_staging").select("id").eq("normalized_hash", normalizedHash).limit(1);
+        const { data: dupCheck, error: dupError } = await supabase.from("hv_import_staging").select("id").eq("normalized_hash", normalizedHash).limit(1);
+        if (dupError || !dupCheck) throw new Error("duplicate_lookup_unconfirmed");
         const isDuplicate = Boolean(dupCheck?.length);
 
-        const { error: stageErr } = await supabase.from("hv_import_staging").insert({
+        const stagingWrite = await supabase.from("hv_import_staging").insert({
           workspace_id: HV_WORKSPACE_ID,
           source_system: "source_engine",
           source_record_id: snapshot.id,
@@ -592,9 +591,9 @@ Deno.serve(async (req: Request) => {
           duplicate_confidence: isDuplicate ? 0.95 : null,
           status: "pending",
           retry_count: 0,
-        });
-        if (stageErr) throw new Error(`staging_insert_failed: ${stageErr.message}`);
-        await supabase.from("source_snapshots").update({ fetch_status: "extracted" }).eq("id", snapshot.id);
+        }).select("id");
+        requireExtractionWrite(stagingWrite, "signal_staging_insert");
+        await acknowledgeSnapshot(snapshot.id, "extracted");
         staged++;
       }
 
@@ -603,10 +602,12 @@ Deno.serve(async (req: Request) => {
     } catch (err) {
       failed++;
       const msg = err instanceof Error ? err.message : String(err);
-      if (!dryRun) await supabase.from("source_snapshots").update({ fetch_status: "extract_failed", error_message: msg.slice(0, 500) }).eq("id", snapshot.id);
+      // Never terminalize a snapshot after an unconfirmed write or unexpected error.
+      // Do not claim exactly-once delivery: a committed artifact may need reconciliation.
+      if (!dryRun) reconciliationRequired++;
       results.push({ snapshot_id: snapshot.id, status: "error", error: msg.slice(0, 200) });
     }
   }
 
-  return respond(200, { ok: true, function: "hv-extract", version: "1.7.1", mode: dryRun ? "dry_run" : "live", llm_backend_first_attempted: llmBackendFirstAttempt, llm_backends_completed: [...backendsCompleted], batch_id: dryRun ? null : batchId, snapshots_considered: snapshots?.length ?? 0, extracted, staged, skipped_low_relevance: skippedLowRelevance, failed, min_relevance_threshold: minRelevance, results });
+  return respond(reconciliationRequired ? 503 : 200, { ok: reconciliationRequired === 0, reconciliation_required: reconciliationRequired, function: "hv-extract", version: "1.7.1", mode: dryRun ? "dry_run" : "live", llm_backend_first_attempted: llmBackendFirstAttempt, llm_backends_completed: [...backendsCompleted], batch_id: dryRun ? null : batchId, snapshots_considered: snapshots?.length ?? 0, extracted, staged, skipped_low_relevance: skippedLowRelevance, failed, min_relevance_threshold: minRelevance, results });
 });
