@@ -5,6 +5,8 @@ do $$ begin
     or exists(select 1 from cron.job where active) then raise exception 'isolated database required'; end if;
   if has_function_privilege('anon','api.hv_decide_snapshot_review(uuid,text,text,text)','execute')
     or has_function_privilege('service_role','api.hv_decide_snapshot_review(uuid,text,text,text)','execute')
+    or has_function_privilege('anon','api.hv_get_snapshot_review_evidence(uuid)','execute')
+    or has_function_privilege('service_role','api.hv_get_snapshot_review_evidence(uuid)','execute')
     or has_table_privilege('authenticated','hv_review_internal.snapshot_decisions','insert')
     or has_table_privilege('service_role','hv_review_internal.snapshot_decisions','update')
     then raise exception 'unexpected review privilege'; end if;
@@ -37,6 +39,10 @@ begin
     end;
   end loop;
   perform set_config('request.jwt.claim.sub','30000000-0000-4000-8000-000000000001',true);
+  receipt:=api.hv_get_snapshot_review_evidence(st);
+  if receipt->>'captured_text' is distinct from 'fixture text'
+    or receipt->>'normalized_hash' is distinct from hash
+    or receipt->>'id' is distinct from st::text then raise exception 'original evidence unavailable'; end if;
   begin
     perform api.hv_decide_snapshot_review(st,repeat('0',64),'accept_internal',r);
     raise exception 'stale evidence accepted';
