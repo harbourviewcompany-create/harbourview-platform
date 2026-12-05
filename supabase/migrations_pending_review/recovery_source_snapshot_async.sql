@@ -131,6 +131,11 @@ begin
         error_code:='network_error';
       elsif response.status_code is null or response.status_code not between 200 and 299 then
         outcome:='http_error'; error_code:='http_status_'||coalesce(response.status_code::text,'unknown');
+      elsif response.status_code <> 200 then
+        -- This collector has no range assembly or alternate success contract.
+        outcome:='extract_failed'; error_code:='unexpected_success_status_'||response.status_code::text;
+      elsif response.content is null or btrim(response.content)='' then
+        outcome:='extract_failed'; error_code:='empty_extracted_text';
       elsif octet_length(coalesce(response.content,'')) > 2097152 then
         outcome:='extract_failed'; error_code:='response_too_large';
       elsif media_type in ('text/html','application/xhtml+xml') then
