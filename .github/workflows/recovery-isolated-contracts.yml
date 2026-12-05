@@ -51,6 +51,12 @@ jobs:
           run_sql < supabase/migrations_pending_review/recovery_sms_caller_auth.sql
           run_sql < supabase/migrations_pending_review/recovery_network_rpc_grants.sql
           run_sql < tests/recovery/worker_caller_contract.sql
+          # Historical queue table DDL only; do not install or invoke legacy network dispatchers.
+          awk '/^CREATE OR REPLACE FUNCTION public.claim_pipeline_tasks/{exit} {print}' supabase/migrations/20260813010000_baseline_capture_pipeline_task_queue.sql | run_sql
+          printf '%s\n' 'create schema if not exists api;' 'grant usage on schema api to service_role;' 'grant select on public.source_snapshots to service_role;' 'grant select,insert,update on public.pipeline_tasks,public.dead_letter_tasks to service_role;' | run_sql
+          run_sql < supabase/migrations_pending_review/recovery_snapshot_extraction_claims.sql
+          { echo "SET hv.recovery_test_isolated = 'yes';"; cat tests/recovery/snapshot_extraction_claims.sql; } | run_sql
+          echo SNAPSHOT_EXTRACTION_CLAIMS=PASS
       - name: Destroy disposable database
         if: always()
         run: docker rm -f hv-recovery-db >/dev/null 2>&1 || true
