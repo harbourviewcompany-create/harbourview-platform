@@ -66,6 +66,30 @@ begin
   return 'reconciliation_required';
 end $$;
 
+-- Expired claims are ambiguous, never automatically re-extracted. The bounded
+-- sweep locks only this queue, reuses the same fenced failure transaction,
+-- and preserves unrelated task state. No scheduler is installed.
+create function api.hv_reconcile_expired_snapshot_claims(p_limit integer default 25)
+returns integer language plpgsql security invoker set search_path = pg_catalog, pg_temp as $
+declare t record; settled integer:=0; outcome text;
+begin
+  if p_limit is null or p_limit<1 or p_limit>100 then
+    raise exception 'invalid_reconciliation_limit' using errcode='22023';
+  end if;
+  for t in select id,claimed_by from public.pipeline_tasks
+    where queue_name='snapshot_extraction_v1' and task_type='extract_snapshot'
+      and status='claimed' and claimed_at<=clock_timestamp()-interval '5 minutes'
+    order by claimed_at,id limit p_limit for update skip locked
+  loop
+    outcome:=api.hv_fail_snapshot_extraction(t.id,t.claimed_by,false);
+    if outcome='reconciliation_required' then settled:=settled+1; end if;
+  end loop;
+  return settled;
+end $;
+
+revoke all on function api.hv_reconcile_expired_snapshot_claims(integer) from public,anon,authenticated;
+grant execute on function api.hv_reconcile_expired_snapshot_claims(integer) to service_role;
+
 revoke all on function api.hv_enqueue_snapshot_extraction(uuid),
   api.hv_claim_snapshot_extraction(),api.hv_fail_snapshot_extraction(uuid,text,boolean)
   from public,anon,authenticated;
