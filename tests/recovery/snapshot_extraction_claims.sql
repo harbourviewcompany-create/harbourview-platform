@@ -61,4 +61,46 @@ begin
     then raise exception 'unrelated queue modified'; end if;
 end $$;
 reset role;
+
+-- Abandoned claims are reconciled in bounded batches; do not resubmit work
+-- whose side effects are unknown. Separate writes and assertions.
+insert into public.source_snapshots(id,source_id,captured_url,captured_text,raw_html_hash,fetch_status,processing_status)
+select ('20000000-0000-4000-8000-00000000000'||n)::uuid,
+ '10000000-0000-4000-8000-000000000001','https://fixture.invalid/claim','fixture evidence','fixture-hash','success','pending'
+from generate_series(5,7) n;
+set local role service_role;
+do $$
+declare c jsonb; a uuid; b uuid; live uuid; n integer;
+begin
+  if has_function_privilege('anon','api.hv_reconcile_expired_snapshot_claims(integer)','execute')
+     or has_function_privilege('authenticated','api.hv_reconcile_expired_snapshot_claims(integer)','execute')
+     then raise exception 'client reconciliation grant'; end if;
+  begin
+    perform api.hv_reconcile_expired_snapshot_claims(101);
+    raise exception 'unbounded reconciliation accepted';
+  exception when invalid_parameter_value then null;
+  end;
+  perform api.hv_enqueue_snapshot_extraction('20000000-0000-4000-8000-000000000005');
+  perform api.hv_enqueue_snapshot_extraction('20000000-0000-4000-8000-000000000006');
+  perform api.hv_enqueue_snapshot_extraction('20000000-0000-4000-8000-000000000007');
+  c:=api.hv_claim_snapshot_extraction(); a:=(c->>'task_id')::uuid;
+  c:=api.hv_claim_snapshot_extraction(); b:=(c->>'task_id')::uuid;
+  c:=api.hv_claim_snapshot_extraction(); live:=(c->>'task_id')::uuid;
+  if a is null or b is null or live is null then raise exception 'fixture claim missing'; end if;
+  update public.pipeline_tasks set claimed_at=clock_timestamp()-interval '7 minutes' where id=a;
+  update public.pipeline_tasks set claimed_at=clock_timestamp()-interval '6 minutes' where id=b;
+  n:=api.hv_reconcile_expired_snapshot_claims(1);
+  if n<>1 then raise exception 'bounded sweep count wrong'; end if;
+  if not exists(select 1 from public.pipeline_tasks where id=a and status='dead')
+     or not exists(select 1 from public.pipeline_tasks where id=b and status='claimed')
+     then raise exception 'oldest-first sweep incorrect'; end if;
+  n:=api.hv_reconcile_expired_snapshot_claims(25);
+  if n<>1 then raise exception 'remaining expired claim not settled'; end if;
+  n:=api.hv_reconcile_expired_snapshot_claims(25);
+  if n<>0 then raise exception 'repeated sweep produced side effects'; end if;
+  if (select count(*) from public.dead_letter_tasks where original_task_id in (a,b) and failure_reason='lease_expired')<>2
+    or not exists(select 1 from public.pipeline_tasks where id=live and status='claimed')
+    then raise exception 'dead-letter or active claim preservation failed'; end if;
+end $$;
+reset role;
 rollback;
