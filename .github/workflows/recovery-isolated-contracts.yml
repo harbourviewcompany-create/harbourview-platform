@@ -25,7 +25,7 @@ jobs:
             echo "CALLER_REFERENCE_TARGET=$target"
             # Filenames only: never print SQL bodies, headers, credentials, or other matched source.
             code=0
-            git grep -I -l -F -- "$target" -- . ':!.github/workflows/recovery-isolated-contracts.yml' ':!docs/control/MASTER_ENGINEERING_REGISTER.md' || code=$?
+            git grep -I -l -F -e "$target" -- . ':!.github/workflows/recovery-isolated-contracts.yml' ':!docs/control/MASTER_ENGINEERING_REGISTER.md' || code=$?
             if [ "$code" -gt 1 ]; then exit "$code"; fi
           done
       - name: Start disposable no-network PostgreSQL 17
