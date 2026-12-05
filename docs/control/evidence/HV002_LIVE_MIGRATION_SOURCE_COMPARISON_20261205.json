@@ -1808,7 +1808,23 @@
       "exact_matches": [],
       "name_candidates": [],
       "classification": "source_not_present_by_hash_or_exact_name",
-      "release_authorization": false
+      "release_authorization": false,
+      "missing_source_review": {
+        "status": "source_body_retrieved_and_hash_reverified_not_exported",
+        "line_count": 50,
+        "object_token_candidates": [
+          "public.refresh_depth_freshness_v2",
+          "public.jurisdiction_data_depth_evidence",
+          "set"
+        ],
+        "contains_cron": false,
+        "contains_network": false,
+        "contains_vault_or_credential_terms": false,
+        "contains_security_definer": true,
+        "contains_data_mutation": true,
+        "contains_ddl": true,
+        "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      }
     },
     {
       "version": "20260925170448",
@@ -1821,7 +1837,23 @@
       "exact_matches": [],
       "name_candidates": [],
       "classification": "source_not_present_by_hash_or_exact_name",
-      "release_authorization": false
+      "release_authorization": false,
+      "missing_source_review": {
+        "status": "source_body_retrieved_and_hash_reverified_not_exported",
+        "line_count": 38,
+        "object_token_candidates": [
+          "public.refresh_depth_freshness_v2",
+          "public.jurisdiction_data_depth_evidence",
+          "set"
+        ],
+        "contains_cron": false,
+        "contains_network": false,
+        "contains_vault_or_credential_terms": false,
+        "contains_security_definer": true,
+        "contains_data_mutation": true,
+        "contains_ddl": true,
+        "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      }
     },
     {
       "version": "20260925170555",
@@ -1882,7 +1914,23 @@
       "exact_matches": [],
       "name_candidates": [],
       "classification": "source_not_present_by_hash_or_exact_name",
-      "release_authorization": false
+      "release_authorization": false,
+      "missing_source_review": {
+        "status": "source_body_retrieved_and_hash_reverified_not_exported",
+        "line_count": 54,
+        "object_token_candidates": [
+          "public.promote_accepted_full_depth_candidates",
+          "public.jurisdiction_data_depth_evidence",
+          "public.jurisdiction_data_depth_capture_jobs"
+        ],
+        "contains_cron": false,
+        "contains_network": false,
+        "contains_vault_or_credential_terms": false,
+        "contains_security_definer": true,
+        "contains_data_mutation": true,
+        "contains_ddl": true,
+        "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      }
     },
     {
       "version": "20260925205338",
@@ -1895,7 +1943,19 @@
       "exact_matches": [],
       "name_candidates": [],
       "classification": "source_not_present_by_hash_or_exact_name",
-      "release_authorization": false
+      "release_authorization": false,
+      "missing_source_review": {
+        "status": "source_body_retrieved_and_hash_reverified_not_exported",
+        "line_count": 7,
+        "object_token_candidates": [],
+        "contains_cron": true,
+        "contains_network": false,
+        "contains_vault_or_credential_terms": false,
+        "contains_security_definer": false,
+        "contains_data_mutation": false,
+        "contains_ddl": false,
+        "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      }
     },
     {
       "version": "20260925230134",
@@ -1908,7 +1968,24 @@
       "exact_matches": [],
       "name_candidates": [],
       "classification": "source_not_present_by_hash_or_exact_name",
-      "release_authorization": false
+      "release_authorization": false,
+      "missing_source_review": {
+        "status": "source_body_retrieved_and_hash_reverified_not_exported",
+        "line_count": 32,
+        "object_token_candidates": [
+          "public.normalize_full_depth_contract_version",
+          "aaa_normalize_full_depth_contract_version_trg",
+          "on",
+          "public.jurisdiction_data_depth_evidence"
+        ],
+        "contains_cron": false,
+        "contains_network": false,
+        "contains_vault_or_credential_terms": false,
+        "contains_security_definer": false,
+        "contains_data_mutation": false,
+        "contains_ddl": true,
+        "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      }
     },
     {
       "version": "20260925233444",
@@ -1921,7 +1998,43 @@
       "exact_matches": [],
       "name_candidates": [],
       "classification": "source_not_present_by_hash_or_exact_name",
-      "release_authorization": false
+      "release_authorization": false,
+      "missing_source_review": {
+        "status": "source_body_retrieved_and_hash_reverified_not_exported",
+        "line_count": 255,
+        "object_token_candidates": [
+          "public.jurisdiction_data_depth_source_candidates",
+          "idx_fd_source_candidates_rank",
+          "uq_fd_source_candidates_url_dim",
+          "public.jurisdiction_data_depth_document_chunks",
+          "idx_fd_document_chunks_snapshot",
+          "public.jurisdiction_data_depth_work_items",
+          "idx_fd_work_ready",
+          "uq_fd_work_job_type",
+          "public.jurisdiction_data_depth_fact_versions",
+          "idx_fd_fact_current",
+          "idx_fd_fact_conflicts",
+          "public.jurisdiction_data_depth_refresh_policies",
+          "set",
+          "intelligence_ops.enqueue_full_depth_work",
+          "intelligence_ops.lease_full_depth_work",
+          "skip",
+          "intelligence_ops.requeue_expired_full_depth_work",
+          "intelligence_ops.full_depth_health",
+          "fd_source_candidates_read",
+          "fd_chunks_read",
+          "fd_work_read",
+          "fd_facts_read",
+          "fd_refresh_read"
+        ],
+        "contains_cron": false,
+        "contains_network": false,
+        "contains_vault_or_credential_terms": false,
+        "contains_security_definer": true,
+        "contains_data_mutation": true,
+        "contains_ddl": true,
+        "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      }
     },
     {
       "version": "20260925233603",
@@ -1934,7 +2047,22 @@
       "exact_matches": [],
       "name_candidates": [],
       "classification": "source_not_present_by_hash_or_exact_name",
-      "release_authorization": false
+      "release_authorization": false,
+      "missing_source_review": {
+        "status": "source_body_retrieved_and_hash_reverified_not_exported",
+        "line_count": 62,
+        "object_token_candidates": [
+          "intelligence_ops.materialize_full_depth_document_chunks",
+          "public.jurisdiction_data_depth_document_chunks"
+        ],
+        "contains_cron": true,
+        "contains_network": false,
+        "contains_vault_or_credential_terms": false,
+        "contains_security_definer": true,
+        "contains_data_mutation": true,
+        "contains_ddl": true,
+        "notes": "Token screening is not a SQL parser or authorization review. Raw live-only SQL not published; inspect dependencies, sensitive values, effect and later supersession before reconstruction."
+      }
     }
   ]
 }
