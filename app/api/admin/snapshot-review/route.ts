@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     }
     const { action, stagingId, expectedHash, decision, reason } = body
     if (typeof stagingId !== 'string' || !uuid.test(stagingId) ||
-        (action !== 'get' && action !== 'decide')) {
+        (action !== 'get' && action !== 'evidence' && action !== 'decide')) {
       return NextResponse.json({ error: 'invalid_review_request' }, { status: 400 })
     }
     const params: Record<string, string> = { p_staging_id: stagingId }
@@ -45,7 +45,8 @@ export async function POST(req: NextRequest) {
       Object.assign(params, { p_expected_hash: expectedHash, p_decision: decision, p_reason: reason.trim() })
     }
     // Fixed RPC names only; the JWT, not a service role, identifies the reviewer.
-    const fn = action === 'get' ? 'hv_get_snapshot_review_decision' : 'hv_decide_snapshot_review'
+    const fn = action === 'get' ? 'hv_get_snapshot_review_decision' :
+      action === 'evidence' ? 'hv_get_snapshot_review_evidence' : 'hv_decide_snapshot_review'
     const res = await fetch(resolveLockedSupabaseUrl() + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { apikey: getSupabasePublicClientKey(), Authorization: 'Bearer ' + session.accessToken,
