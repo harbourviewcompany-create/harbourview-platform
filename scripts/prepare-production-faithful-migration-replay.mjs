@@ -841,6 +841,28 @@ export function assertUniqueReplayVersions({ migrationFiles, removed, moved, add
   }
 }
 
+// HV-002: reintroduce verified historical source only in the disconnected replay
+// workspace. These archival files include a recovery header and final newline;
+// pin the entire archival blob, not a guessed reconstruction of the SQL.
+const HV002_DEPTH_RECOVERED = [
+  ['20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql', 'e9170b83d016793b7e24f4d0768b2aba6add30b1'],
+  ['20260922101742_backfill_jurisdiction_depth_research_queue.sql', '3a201138bef8b2df56ad36cb026927e065b2378d'],
+  ['20260922101846_jurisdiction_data_depth_task_queue.sql', 'b882b83b6a09d0ddb590c386c85dce1f652a1aaf'],
+]
+export function planHV002RecoveredDepthSources({ migrationFiles, readFile }) {
+  const before = '20260922104500_primary_us_jurisdiction_depth_enrichment.sql'
+  if (!migrationFiles.includes(before)) return []
+  if (!migrationFiles.includes('20260922101323_jurisdiction_data_depth_v1.sql')) {
+    throw new Error('HV-002 depth v1 dependency missing')
+  }
+  return HV002_DEPTH_RECOVERED.map(([file, sha]) => {
+    if (migrationFiles.includes(file)) throw new Error('HV-002 recovered source collides with canonical migration: ' + file)
+    const bytes = readFile(file)
+    if (gitBlobHash(bytes) !== sha) throw new Error('HV-002 recovered source hash mismatch: ' + file)
+    return { destination: file, before, content: Buffer.from(bytes).toString('utf8') }
+  })
+}
+
 export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
   const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
   const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
@@ -852,7 +874,9 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   const liveVersionShadows = planReplayLiveVersionShadows({ decisions: equivalences, migrationFiles })
   const relocations = planReplayRelocations({ migrationFiles })
   const versionCollisionRenames = [...planReplayVersionCollisionRenames({ migrationFiles }), ...hv002.renames]
-  const syntheticFoundations = planReplaySyntheticFoundations({ migrationFiles })
+  const recoveredDepthSources = planHV002RecoveredDepthSources({ migrationFiles, readFile: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
+  // The archived queue DDL supersedes the old approximate synthetic task table.
+  const syntheticFoundations = [...planReplaySyntheticFoundations({ migrationFiles }).filter(item => !recoveredDepthSources.length || item.destination !== '20260922104459_replay_jurisdiction_data_depth_tasks.sql'), ...recoveredDepthSources]
   const contentPatches = planReplayContentPatches({ migrationFiles })
 
   assertUniqueReplayVersions({ migrationFiles,
