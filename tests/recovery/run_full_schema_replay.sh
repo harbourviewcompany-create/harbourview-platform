@@ -99,13 +99,41 @@ run_replay() {
   fi
   run_sql -Atc "select 'REPLAY_PG_NET=' || extversion from pg_extension where extname='pg_net'"
   test "$(run_sql -Atc "select to_regnamespace('net') is not null")" = t
+  # The standalone image does not initialize the CLI migration history. Match
+  # the observed live catalog shape, but never import production history rows.
+  # Only actual successful replay steps and explicit historical guard statements
+  # may populate this disposable ledger.
+  run_sql <<'SQL'
+create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.schema_migrations (
+  version text primary key,
+  statements text[],
+  name text,
+  created_by text,
+  idempotency_key text unique,
+  rollback text[]
+);
+revoke all on schema supabase_migrations from public, anon, authenticated;
+revoke all on supabase_migrations.schema_migrations from public, anon, authenticated;
+SQL
+  test "$(run_sql -Atc "select count(*) from supabase_migrations.schema_migrations")" = 0
+  echo REPLAY_EMPTY_MIGRATION_LEDGER=PASS
   for file in "${files[@]}"; do
-    if ! run_sql < "$file" > "$work/sql.log" 2>&1; then
+    docker cp "$file" "$name:/tmp/hv-replay-step.sql" >/dev/null
+    if ! run_sql -f /tmp/hv-replay-step.sql > "$work/sql.log" 2>&1; then
       # Do not emit raw historical statements or error DETAILs to the runner log.
       echo "FULL_SCHEMA_REPLAY_FAILED attempt=$attempt applied=$count file=$(basename "$file")"
-      grep -Eo 'ERROR: +[0-9A-Z]{5}|FATAL: +[0-9A-Z]{5}' "$work/sql.log" | sort -u || true
+      grep -Eo 'hv-replay-step\.sql:[0-9]+: (ERROR|FATAL): +[0-9A-Z]{5}|ERROR: +[0-9A-Z]{5}|FATAL: +[0-9A-Z]{5}' "$work/sql.log" | sort -u || true
       return 1
     fi
+    local migration_file migration_version migration_name
+    migration_file="$(basename "$file")"
+    migration_version="${migration_file%%_*}"
+    migration_name="${migration_file#*_}"; migration_name="${migration_name%.sql}"
+    run_sql -v version="$migration_version" -v migration_name="$migration_name" <<'SQL'
+insert into supabase_migrations.schema_migrations(version,name)
+values (:'version', :'migration_name') on conflict(version) do nothing;
+SQL
     count=$((count + 1))
   done
   echo "FULL_SCHEMA_REPLAY_APPLIED attempt=$attempt count=$count"
