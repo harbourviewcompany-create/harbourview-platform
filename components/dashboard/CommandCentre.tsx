@@ -7341,18 +7341,34 @@ const BANKING_ROLE_TYPES_MAP: Record<string, BankingProvider['type'][]> = {
   'Logistics':   ['bank', 'emi', 'payment-processor'],
 }
 
-const BankingDirectoryPage = React.memo(function BankingDirectoryPage({
-  country, region, role, onPageChange,
-}: { country: { iso2: string; label: string }; region: string; role: string; onPageChange?: (page: CommandPage) => void }) {
+type CommandDirectoryPageProps = {
+  country: { iso2: string; label: string }
+  region: string
+  role: string
+  onPageChange?: (page: CommandPage) => void
+}
+
+const BankingDirectoryPage = React.memo(function BankingDirectoryPage(props: CommandDirectoryPageProps) {
   const [bankingData, setBankingData] = useState<typeof import('./data/bankingProviders') | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   useEffect(() => {
     let active = true
     void import('./data/bankingProviders').then((mod) => {
       if (active) setBankingData(mod)
+    }).catch(() => {
+      if (active) setLoadFailed(true)
     })
     return () => { active = false }
   }, [])
+  if (loadFailed) return <div className="cc-page-loading" role="alert">Unable to load this section. Reopen it to retry.</div>
   if (!bankingData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <BankingDirectoryPageLoaded {...props} bankingData={bankingData} />
+})
+
+// Mount data-dependent hooks only after the loader has completed.
+const BankingDirectoryPageLoaded = React.memo(function BankingDirectoryPageLoaded({
+  country, region, role, onPageChange, bankingData,
+}: CommandDirectoryPageProps & { bankingData: typeof import('./data/bankingProviders') }) {
   const BANKING_PROVIDERS = bankingData.BANKING_PROVIDERS
   const PROVIDER_TYPE_LABELS = bankingData.PROVIDER_TYPE_LABELS
   const PROVIDER_TYPE_COLORS = bankingData.PROVIDER_TYPE_COLORS
@@ -8727,18 +8743,27 @@ function benchmarkQuarterEnd(updatedQ: string): Date | null {
   return new Date(Date.UTC(year, q * 3, 0)) // day 0 of month (q*3) = last day of the quarter
 }
 
-const PriceIntelligencePage = React.memo(function PriceIntelligencePage({
-  country, role, onPageChange,
-}: { country: { iso2: string; label: string }; region: string; role: string; onPageChange?: (page: CommandPage) => void }) {
+const PriceIntelligencePage = React.memo(function PriceIntelligencePage(props: CommandDirectoryPageProps) {
   const [priceData, setPriceData] = useState<typeof import('./data/priceIntelligence') | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   useEffect(() => {
     let active = true
     void import('./data/priceIntelligence').then((mod) => {
       if (active) setPriceData(mod)
+    }).catch(() => {
+      if (active) setLoadFailed(true)
     })
     return () => { active = false }
   }, [])
+  if (loadFailed) return <div className="cc-page-loading" role="alert">Unable to load this section. Reopen it to retry.</div>
   if (!priceData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <PriceIntelligencePageLoaded {...props} priceData={priceData} />
+})
+
+// Mount data-dependent hooks only after the loader has completed.
+const PriceIntelligencePageLoaded = React.memo(function PriceIntelligencePageLoaded({
+  country, role, onPageChange, priceData,
+}: CommandDirectoryPageProps & { priceData: typeof import('./data/priceIntelligence') }) {
   const PRICE_BENCHMARKS = priceData.PRICE_BENCHMARKS
   const PRODUCT_TYPE_LABELS = priceData.PRODUCT_TYPE_LABELS
   const PRODUCT_TYPE_ICONS = priceData.PRODUCT_TYPE_ICONS
@@ -9174,18 +9199,27 @@ const LOGISTICS_ROLE_TYPES_MAP: Record<string, LogisticsType[]> = {
   'Logistics':   ['freight-forwarder', 'customs-broker', 'cold-chain', '3pl', 'courier', 'armoured'],
 }
 
-const LogisticsDirectoryPage = React.memo(function LogisticsDirectoryPage({
-  country, role, onPageChange,
-}: { country: { iso2: string; label: string }; region: string; role: string; onPageChange?: (page: CommandPage) => void }) {
+const LogisticsDirectoryPage = React.memo(function LogisticsDirectoryPage(props: CommandDirectoryPageProps) {
   const [logisticsData, setLogisticsData] = useState<typeof import('./data/logisticsProviders') | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   useEffect(() => {
     let active = true
     void import('./data/logisticsProviders').then((mod) => {
       if (active) setLogisticsData(mod)
+    }).catch(() => {
+      if (active) setLoadFailed(true)
     })
     return () => { active = false }
   }, [])
+  if (loadFailed) return <div className="cc-page-loading" role="alert">Unable to load this section. Reopen it to retry.</div>
   if (!logisticsData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <LogisticsDirectoryPageLoaded {...props} logisticsData={logisticsData} />
+})
+
+// Mount data-dependent hooks only after the loader has completed.
+const LogisticsDirectoryPageLoaded = React.memo(function LogisticsDirectoryPageLoaded({
+  country, role, onPageChange, logisticsData,
+}: CommandDirectoryPageProps & { logisticsData: typeof import('./data/logisticsProviders') }) {
   const LOGISTICS_PROVIDERS = logisticsData.LOGISTICS_PROVIDERS
   const LOGISTICS_TYPE_LABELS = logisticsData.LOGISTICS_TYPE_LABELS
   const LOGISTICS_TYPE_COLORS = logisticsData.LOGISTICS_TYPE_COLORS
@@ -9459,18 +9493,27 @@ const ROLE_SECTORS_MAP: Record<string, JobSector[]> = {
   'Logistics':   ['logistics'],
 }
 
-const JobsBoardPage = React.memo(function JobsBoardPage({
-  country, role, onPageChange,
-}: { country: { iso2: string; label: string }; region: string; role: string; onPageChange?: (page: CommandPage) => void }) {
+const JobsBoardPage = React.memo(function JobsBoardPage(props: CommandDirectoryPageProps) {
   const [jobsData, setJobsData] = useState<typeof import('./data/jobsBoard') | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   useEffect(() => {
     let active = true
     void import('./data/jobsBoard').then((mod) => {
       if (active) setJobsData(mod)
+    }).catch(() => {
+      if (active) setLoadFailed(true)
     })
     return () => { active = false }
   }, [])
+  if (loadFailed) return <div className="cc-page-loading" role="alert">Unable to load this section. Reopen it to retry.</div>
   if (!jobsData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <JobsBoardPageLoaded {...props} jobsData={jobsData} />
+})
+
+// Mount data-dependent hooks only after the loader has completed.
+const JobsBoardPageLoaded = React.memo(function JobsBoardPageLoaded({
+  country, role, onPageChange, jobsData,
+}: CommandDirectoryPageProps & { jobsData: typeof import('./data/jobsBoard') }) {
   const JOB_LISTINGS = jobsData.JOB_LISTINGS
   const JOB_TYPE_LABELS = jobsData.JOB_TYPE_LABELS
   const JOB_TYPE_COLORS = jobsData.JOB_TYPE_COLORS
@@ -9812,23 +9855,27 @@ const INSURANCE_PROF_LINES_MAP: Record<string, InsuranceLineType[]> = {
   'Logistics':   ['cargo', 'commercial-general', 'workers-comp', 'employers-liability'],
 }
 
-const InsuranceDirectoryPage = React.memo(function InsuranceDirectoryPage({
-  country, region, role, onPageChange,
-}: {
-  country: { iso2: string; label: string }
-  region:  string
-  role:    string
-  onPageChange?: (page: CommandPage) => void
-}) {
+const InsuranceDirectoryPage = React.memo(function InsuranceDirectoryPage(props: CommandDirectoryPageProps) {
   const [insuranceData, setInsuranceData] = useState<typeof import('./data/insuranceProviders') | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   useEffect(() => {
     let active = true
     void import('./data/insuranceProviders').then((mod) => {
       if (active) setInsuranceData(mod)
+    }).catch(() => {
+      if (active) setLoadFailed(true)
     })
     return () => { active = false }
   }, [])
+  if (loadFailed) return <div className="cc-page-loading" role="alert">Unable to load this section. Reopen it to retry.</div>
   if (!insuranceData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <InsuranceDirectoryPageLoaded {...props} insuranceData={insuranceData} />
+})
+
+// Mount data-dependent hooks only after the loader has completed.
+const InsuranceDirectoryPageLoaded = React.memo(function InsuranceDirectoryPageLoaded({
+  country, region, role, onPageChange, insuranceData,
+}: CommandDirectoryPageProps & { insuranceData: typeof import('./data/insuranceProviders') }) {
   const INSURANCE_PROVIDERS = insuranceData.INSURANCE_PROVIDERS
   const INSURANCE_LINE_LABELS = insuranceData.INSURANCE_LINE_LABELS
   const INSURANCE_ROLE_LABELS = insuranceData.INSURANCE_ROLE_LABELS
@@ -10394,23 +10441,27 @@ function CostBar({ label, low, high, maxVal, color }: { label: string; low: numb
   )
 }
 
-const LandedCostPage = React.memo(function LandedCostPage({
-  country, region, role, onPageChange,
-}: {
-  country: { iso2: string; label: string }
-  region:  string
-  role:    string
-  onPageChange?: (page: CommandPage) => void
-}) {
+const LandedCostPage = React.memo(function LandedCostPage(props: CommandDirectoryPageProps) {
   const [landedData, setLandedData] = useState<typeof import('./data/landedCostData') | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   useEffect(() => {
     let active = true
     void import('./data/landedCostData').then((mod) => {
       if (active) setLandedData(mod)
+    }).catch(() => {
+      if (active) setLoadFailed(true)
     })
     return () => { active = false }
   }, [])
+  if (loadFailed) return <div className="cc-page-loading" role="alert">Unable to load this section. Reopen it to retry.</div>
   if (!landedData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <LandedCostPageLoaded {...props} landedData={landedData} />
+})
+
+// Mount data-dependent hooks only after the loader has completed.
+const LandedCostPageLoaded = React.memo(function LandedCostPageLoaded({
+  country, region, role, onPageChange, landedData,
+}: CommandDirectoryPageProps & { landedData: typeof import('./data/landedCostData') }) {
   const EXPORTER_ORIGINS = landedData.EXPORTER_ORIGINS
   const DESTINATION_MARKETS = landedData.DESTINATION_MARKETS
   const FREIGHT_CORRIDORS = landedData.FREIGHT_CORRIDORS
