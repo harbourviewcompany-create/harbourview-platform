@@ -49,6 +49,8 @@ begin
   insert into public.source_registry(source_url) values ('https://fixture.invalid/expired') returning id into expired;
   insert into public.source_registry(source_url) values ('https://fixture.invalid/pending') returning id into pending;
   insert into public.source_registry(source_url) values ('https://fixture.invalid/pdf') returning id into pdf;
+  insert into hv_capture_internal.approved_sources(source_id,approved_url)
+    select id,source_url from public.source_registry where id in (good,timeout_source,expired,pending,pdf);
   insert into hv_capture_internal.requests(source_id,request_id,source_url,dispatched_at,expires_at)
     values
       (good,-900001,'https://fixture.invalid/good',now()-interval '1 minute',now()+interval '30 minutes'),
