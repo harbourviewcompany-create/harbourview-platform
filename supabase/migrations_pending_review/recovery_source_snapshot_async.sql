@@ -5,6 +5,16 @@ begin;
 create schema hv_capture_internal;
 revoke all on schema hv_capture_internal from public, anon, authenticated, service_role;
 
+-- Empty by default: an operator must independently review exact HTTPS URLs and egress.
+-- This allowlist does not establish redirect/DNS/private-network safety; release remains gated.
+create table hv_capture_internal.approved_sources (
+  source_id uuid primary key references public.source_registry(id) on delete restrict,
+  approved_url text not null check (approved_url ~ '^https://[^/@?#:]+([/?#]|$)'),
+  approved_at timestamptz not null default clock_timestamp()
+);
+alter table hv_capture_internal.approved_sources enable row level security;
+revoke all on table hv_capture_internal.approved_sources from public, anon, authenticated, service_role;
+
 create table hv_capture_internal.requests (
   source_id uuid primary key references public.source_registry(id) on delete restrict,
   request_id bigint not null unique,
@@ -41,7 +51,7 @@ begin
     select sr.id, sr.source_url, sr.source_name
     from public.source_registry sr
     where sr.is_active and sr.crawl_allowed and not sr.requires_auth
-      and sr.source_url ~* '^https?://'
+      and exists (select 1 from hv_capture_internal.approved_sources a where a.source_id=sr.id and a.approved_url=sr.source_url)
       and sr.next_crawl_at <= now()
       and not exists (select 1 from hv_capture_internal.requests q where q.source_id=sr.id)
       and not exists (
@@ -95,7 +105,7 @@ begin
   for req in
     select q.* from hv_capture_internal.requests q
     where q.expires_at <= clock_timestamp()
-       or exists (select 1 from net._http_response r where r.id=q.request_id)
+       or exists (select 1 from net._http_response r where r.id=q.request_id and r.created>=q.dispatched_at)
     order by q.dispatched_at, q.source_id limit p_limit
     for update of q skip locked
   loop
@@ -103,12 +113,13 @@ begin
     select * into source from public.source_registry where id=req.source_id for update;
     -- A disabled, changed or withdrawn source must not be promoted by an in-flight request.
     if not found or not source.is_active or not source.crawl_allowed or source.requires_auth
-       or source.source_url is distinct from req.source_url then
+       or source.source_url is distinct from req.source_url
+       or not exists (select 1 from hv_capture_internal.approved_sources a where a.source_id=req.source_id and a.approved_url=req.source_url) then
       delete from hv_capture_internal.requests where source_id=req.source_id;
       continue;
     end if;
     select r.status_code,r.content_type,r.content,r.error_msg,r.timed_out
-      into response from net._http_response r where r.id=req.request_id;
+      into response from net._http_response r where r.id=req.request_id and r.created>=req.dispatched_at order by r.created desc limit 1;
     text_content:=null; content_hash:=null; previous_hash:=null;
     outcome:='error'; error_code:='response_missing_or_expired';
     if found then
@@ -118,6 +129,8 @@ begin
         error_code:='network_error';
       elsif response.status_code is null or response.status_code not between 200 and 299 then
         outcome:='http_error'; error_code:='http_status_'||coalesce(response.status_code::text,'unknown');
+      elsif octet_length(coalesce(response.content,'')) > 2097152 then
+        outcome:='extract_failed'; error_code:='response_too_large';
       elsif response.content_type ilike 'text/html%' or response.content_type ilike 'application/xhtml+xml%' then
         text_content:=regexp_replace(regexp_replace(regexp_replace(coalesce(response.content,''),
           '<script[^>]*>.*?</script>',' ','gis'),'<style[^>]*>.*?</style>',' ','gis'),'<[^>]+>',' ','g');
