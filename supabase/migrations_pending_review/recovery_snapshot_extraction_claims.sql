@@ -70,7 +70,7 @@ end $$;
 -- sweep locks only this queue, reuses the same fenced failure transaction,
 -- and preserves unrelated task state. No scheduler is installed.
 create function api.hv_reconcile_expired_snapshot_claims(p_limit integer default 25)
-returns integer language plpgsql security invoker set search_path = pg_catalog, pg_temp as $
+returns integer language plpgsql security invoker set search_path = pg_catalog, pg_temp as $$
 declare t record; settled integer:=0; outcome text;
 begin
   if p_limit is null or p_limit<1 or p_limit>100 then
@@ -85,7 +85,7 @@ begin
     if outcome='reconciliation_required' then settled:=settled+1; end if;
   end loop;
   return settled;
-end $;
+end $$;
 
 revoke all on function api.hv_reconcile_expired_snapshot_claims(integer) from public,anon,authenticated;
 grant execute on function api.hv_reconcile_expired_snapshot_claims(integer) to service_role;
