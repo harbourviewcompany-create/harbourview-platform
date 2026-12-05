@@ -1,0 +1,41 @@
+name: Recovery isolated contracts
+on:
+  push:
+    branches: ['recovery/snapshot-security-20261205']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Execute actual committed JavaScript contract tests
+        run: node --experimental-strip-types --test tests/recovery/source_snapshot_contract.test.mjs tests/recovery/sms_auth_contract.test.mjs
+      - name: Start disposable no-network PostgreSQL 17
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name hv-recovery-db --network none -e POSTGRES_PASSWORD=fixture-only postgres:17.6
+          for i in $(seq 1 60); do
+            if docker exec hv-recovery-db pg_isready -U postgres >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Execute actual SQL against synthetic fixture
+        run: |
+          set -euo pipefail
+          run_sql() { docker exec -i hv-recovery-db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres; }
+          run_sql < tests/recovery/postgres_fixture.sql
+          run_sql < supabase/migrations_pending_review/recovery_privileged_rpc_grants.sql
+          run_sql < supabase/migrations_pending_review/recovery_source_snapshot_async.sql
+          { echo "SET hv.recovery_test_isolated = 'yes';"; cat tests/recovery/source_snapshot_async_smoke.sql; } | run_sql
+          run_sql < tests/recovery/source_snapshot_cross_transaction.sql
+      - name: Destroy disposable database
+        if: always()
+        run: docker rm -f hv-recovery-db >/dev/null 2>&1 || true
