@@ -7,6 +7,7 @@ import {
   planHV002RecoveredDepthSources,
   planHV002EvidenceRecovery,
   planHV002TuvaluReferenceRepair,
+  planHV002AdditionalReferenceRepairs,
   planReplayContentPatches,
   planReplayExclusions,
   planReplayLiveVersionShadows,
@@ -657,4 +658,20 @@ test('HV-002 Tuvalu pathway uses isolated country identity, rejects altered sour
   assert.doesNotMatch(r.content,/39d4e117-d0ae-4669-8f0c-b631afee0ef1/)
   assert.match(r.content,/returning id into pid/)
   assert.throws(()=>planHV002TuvaluReferenceRepair({migrationFiles,readFile:file=>Buffer.concat([readFile(file),Buffer.from('tampered')])}),/migration hash mismatch/)
+})
+
+
+test('HV-002 stable country and pathway lookups preserve historical enrichment and fail closed', () => {
+  const readFile = file => fs.readFileSync(path.join(root,'supabase/migrations',file))
+  const r = planHV002AdditionalReferenceRepairs({migrationFiles,readFile})
+  assert.equal(r.length,2)
+  const ca = r.find(x=>x.file.includes('ca_ke')).content
+  const nl = r.find(x=>x.file.includes('netherlands')).content
+  assert.match(ca,/select id into strict v_country_id from public\.countries where iso_alpha2='CA'/)
+  assert.match(ca,/select id into strict v_country_id from public\.countries where iso_alpha2='KE'/)
+  assert.doesNotMatch(ca,/a2c3726a-12a5-40c6-a640-65a735c579ac|8ff64be8-1f33-42b5-9ba7-7cdd13c6fe6a/)
+  assert.equal((nl.match(/select id from public\.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment'/g)??[]).length,4)
+  assert.match(nl,/missing or ambiguous NL experiment pathway/)
+  assert.doesNotMatch(nl,/01fdfa6a-1295-4f84-8ade-dbabf9b245be/)
+  assert.throws(()=>planHV002AdditionalReferenceRepairs({migrationFiles,readFile:file=>Buffer.concat([readFile(file),Buffer.from('tampered')])}),/historical reference hash mismatch/)
 })
