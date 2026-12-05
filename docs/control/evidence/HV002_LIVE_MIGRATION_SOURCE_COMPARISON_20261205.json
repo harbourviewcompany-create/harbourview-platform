@@ -437,8 +437,12 @@
       "semantic_review": {
         "assessment": "formatting_candidate_not_yet_manifest_alias",
         "detail": "Manual statement inspection shows the same three CREATE INDEX IF NOT EXISTS names, column expressions and partial predicates; current live pg_indexes confirms all three index definitions. Require reproducible isolated parser/catalog equivalence before pinning.",
-        "status": "manual_source_comparison_not_certified",
-        "release_authorization": false
+        "status": "isolated_catalog_equivalence_verified",
+        "release_authorization": false,
+        "run_id": 47577982259,
+        "job_id": 145855647964,
+        "commit": "e10b8c2b1270ab61fb8bd7d38ba4a7210eb17653",
+        "archive_path": "supabase/release-controls/recovered-migration-sources/20260920121528_optimize_digest_alert_and_snapshot_queue_indexes.sql"
       }
     },
     {
@@ -1878,6 +1882,13 @@
         "sha256": "12a7e72589b1caf56d80791909cef11d721c17ce762b8730bf661a9867724992",
         "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
         "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
+      },
+      "isolated_behavior_review": {
+        "status": "historical_CTE_scope_error_and_rollback_reproduced",
+        "run_id": 47577982259,
+        "job_id": 145855647964,
+        "commit": "e10b8c2b1270ab61fb8bd7d38ba4a7210eb17653",
+        "release_authorization": false
       }
     },
     {
@@ -1913,6 +1924,13 @@
         "sha256": "f83259e515dd7e82cd62b75c285762870b0aee9d7acac17fc692d23d6d29057b",
         "status": "exact_live_ledger_source_archived_not_approved_for_replay_or_activation",
         "risk": "Historical privileged functions/data changes and/or scheduling; review supersession, ACLs, caller authorization and isolated behavior before execution."
+      },
+      "isolated_behavior_review": {
+        "status": "historical_fix_succeeds_idempotently_but_accepts_nonhex_hash_and_null_text",
+        "run_id": 47577982259,
+        "job_id": 145855647964,
+        "commit": "e10b8c2b1270ab61fb8bd7d38ba4a7210eb17653",
+        "release_authorization": false
       }
     },
     {

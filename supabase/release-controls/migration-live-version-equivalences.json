@@ -496,6 +496,21 @@
         "production_statement_sha256": "1737404dee632b2877f971b5fb72e2356a1ee2de5f17b833f39943a1bd17c184",
         "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
       }
+    },
+    {
+      "live_version": "20260920121528",
+      "repository_version": "20260920201000",
+      "file": "20260920201000_optimize_digest_alert_and_snapshot_queue_indexes.sql",
+      "git_blob_sha": "f7e53994696211d07a68d7713bcb2422dd7f7746",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "isolated_postgresql_catalog_equivalence",
+        "production_name": "optimize_digest_alert_and_snapshot_queue_indexes",
+        "production_statement_count": 1,
+        "production_statement_bytes": 558,
+        "production_statement_sha256": "a03f9b3b4756be0ff9c29c8a4b8972c45cb940c0877d50c742cfb4c2620fdd9d",
+        "production_apply_evidence": "Exact live body archived and SHA256 pinned. Both bodies executed separately on same disconnected PostgreSQL 17.6 fixture; all three pg_indexes.indexdef values matched byte-for-byte, run 47577982259 job 145855647964 exact commit e10b8c2b1270ab61fb8bd7d38ba4a7210eb17653. Live canonical version absent; no production migration authorization."
+      }
     }
   ]
 }
