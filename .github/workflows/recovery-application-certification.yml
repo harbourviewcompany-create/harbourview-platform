@@ -10,6 +10,7 @@ on:
       - 'supabase/functions/**'
       - 'tests/**'
       - 'package*.json'
+      - 'vitest.config.ts'
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,6 +50,7 @@ jobs:
               check typecheck npm run typecheck
               check lint npm run lint
               check regression npm test
+              check quarantined npm run test:quarantined
               check build npm run build
               exit "$status"
             '
