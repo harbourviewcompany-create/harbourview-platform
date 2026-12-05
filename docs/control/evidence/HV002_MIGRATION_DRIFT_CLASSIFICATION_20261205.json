@@ -31,7 +31,13 @@
     "supabase/release-controls/full-regulatory-tier-coverage-20260830.json",
     "supabase/release-controls/globe-client-error-observability-production-activation.json",
     "supabase/release-controls/historical-remote-migration-attestations.json",
-    "supabase/release-controls/migration-drift-watch-baseline.json"
+    "supabase/release-controls/migration-drift-watch-baseline.json",
+    "supabase/release-controls/migration-identity-reconciliation-20260916.json",
+    "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+    "supabase/release-controls/migration-live-version-equivalences.json",
+    "supabase/release-controls/p0-identity-org-context-activation.json",
+    "supabase/release-controls/pending-production-migration-decisions.json",
+    "supabase/release-controls/pending-production-migration-integrity.json"
   ],
   "entries": [
     {
@@ -41,7 +47,8 @@
         "20260430000003_marketplace_inquiries_conversion_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -51,7 +58,8 @@
         "20260528033001_convert_listings_status_to_listing_status.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -61,7 +69,8 @@
         "20260611103000_workspace_foundation_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -71,7 +80,8 @@
         "20260611150000_enable_pg_cron.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -81,7 +91,8 @@
         "20260613080000_hv_import_staging_foundation_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -91,7 +102,8 @@
         "20260613170000_canonical_country_reference_repair.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -101,7 +113,8 @@
         "20260615091139_restore_marketplace_candidates_discovered_at.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -111,7 +124,8 @@
         "20260618210800_source_snapshots_processing_contract_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -121,7 +135,8 @@
         "20260618210830_operational_data_flow_foundation_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -131,7 +146,8 @@
         "20260618210840_public_signals_foundation_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -141,7 +157,8 @@
         "20260618210850_source_registry_crawl_contract_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -151,7 +168,8 @@
         "20260618211000_country_intel_foundation_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -161,7 +179,8 @@
         "20260621220515_restore_audit_events_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -171,7 +190,8 @@
         "20260622162300_restore_core_education_modules.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -181,7 +201,8 @@
         "20260624032500_prepare_deep_education_section_replacement.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -191,7 +212,8 @@
         "20260624171409_restore_hv_evidence_documents_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -201,7 +223,8 @@
         "20260626110922_reconcile_regulatory_signals_signals_columns.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -211,7 +234,8 @@
         "20260626110923_restore_api_schema_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -221,7 +245,8 @@
         "20260626110924_restore_supplier_profiles_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -231,7 +256,8 @@
         "20260630233906_marketplace_disclosure_workflow_replay.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -241,7 +267,8 @@
         "20260708214306_restore_status_history_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -251,7 +278,8 @@
         "20260708214307_restore_sources_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -261,7 +289,8 @@
         "20260708214309_restore_project_vault_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -271,7 +300,8 @@
         "20260708214310_restore_project_control_refs_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -281,7 +311,8 @@
         "20260708214311_restore_internal_admin_notes_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -291,7 +322,8 @@
         "20260708214312_restore_hv_review_decisions_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -301,7 +333,8 @@
         "20260708214313_restore_hv_updated_at_function.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -311,7 +344,8 @@
         "20260708214314_restore_hv_relations_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -321,7 +355,8 @@
         "20260708214315_restore_hv_evidence_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -331,7 +366,8 @@
         "20260708214316_restore_external_sync_inbox_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -341,7 +377,8 @@
         "20260708214317_restore_counterparty_stubs_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -351,7 +388,8 @@
         "20260709085216_restore_sig_extract_jobs_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -361,7 +399,8 @@
         "20260710094129_restore_hv_public_profile_snapshots_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -371,7 +410,8 @@
         "20260710114720_restore_countries_live_view_columns.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -381,7 +421,8 @@
         "20260710235323_restore_hv_passports_foundation.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -391,7 +432,8 @@
         "20260719190928_reconcile_marketplace_candidates_price_amount.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -401,7 +443,9 @@
         "20260722021500_enable_hv_quality_pipeline_and_promote_crons.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -411,7 +455,9 @@
         "20260722021600_deprecate_unused_stage3_pipeline_a.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -421,7 +467,9 @@
         "20260722021700_fix_rows_needing_titles_pipeline_b.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -431,7 +479,9 @@
         "20260722022000_hv_promote_signals_structural_confidence_floor.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -441,7 +491,9 @@
         "20260722022100_rows_needing_titles_promoted_only.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -451,7 +503,9 @@
         "20260722030000_analyze_hv_classify_jobs_fix_harvest_timeout.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -461,7 +515,9 @@
         "20260722031500_revoke_anon_authenticated_hv_pipeline_functions.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -471,7 +527,8 @@
         "20260722120002_cron_housekeeping_optimization.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -481,7 +538,9 @@
         "20260723180000_revoke_legacy_jurisdiction_briefings_grants.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -491,7 +550,9 @@
         "20260724000000_fix_entity_decode_blanking_bug_in_signal_extraction.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -501,7 +562,8 @@
         "20260728201439_restore_marketplace_candidates_source_id.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -511,7 +573,9 @@
         "20260729000000_platform_optimizations.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -521,7 +585,8 @@
         "20260729000002_fix_jurisdiction_playbooks_missing_grant.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -531,7 +596,9 @@
         "20260729010000_fix_missing_public_read_grants.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -541,7 +608,9 @@
         "20260729020000_fix_candidate_review_and_pathway_template_grants.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -551,7 +620,9 @@
         "20260729130000_source_registry_metadata_and_api_seeds.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -561,7 +632,9 @@
         "20260730110000_fix_hv_dedup_assign_timeout_and_ranking.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -571,7 +644,9 @@
         "20260730123000_harvest_stamp_classifier_v2_summary_fix.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -581,7 +656,9 @@
         "20260730180000_search_public_signals_rpc.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -591,7 +668,8 @@
         "20260730215959_restore_listings_unit.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -601,7 +679,9 @@
         "20260730220000_add_harbourview_supply_catalog.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -611,7 +691,8 @@
         "20260730220050_reconcile_listings_production_columns.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -621,7 +702,9 @@
         "20260730220100_seed_harbourview_supply_catalog_canada.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -631,7 +714,9 @@
         "20260730220200_seed_harbourview_supply_catalog_canada_batch2_4.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -641,7 +726,9 @@
         "20260730221500_automate_entity_extraction_stop_rescan_ungate.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -651,7 +738,9 @@
         "20260730222000_entities_dispatch_ungated_and_reaping.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -661,7 +750,9 @@
         "20260731013000_search_public_signals_stage_d_consistency.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -671,7 +762,8 @@
         "20260804233000_marketplace_inquiries_conversion_repair.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -681,7 +773,8 @@
         "20260804234000_marketplace_exposure_forward_repair.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -691,7 +784,8 @@
         "20260804234500_backfill_source_registry_category.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -701,7 +795,8 @@
         "20260804235000_separate_marketplace_source_intake.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -721,7 +816,8 @@
         "20260805000000_countries_table_replay_repair.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -731,7 +827,8 @@
         "20260805233500_service_only_digest_enrichment.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -741,7 +838,8 @@
         "20260805234000_revoke_anon_execute_on_net_http.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -750,7 +848,9 @@
       "files": [
         "20260807000900_revoke_data_api_execute_on_secret_accessors.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -758,7 +858,9 @@
       "files": [
         "20260807001000_revoke_data_api_default_privileges_on_public.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -766,7 +868,9 @@
       "files": [
         "20260807001100_fix_promote_staging_null_object_class.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -775,7 +879,8 @@
         "20260808120000_expose_signal_quality_to_api.sql"
       ],
       "references": [
-        "supabase/release-controls/committed-not-applied-baseline.json"
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/pending-production-migration-decisions.json"
       ]
     },
     {
@@ -784,7 +889,9 @@
       "files": [
         "20260808190400_restore_harbourview_admin_guard.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -792,7 +899,9 @@
       "files": [
         "20260808190500_reconcile_marketplace_image_trust_contract.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -820,7 +929,9 @@
       "files": [
         "20260812090000_structured_tabular_authority_sources.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1008,7 +1119,9 @@
       "files": [
         "20260819160000_clinical_jurisdiction_supply_outlook.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1016,7 +1129,9 @@
       "files": [
         "20260819190000_clinical_cross_border_formulary_check.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1114,7 +1229,9 @@
       "files": [
         "20260822172000_talent_production_integration_repair.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1122,7 +1239,9 @@
       "files": [
         "20260822174500_talent_api_schema_exposure.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1130,7 +1249,9 @@
       "files": [
         "20260828022000_fix_counterparty_extraction_cte_scope.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1138,7 +1259,9 @@
       "files": [
         "20260828143000_signal_timeline_population_hardening.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1320,7 +1443,9 @@
       "files": [
         "20260920223000_harden_zero_cost_enrichment.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1328,7 +1453,9 @@
       "files": [
         "20260920223500_refine_deadline_extraction.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1344,7 +1471,9 @@
       "files": [
         "20260920224500_repair_limited_rules_analysis.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1408,7 +1537,9 @@
       "files": [
         "20260922120000_primary_tv_va_source_enrichment.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1416,7 +1547,9 @@
       "files": [
         "20260922120500_reconcile_tv_va_depth_integrity.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1424,7 +1557,9 @@
       "files": [
         "20260922121000_primary_ca_ke_regulatory_enrichment.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1432,7 +1567,9 @@
       "files": [
         "20260922121500_reconcile_ca_ke_depth_coverage.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1440,7 +1577,9 @@
       "files": [
         "20260922122000_reconcile_va_source_registry_coverage.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1448,7 +1587,9 @@
       "files": [
         "20260922122500_add_va_blocked_evidence_task.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1665,7 +1806,9 @@
         "20260923043000_evidence_architecture_hardening_007.sql",
         "20260923043000_kz_pathway_calendar_format_depth.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1739,7 +1882,9 @@
         "20260923063000_optimize_source_snapshot_capture_v2.sql",
         "20260923063000_primary_me_drug_control_2026.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1790,7 +1935,9 @@
         "20260923070000_primary_gh_format_calendar_enrichment.sql",
         "20260923070000_primary_kw_ly_enrichment.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -1983,7 +2130,9 @@
         "20260924073000_depth_evidence_integrity_layer.sql",
         "20260924073000_primary_sn_drug_code_enrichment.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2007,7 +2156,9 @@
       "files": [
         "20260924130000_backfill_291x32_matrix_state.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2023,7 +2174,9 @@
       "files": [
         "20260924130500_full_depth_v2_capture_control_plane.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2047,7 +2200,9 @@
       "files": [
         "20260924152000_regulatory_tier_evidence_reconciliation.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2055,7 +2210,9 @@
       "files": [
         "20260924162000_regulator_evidence_depth_backfill.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2063,7 +2220,9 @@
       "files": [
         "20260924170000_structured_dimension_adjudication_engine_v2.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2071,7 +2230,9 @@
       "files": [
         "20260924170100_structured_adjudication_engine_rls.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2089,7 +2250,9 @@
       "files": [
         "20260925070000_fix_structured_adjudication_gate_insert.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2097,7 +2260,9 @@
       "files": [
         "20260925071000_fix_structured_adjudication_registered_source_url.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2105,7 +2270,9 @@
       "files": [
         "20260925072000_fix_structured_adjudication_tier_source_binding.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2129,7 +2296,9 @@
       "files": [
         "20260925115700_structured_adjudication_pipeline_table_rls.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2169,7 +2338,9 @@
       "files": [
         "20260925200000_publish_heatmap_au_de_subnational.sql"
       ],
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "repository_only",
@@ -2228,7 +2399,10 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/historical-remote-migration-attestations.json"
+        "supabase/release-controls/historical-remote-migration-attestations.json",
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -2238,7 +2412,10 @@
       "statement_count": 1,
       "references": [
         "supabase/release-controls/committed-not-applied-baseline.json",
-        "supabase/release-controls/historical-remote-migration-attestations.json"
+        "supabase/release-controls/historical-remote-migration-attestations.json",
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+        "supabase/release-controls/pending-production-migration-decisions.json",
+        "supabase/release-controls/pending-production-migration-integrity.json"
       ]
     },
     {
@@ -2246,70 +2423,99 @@
       "version": "20260819232736",
       "name": "clinical_jurisdiction_supply_outlook",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260820100423",
       "name": "clinical_cross_border_formulary_check",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260821220328",
       "name": "seed_subnational_regulatory_tiers",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260821220419",
       "name": "talent_job_board",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260821220431",
       "name": "talent_applications_unique",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260821220443",
       "name": "clinical_framework_alignment_optional",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260822173834",
       "name": "talent_production_integration_repair",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260822214001",
       "name": "talent_api_schema_exposure",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260828111619",
       "name": "fix_counterparty_extraction_cte_scope",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json",
+        "supabase/release-controls/p0-identity-org-context-activation.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260828140346",
       "name": "signal_timeline_population_hardening",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-live-version-equivalences.json"
+      ]
     },
     {
       "side": "live_only",
@@ -2442,63 +2648,81 @@
       "version": "20260920170252",
       "name": "harden_zero_cost_rules_analysis_batch",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260920182846",
       "name": "20260920223000_harden_zero_cost_enrichment",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260920183010",
       "name": "20260920223500_refine_deadline_extraction",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260920215219",
       "name": "20260920224500_repair_limited_rules_analysis",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922101715",
       "name": "jurisdiction_data_depth_subnational_source_alignment_v2",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922101742",
       "name": "backfill_jurisdiction_depth_research_queue",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922101831",
       "name": "seed_verified_subnational_regulatory_sources_v2",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922101839",
       "name": "seed_ontario_regulatory_source",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922101846",
       "name": "jurisdiction_data_depth_task_queue",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
@@ -2519,168 +2743,216 @@
       "version": "20260922113553",
       "name": "20260922120000_primary_tv_va_source_enrichment",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922113644",
       "name": "20260922120500_reconcile_tv_va_depth_integrity",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922114014",
       "name": "20260922121000_primary_ca_ke_regulatory_enrichment",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922114024",
       "name": "20260922121500_reconcile_ca_ke_depth_coverage",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922114129",
       "name": "20260922122000_reconcile_va_source_registry_coverage",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922114156",
       "name": "20260922122500_add_va_blocked_evidence_task",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922230557",
       "name": "refresh_authoritative_cannabis_source_endpoints_20260922",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922230647",
       "name": "activate_refreshed_authoritative_cannabis_sources_20260922",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922230800",
       "name": "refine_australia_odc_authority_endpoint_20260922",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922230955",
       "name": "activate_canadian_provincial_authority_sources_20260922",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922231124",
       "name": "refresh_canadian_retail_authority_endpoints_20260922",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922231319",
       "name": "refresh_italy_cannabis_authority_endpoint_20260922",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260922231639",
       "name": "bind_official_primary_source_hashes_nl_de_by_20260922",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923080456",
       "name": "refresh_current_cannabis_authority_endpoints_20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923084523",
       "name": "20260923012000_source_engine_continuous_worker_timeout_fix",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923090443",
       "name": "refresh-current-authority-endpoints-ag-bs-ch-dk-md-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923090925",
       "name": "align-ag-current-enacted-cannabis-act-endpoint-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923093347",
       "name": "align-target-authority-pages-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923093443",
       "name": "bind-fresh-ch-dk-bs-md-authority-evidence-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923093459",
       "name": "align-primary-hashes-to-fresh-authority-evidence-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923093511",
       "name": "restore-ag-legislation-fetch-endpoint-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923093637",
       "name": "refresh-illinois-authority-endpoint-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923093724",
       "name": "bind-illinois-first-party-evidence-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260923093907",
       "name": "bind-vermont-first-party-cannabis-evidence-20260923",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
@@ -2729,154 +3001,198 @@
       "version": "20260925101224",
       "name": "20260924152000_regulatory_tier_evidence_reconciliation",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925101233",
       "name": "20260924162000_regulator_evidence_depth_backfill",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925101240",
       "name": "20260924170000_structured_dimension_adjudication_engine_v2",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925101244",
       "name": "20260924170100_structured_adjudication_engine_rls",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925101329",
       "name": "20260925070000_fix_structured_adjudication_gate_insert",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925101359",
       "name": "20260925071000_fix_structured_adjudication_registered_source_url",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925101426",
       "name": "20260925072000_fix_structured_adjudication_tier_source_binding",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925101503",
       "name": "full_depth_capture_invocation_logs",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925115756",
       "name": "full_depth_capture_dispatcher",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925115815",
       "name": "full_depth_capture_dispatcher_url",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925115841",
       "name": "20260925115700_structured_adjudication_pipeline_table_rls",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925120408",
       "name": "20260925072000_full_depth_authority_source_bindings",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925121126",
       "name": "20260925073000_full_depth_dimension_adjudication_engine",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925130901",
       "name": "requeue_full_depth_provider_failures_and_accelerate_authority_discovery",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925130957",
       "name": "promote_verified_discovered_authority_sources_and_bind_full_depth_v2",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925131034",
       "name": "repair_discovered_authority_primary_source_class_mapping",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925131055",
       "name": "repair_discovered_authority_primary_source_one_per_jurisdiction",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925131318",
       "name": "secure_full_depth_provider_secret_accessor",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925131545",
       "name": "expand_full_depth_google_provider_key_fallbacks",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925131628",
       "name": "add_full_depth_google_key_pool_accessor",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925144959",
       "name": "fix_full_depth_applicability_provenance_trigger",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
       "version": "20260925145633",
       "name": "publish_heatmap_au_de_subnational",
       "statement_count": 1,
-      "references": []
+      "references": [
+        "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
+      ]
     },
     {
       "side": "live_only",
