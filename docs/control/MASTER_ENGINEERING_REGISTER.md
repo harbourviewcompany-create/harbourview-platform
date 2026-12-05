@@ -9,10 +9,10 @@ This is the single index for forensic and strategic audits, recovery sprints and
 | HV-000 | P0 | Master register and existing integration branch | Coordinate concurrent writers; keep evidence current |
 | HV-001 | P0 | Existing six-RPC grant draft retained | Caller tracing, role inheritance, policy dependencies, full-schema tests |
 | HV-002 | P0 | Migration inventory and 17 pinned equivalences | Resolve 163 unreferenced versions and nine duplicate groups semantically |
-| HV-003 | P0 | SMS/classify/embed/discovery/worker caller candidates retained; diagnostic guard candidate prepared using shared auth | Deployed parity, coordinated caller/secret config, negative tests, managed pg_net permissions |
+| HV-003 | P0 | SMS/classify/embed/discovery/worker caller candidates retained; diagnostic guard integrated using shared auth | Deployed parity, coordinated caller/secret config, negative tests, managed pg_net permissions |
 | HV-004 | P0 | Missing governance DB URL; existing PR #2233 | Authorized protected credential recovery |
 | HV-005 | P0 | Existing release gates and PR #2201 | Resolve required ruleset verification |
-| HV-006 | P0 | Explicit launcher correction prepared for all 12 quarantined suites; parity test prepared | Execute and diagnose all 12; full app checks |
+| HV-006 | P0 | Explicit launcher corrected to include all 12 quarantined suites; parity test added | Execute and diagnose all 12; full app checks |
 | HV-007 | P0 | Recovery reconstruction PR #2224; restore unverified | Disposable DB and storage restore; RPO/RTO, rollback |
 | HV-008 | P1 | Async snapshot candidate and controlled pg_net tests | Full-schema triggers, concurrency, egress, redirect/DNS, PDF/provenance, cutover |
 | HV-009 | P1 | Source health | Freshness and retry metrics |
@@ -48,7 +48,7 @@ This is the single index for forensic and strategic audits, recovery sprints and
 - E006: 2,202 failures in 2,203 snapshot cron runs; same-transaction pg_net wait root cause. Async candidate exists. Historical counts 39,910 signals, 2,171 registry records, 46,154 snapshots, 72.7% failure/error outcomes.
 - E007: isolated recovery run 47558545149 success at 580a1f; governance run 47558545085 failed. Production DB governance run 47517006589 failed missing SUPABASE_DB_URL.
 - E008: 104 workflow trigger declarations screened at 580a1f. Only read-only governance and isolated recovery contracts match branch; subsequently added recovery-application-certification inspected (no lifecycle scripts, no-network runtime, fixture env). Vercel permits main and preview/* only. No PR or production dispatch. Undisclosed external automation cannot be certified.
-- E009: local Phase A package reported 30/30 isolated tests; historical evidence only. New diagnostic uses existing shared auth, no competing helper. Prepared branch tests; integration and exact-commit CI pending.
+- E009: local Phase A package reported 30/30 isolated tests; historical evidence only. New diagnostic uses existing shared auth, no competing helper. New branch tests added to isolated workflow; exact-commit JavaScript contracts passed 11/11 on 2990540f7edb122d18b02b772d99842341c15502 (run 47559496299, job 145797223161). SQL fixture failed separately; real pg_net and full application certification remain pending.
 - E010: full app, full-schema recovery, deployed parity, storage restore, complete migration semantics, cost/customer validation not certified.
 
 ## Existing PRs to reconcile — no automatic merge
@@ -64,3 +64,16 @@ This is the single index for forensic and strategic audits, recovery sprints and
 - ADR-ME-05: static/fixture evidence is not production certification. Preserve canonical release gates.
 
 Historical evidence: [snapshot recovery](RECOVERY_SNAPSHOT_SECURITY_20261205.md), [sprint 2](RECOVERY_SPRINT_2_EVIDENCE_20261205.md). Next: inspect exact-commit isolated/application CI, trace RPC/worker callers, reconcile managed pg_net preflight, and continue independent unblocked tasks. Release HOLD.
+
+## Integration checkpoint — 2026-12-05
+
+- Register first persisted: 17037165688f3ca8ff5acdca8d03c08ff7b4ee16.
+- Diagnostic authorization correction: b11615c31340bc17d0de40aafc41ce4a92be305e. Existing canonical shared helper used; downstream requests remain anonymous-scoped. No live invocation or deployment.
+- Quarantine launcher correction: d16a6426c066b7b18916428aeb116ada5b70ec92. Exact manifest/config set parity 12/12; this is not a pass of the 12 quarantined suites themselves.
+- Regression contracts: 96bcd103cbc87fc2dd98289f522b91888d4e5a4c; isolated CI wiring: 2990540f7edb122d18b02b772d99842341c15502.
+- [Isolated CI run 47559496299](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47559496299): JavaScript contracts 11 passed, 0 failed, including both new master Phase A tests. Synthetic PostgreSQL step failed parsing a concurrent fixture edit (single-dollar quoting); latest fixture already contains corrected double-dollar quoting. Verify rerun before claiming SQL recovery success. Real pg_net job was still in progress when inspected.
+- [Governance audit 47559496391](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47559496391): failed, main ruleset missing, incomplete, or unauthorized. Do not weaken the gate.
+- [Application certification 47559492546](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47559492546): offline application checks pending as of inspection; exact final-commit app certification not established.
+- Concurrent branch edits were preserved. First multi-file atomic ref update failed; individual path-scoped, blob-checked updates succeeded. No force push. The branch contains additional worker caller, network RPC and synthetic fixture changes from the concurrent recovery work; tests of those changes remain separate acceptance gates.
+
+Next: certify corrected SQL fixtures, review the latest branch CI, complete caller/dependency tracing and full application isolation. Release remains HOLD.
