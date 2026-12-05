@@ -26,13 +26,15 @@ export function Staging({ api, toast }) {
   const [selected, setSelected] = useState(new Set())
   const [busy, setBusy] = useState(false)
   const [detail, setDetail] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState(null)
 
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
       const parts = [
-        'select=id,proposed_title,proposed_country_iso,source_system,status,created_at,payload,notes',
+        'select=id,proposed_title,proposed_country_iso,source_system,status,created_at,importer_version',
         'order=created_at.desc',
         'limit=300',
         statusFilter !== 'all' ? `status=eq.${statusFilter}` : null,
@@ -53,6 +55,7 @@ export function Staging({ api, toast }) {
     return rows.filter((r) => {
       const text = `${r.proposed_title || ''} ${r.source_system || ''} ${r.proposed_country_iso || ''}`
       const inScope = inCannabisScope(text)
+      if (r.status === 'needs_review') return true
       if (scopeMode === 'in_scope') return inScope
       if (scopeMode === 'oos') return !inScope
       return true
@@ -67,7 +70,26 @@ export function Staging({ api, toast }) {
     return { pending, oosPending, visible: scoped.length }
   }, [rows, scoped])
 
+  const isHeld = (r) => r.status === 'needs_review' || r.importer_version === 'hv-extract-review-v1'
+
+  const openDetail = async (row) => {
+    setDetail(row)
+    setDetailLoading(true)
+    setDetailError(null)
+    try {
+      const records = asArray(await api.get('hv_import_staging',
+        `select=id,source_record_id,source_url,raw_payload,normalized_payload,review_note&id=eq.${encodeURIComponent(row.id)}&limit=1`))
+      if (records.length !== 1 || records[0].id !== row.id) throw new Error('Evidence details unavailable')
+      setDetail((current) => current?.id === row.id ? { ...current, ...records[0] } : current)
+    } catch (e) {
+      setDetailError(e.message || 'Evidence details unavailable')
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
   const toggle = (id) => {
+    if (rows.some((r) => r.id === id && isHeld(r))) return
     setSelected((prev) => {
       const n = new Set(prev)
       if (n.has(id)) n.delete(id)
@@ -77,6 +99,9 @@ export function Staging({ api, toast }) {
   }
 
   const patchMany = async (ids, status) => {
+    // A held candidate is not an approved normalized signal. The separate
+    // governed review transition is not yet enabled; no generic status patch.
+    ids = ids.filter((id) => rows.some((r) => r.id === id && !isHeld(r)))
     if (!ids.length) return
     const idSet = new Set(ids)
     const snapshot = rows
@@ -136,6 +161,7 @@ export function Staging({ api, toast }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
           {[
             ['pending', 'Pending'],
+            ['needs_review', 'Evidence review hold'],
             ['approved', 'Approved'],
             ['rejected', 'Rejected'],
             ['all', 'All'],
@@ -175,7 +201,7 @@ export function Staging({ api, toast }) {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
-          <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set(scoped.map((r) => r.id)))}>
+          <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set(scoped.filter((r) => !isHeld(r)).map((r) => r.id)))}>
             Select visible
           </button>
           <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set())}>Clear</button>
@@ -238,7 +264,7 @@ export function Staging({ api, toast }) {
                   return (
                     <tr key={r.id} style={{ opacity: oos ? 0.55 : 1 }}>
                       <td>
-                        <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
+                        <input type="checkbox" disabled={isHeld(r)} checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
                       </td>
                       <td>
                         <div style={{ fontSize: 12, maxWidth: 320 }}>{truncate(r.proposed_title, 100)}</div>
@@ -253,7 +279,7 @@ export function Staging({ api, toast }) {
                       </td>
                       <td style={{ fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDate(r.created_at)}</td>
                       <td>
-                        <button className="btn btn-ghost btn-sm" onClick={() => setDetail(r)}>View</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => openDetail(r)}>View</button>
                       </td>
                     </tr>
                   )
@@ -285,13 +311,14 @@ export function Staging({ api, toast }) {
               fontSize: 10, background: '#0D1527', padding: 10, borderRadius: 6,
               border: '1px solid #1A2640', overflow: 'auto', maxHeight: 280,
             }}>
-              {JSON.stringify(detail.payload || detail, null, 2)}
+              {detailLoading ? 'Loading evidence…' : detailError ? detailError : JSON.stringify({ source_record_id: detail.source_record_id, source_url: detail.source_url, raw_payload: detail.raw_payload, normalized_payload: detail.normalized_payload, review_note: detail.review_note }, null, 2)}
             </pre>
+            {isHeld(detail) && <p style={{ fontSize: 12 }}>Unverified evidence is held for governed review. Generic approval and rejection are disabled.</p>}
             <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-              <button className="btn btn-gold btn-sm" onClick={() => { patchMany([detail.id], 'approved'); setDetail(null) }}>
+              <button disabled={isHeld(detail) || detailLoading || Boolean(detailError)} className="btn btn-gold btn-sm" onClick={() => { patchMany([detail.id], 'approved'); setDetail(null) }}>
                 Approve
               </button>
-              <button className="btn btn-sm" style={{ background: '#5A2020', color: '#FFB3B3', border: 'none' }}
+              <button disabled={isHeld(detail) || detailLoading || Boolean(detailError)} className="btn btn-sm" style={{ background: '#5A2020', color: '#FFB3B3', border: 'none' }}
                 onClick={() => { patchMany([detail.id], 'rejected'); setDetail(null) }}>
                 Reject
               </button>
