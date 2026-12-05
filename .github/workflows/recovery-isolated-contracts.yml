@@ -70,6 +70,9 @@ jobs:
           run_sql < supabase/migrations_pending_review/recovery_accepted_evidence_retrieval.sql
           { echo "SET hv.recovery_test_isolated = 'yes';"; cat tests/recovery/accepted_evidence_retrieval.sql; } | run_sql
           echo ACCEPTED_EVIDENCE_RETRIEVAL=PASS
+          docker exec -i hv-recovery-db psql -X -qAt -v ON_ERROR_STOP=1 -U postgres -d postgres < tests/recovery/accepted_evidence_lexical_benchmark.sql > /tmp/hv-lexical-benchmark.json
+          python3 -c 'import json; d=json.load(open("/tmp/hv-lexical-benchmark.json")); assert d["corpus_size"]==16 and d["eligible_documents"]==14 and d["queries"]==13; s={x["method"]:x for x in d["summary"]}; assert all(x["negative_false_positive_queries"]==0 for x in s.values()); assert s["fts_english"]["recall_at_5"]>s["literal"]["recall_at_5"]; print(json.dumps(d["summary"],sort_keys=True))'
+          echo ACCEPTED_EVIDENCE_LEXICAL_BENCHMARK=PASS
       - name: Destroy disposable database
         if: always()
         run: docker rm -f hv-recovery-db >/dev/null 2>&1 || true
