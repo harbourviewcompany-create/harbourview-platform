@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import test from 'node:test'
 import {
@@ -625,4 +626,22 @@ test('HV-002 restores exact 127-row ledger payload only in replay and rejects al
   assert.match(r.content, /v_published <> 291/)
   assert.throws(() => planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => Buffer.concat([readCanonical(file),Buffer.from('tampered')]),readArchive }), /placeholder hash mismatch/)
   assert.throws(() => planHV002EvidenceRecovery({ migrationFiles, readCanonical, readArchive: file => Buffer.concat([readArchive(file),Buffer.from('tampered')]) }), /evidence hash mismatch/)
+})
+
+
+test('HV-002 seven recovered depth sources match live fingerprints and stay outside automatic migration discovery', () => {
+  const evidence = JSON.parse(fs.readFileSync(path.join(root,'docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json'),'utf8'))
+  const rows = evidence.rows.filter(row => row.unreferenced && row.classification === 'source_not_present_by_hash_or_exact_name')
+  assert.equal(rows.length,7)
+  for (const row of rows) {
+    const archive = row.recovered_archive
+    assert.ok(archive)
+    assert.equal(archive.status,'exact_live_ledger_source_archived_not_approved_for_replay_or_activation')
+    assert.ok(archive.path.startsWith('supabase/release-controls/recovered-migration-sources/'))
+    const bytes = fs.readFileSync(path.join(root,archive.path))
+    assert.equal(bytes.length,row.body_bytes)
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256)
+    assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),row.git_blob_sha)
+    assert.ok(!migrationFiles.some(file => file.startsWith(row.version+'_')))
+  }
 })
