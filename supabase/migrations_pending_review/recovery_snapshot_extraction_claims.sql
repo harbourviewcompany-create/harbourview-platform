@@ -6,11 +6,11 @@ create function api.hv_enqueue_snapshot_extraction(p_snapshot_id uuid)
 returns boolean language plpgsql security invoker set search_path = pg_catalog, pg_temp as $$
 begin
   insert into public.pipeline_tasks(queue_name,task_type,payload,idempotency_key,max_attempts)
-  select 'snapshot_extraction_v1','extract_snapshot',jsonb_build_object('snapshot_id',s.id),
+  select 'snapshot_extraction_v1','extract_snapshot',jsonb_build_object('snapshot_id',s.id,'source_id',s.source_id,'source_url',s.captured_url,'raw_html_hash',s.raw_html_hash,'text_sha256',encode(sha256(convert_to(s.captured_text,'UTF8')),'hex')),
     s.id::text,3
   from public.source_snapshots s
   where s.id=p_snapshot_id and s.fetch_status='success'
-    and s.processing_status='pending'
+    and s.source_id is not null and s.processing_status='pending'
     and nullif(btrim(s.captured_text),'') is not null
     and nullif(btrim(s.raw_html_hash),'') is not null
   on conflict(queue_name,idempotency_key) do nothing;
@@ -25,7 +25,7 @@ begin
   join public.source_snapshots s on s.id::text=q.idempotency_key
   where q.queue_name='snapshot_extraction_v1' and q.task_type='extract_snapshot'
     and q.status='queued' and q.available_at<=clock_timestamp()
-    and q.attempts<q.max_attempts and q.payload=jsonb_build_object('snapshot_id',s.id)
+    and q.attempts<q.max_attempts and q.payload=jsonb_build_object('snapshot_id',s.id,'source_id',s.source_id,'source_url',s.captured_url,'raw_html_hash',s.raw_html_hash,'text_sha256',encode(sha256(convert_to(s.captured_text,'UTF8')),'hex'))
     and s.fetch_status='success' and s.processing_status='pending'
     and nullif(btrim(s.captured_text),'') is not null
     and nullif(btrim(s.raw_html_hash),'') is not null
@@ -36,7 +36,7 @@ begin
     claimed_by=gen_random_uuid()::text,attempts=attempts+1
     where id=t.id returning * into t;
   return jsonb_build_object('task_id',t.id,'snapshot_id',t.idempotency_key,
-    'claim_token',t.claimed_by,'attempt',t.attempts,'expires_at',t.claimed_at+interval '5 minutes');
+    'claim_token',t.claimed_by,'attempt',t.attempts,'expires_at',t.claimed_at+interval '5 minutes','source_identity',t.payload);
 end $$;
 
 -- Only an explicit pre-write failure can request retry. Ambiguous effects or
