@@ -63,7 +63,8 @@
     "test:command-centre-production": "vitest run tests/dashboard/commandCentreSourcePlan.test.ts tests/platform/command-centre-copy.test.ts tests/supabase/productionSecurityHardening.test.ts tests/supabase/env.test.ts",
     "verify:supabase-auth-production": "node scripts/configure-supabase-auth-production.mjs",
     "test:full": "node scripts/run-vitest.mjs --quarantined",
-    "test:quarantined": "vitest run tests/clinical/clinicalInteractionQuerySource.test.ts tests/clinical/corpusDepthRelease.test.ts tests/clinical/evidenceOperatingSystem.test.ts tests/clinical/evidenceV11Operations.test.ts tests/dashboard/dashboardMarketplaceRows.test.ts tests/dashboard/marketplaceMediaMergeReadiness.test.ts tests/dashboard/mobileCommandCentreV2.test.ts tests/dashboard/mobileIntelInstitutional.test.tsx tests/globe-russia-radial-clearance.test.ts tests/harbourview/p0-identity-org-context.test.ts tests/intel/decisionIntelFirstSlice.test.ts tests/intel/decisionIntelIaFallback.test.ts"
+    "test:recovered": "vitest run tests/clinical/clinicalInteractionQuerySource.test.ts tests/clinical/corpusDepthRelease.test.ts tests/clinical/evidenceOperatingSystem.test.ts tests/clinical/evidenceV11Operations.test.ts tests/dashboard/dashboardMarketplaceRows.test.ts tests/dashboard/marketplaceMediaMergeReadiness.test.ts tests/dashboard/mobileCommandCentreV2.test.ts tests/dashboard/mobileIntelInstitutional.test.tsx tests/globe-russia-radial-clearance.test.ts tests/harbourview/p0-identity-org-context.test.ts tests/intel/decisionIntelFirstSlice.test.ts tests/intel/decisionIntelIaFallback.test.ts",
+    "test:quarantined": "npm run test:recovered"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.127.0",

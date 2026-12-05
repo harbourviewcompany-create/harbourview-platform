@@ -50,7 +50,8 @@ jobs:
               check typecheck npm run typecheck
               check lint npm run lint
               check regression npm test
-              check quarantined npm run test:quarantined
+              check recovered npm run test:recovered
+              check security npm run test:security
               check build npm run build
               exit "$status"
             '

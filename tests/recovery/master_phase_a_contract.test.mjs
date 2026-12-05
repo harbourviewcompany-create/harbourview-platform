@@ -36,14 +36,28 @@ test('diagnostic denies untrusted callers before network access and preserves an
   }
 });
 
-test('explicit quarantine launcher covers all configured quarantined suites exactly once',()=>{
+test('all twelve recovered suites are in the default gate and retained as targeted regressions',()=>{
   const config=readFileSync(new URL('../../vitest.config.ts',import.meta.url),'utf8');
   const pkg=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8'));
-  const block=config.match(/const QUARANTINED_SUITES = \[([\s\S]*?)\n\]/)?.[1];
-  assert.ok(block);
-  const expected=[...block.matchAll(/^\s*'([^']+)',/gm)].map(x=>x[1]);
-  const actual=pkg.scripts['test:quarantined'].split(/\s+/).slice(2);
-  assert.ok(expected.length>0);
+  const block=config.match(/const QUARANTINED_SUITES: string\[\] = \[([\s\S]*?)\]/)?.[1];
+  assert.equal(block,'','all previously quarantined suites must be restored');
+  const expected=[
+  "tests/clinical/clinicalInteractionQuerySource.test.ts",
+  "tests/clinical/corpusDepthRelease.test.ts",
+  "tests/clinical/evidenceOperatingSystem.test.ts",
+  "tests/clinical/evidenceV11Operations.test.ts",
+  "tests/dashboard/dashboardMarketplaceRows.test.ts",
+  "tests/dashboard/marketplaceMediaMergeReadiness.test.ts",
+  "tests/dashboard/mobileCommandCentreV2.test.ts",
+  "tests/dashboard/mobileIntelInstitutional.test.tsx",
+  "tests/globe-russia-radial-clearance.test.ts",
+  "tests/harbourview/p0-identity-org-context.test.ts",
+  "tests/intel/decisionIntelFirstSlice.test.ts",
+  "tests/intel/decisionIntelIaFallback.test.ts"
+];
+  const actual=pkg.scripts['test:recovered'].split(/\s+/).slice(2);
   assert.equal(new Set(actual).size,actual.length);
   assert.deepEqual(actual.sort(),expected.sort());
+  assert.equal(pkg.scripts['test:quarantined'],'npm run test:recovered');
+  for(const path of expected) assert.doesNotThrow(()=>readFileSync(new URL('../../'+path,import.meta.url),'utf8'));
 });
