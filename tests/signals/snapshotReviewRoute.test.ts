@@ -67,6 +67,20 @@ describe('governed snapshot review API', () => {
     expect(res.status).toBe(403)
     expect(await res.json()).toEqual({ error: 'review_authority_required' })
   })
+  it('forwards bounded accepted-evidence search using the same user identity', async () => {
+    const res = await POST(request({ action: 'search_accepted', query: 'licensing', after: id, limit: 10,
+      workspace_id: 'spoofed', actor: 'spoofed' }))
+    expect(res.status).toBe(200)
+    const [url, options] = mocks.fetch.mock.calls[0]
+    expect(url).toBe('https://fixture.invalid/rest/v1/rpc/hv_search_accepted_snapshot_evidence')
+    expect(options.headers.Authorization).toBe('Bearer fixture-user-jwt')
+    expect(JSON.parse(options.body)).toEqual({ p_query: 'licensing', p_after: id, p_limit: 10 })
+  })
+  it.each([{ limit: 21 }, { limit: 0 }, { limit: 1.5 }, { after: 'bad' }, { query: 'a'.repeat(201) }])(
+    'rejects invalid accepted evidence search %j', async (change) => {
+      expect((await POST(request({ action: 'search_accepted', query: '', limit: 10, ...change }))).status).toBe(400)
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
   it('reports conflict rather than silently overwriting a decision', async () => {
     mocks.fetch.mockResolvedValueOnce(Response.json({ code: '55000' }, { status: 400 }))
     expect((await POST(request())).status).toBe(409)
