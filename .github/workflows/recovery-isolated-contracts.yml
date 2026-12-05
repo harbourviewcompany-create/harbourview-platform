@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - name: Execute actual committed JavaScript contract tests
-        run: node --experimental-strip-types --test tests/recovery/source_snapshot_contract.test.mjs tests/recovery/sms_auth_contract.test.mjs
+        run: node --experimental-strip-types --test tests/recovery/source_snapshot_contract.test.mjs tests/recovery/sms_auth_contract.test.mjs tests/recovery/worker_auth_contract.test.mjs
       - name: Start disposable no-network PostgreSQL 17
         run: |
           set -euo pipefail
@@ -36,6 +36,11 @@ jobs:
           run_sql < supabase/migrations_pending_review/recovery_source_snapshot_async.sql
           { echo "SET hv.recovery_test_isolated = 'yes';"; cat tests/recovery/source_snapshot_async_smoke.sql; } | run_sql
           run_sql < tests/recovery/source_snapshot_cross_transaction.sql
+          run_sql < tests/recovery/worker_caller_fixture.sql
+          run_sql < supabase/migrations_pending_review/recovery_worker_caller_auth.sql
+          run_sql < supabase/migrations_pending_review/recovery_sms_caller_auth.sql
+          run_sql < supabase/migrations_pending_review/recovery_network_rpc_grants.sql
+          run_sql < tests/recovery/worker_caller_contract.sql
       - name: Destroy disposable database
         if: always()
         run: docker rm -f hv-recovery-db >/dev/null 2>&1 || true
