@@ -62,6 +62,8 @@ jobs:
           run_sql < supabase/migrations_pending_review/recovery_snapshot_review_finalization.sql
           { echo "SET hv.recovery_test_isolated = 'yes';"; cat tests/recovery/snapshot_review_finalization.sql; } | run_sql
           echo SNAPSHOT_REVIEW_FINALIZATION=PASS
+          bash -n tests/recovery/run_snapshot_concurrency.sh
+          bash tests/recovery/run_snapshot_concurrency.sh
       - name: Destroy disposable database
         if: always()
         run: docker rm -f hv-recovery-db >/dev/null 2>&1 || true
