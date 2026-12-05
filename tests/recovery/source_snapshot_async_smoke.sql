@@ -1,0 +1,90 @@
+-- MANUAL integration test: disposable isolated database only.
+-- Run after installing both pending-review SQL candidates, with all cron jobs disabled.
+-- Explicitly opt in per session: SET hv.recovery_test_isolated = 'yes';
+-- No outbound HTTP calls. All fixtures and collector effects roll back.
+begin;
+do $$
+begin
+  if current_setting('hv.recovery_test_isolated', true) is distinct from 'yes' then
+    raise exception 'Disposable isolated database required';
+  end if;
+  if exists (select 1 from cron.job where active) then
+    raise exception 'Disable all cron jobs in the isolated database first';
+  end if;
+  if exists (select 1 from hv_capture_internal.requests) then
+    raise exception 'Use an empty isolated capture queue';
+  end if;
+end $$;
+
+do $$
+declare
+  good uuid;
+  timeout_source uuid;
+  expired uuid;
+  pending uuid;
+  pdf uuid;
+  result jsonb;
+  f regprocedure;
+begin
+  foreach f in array array[
+    'public.capture_source_snapshot_batch_v2(integer)'::regprocedure,
+    'public.capture_one_source_now(uuid)'::regprocedure,
+    'public.capture_one_source_sync(uuid)'::regprocedure,
+    'public.reconcile_source_snapshot_depth()'::regprocedure,
+    'public.hv_title_dispatch_tick(integer)'::regprocedure,
+    'public.promote_accepted_full_depth_candidates(integer)'::regprocedure,
+    'hv_capture_internal.collect(integer)'::regprocedure
+  ] loop
+    if has_function_privilege('anon',f,'EXECUTE')
+       or has_function_privilege('authenticated',f,'EXECUTE') then
+      raise exception 'Public RPC access remains: %', f;
+    end if;
+  end loop;
+  if has_schema_privilege('anon','hv_capture_internal','USAGE')
+     or has_schema_privilege('authenticated','hv_capture_internal','USAGE') then
+    raise exception 'Internal queue schema exposed';
+  end if;
+  insert into public.source_registry(source_url) values ('https://fixture.invalid/good') returning id into good;
+  insert into public.source_registry(source_url) values ('https://fixture.invalid/timeout') returning id into timeout_source;
+  insert into public.source_registry(source_url) values ('https://fixture.invalid/expired') returning id into expired;
+  insert into public.source_registry(source_url) values ('https://fixture.invalid/pending') returning id into pending;
+  insert into public.source_registry(source_url) values ('https://fixture.invalid/pdf') returning id into pdf;
+  insert into hv_capture_internal.requests(source_id,request_id,source_url,dispatched_at,expires_at)
+    values
+      (good,-900001,'https://fixture.invalid/good',now()-interval '1 minute',now()+interval '30 minutes'),
+      (timeout_source,-900002,'https://fixture.invalid/timeout',now()-interval '1 minute',now()+interval '30 minutes'),
+      (expired,-900003,'https://fixture.invalid/expired',now()-interval '31 minutes',now()-interval '1 minute'),
+      (pending,-900004,'https://fixture.invalid/pending',now()-interval '1 minute',now()+interval '30 minutes'),
+      (pdf,-900005,'https://fixture.invalid/pdf',now()-interval '1 minute',now()+interval '30 minutes');
+  insert into net._http_response(id,status_code,content_type,content,timed_out)
+    values (-900001,200,'text/html','<p>Verified fixture</p><script>remove me</script>',false),
+           (-900002,null,null,null,true),
+           (-900005,200,'application/pdf','unsupported fixture',false);
+  result:=hv_capture_internal.collect(10);
+  if (result->>'collected')::integer <> 4 or (result->>'success')::integer <> 1
+     or (result->>'errors')::integer <> 3 then
+    raise exception 'Unexpected collector result: %',result;
+  end if;
+  if not exists (select 1 from public.source_snapshots where source_id=good and fetch_status='success'
+     and processing_status='pending' and captured_text='Verified fixture' and raw_html_hash is not null) then
+    raise exception 'Successful capture missing or malformed';
+  end if;
+  if (select count(*) from public.source_snapshots where source_id in (timeout_source,expired,pdf)
+      and processing_status='skipped' and fetch_status<>'success') <> 3 then
+    raise exception 'Failed captures incorrectly processed';
+  end if;
+  if not exists (select 1 from public.source_registry where id=timeout_source
+      and consecutive_failures=1 and next_crawl_at>now()) then
+    raise exception 'Retry backoff missing';
+  end if;
+  if (select count(*) from hv_capture_internal.requests) <> 1
+      or not exists (select 1 from hv_capture_internal.requests where source_id=pending) then
+    raise exception 'Pending request was prematurely acknowledged';
+  end if;
+  result:=hv_capture_internal.collect(10);
+  if (result->>'collected')::integer <> 0 then raise exception 'Collector replay duplicated work'; end if;
+  if (select count(*) from public.source_snapshots where source_id in (good,timeout_source,expired,pdf))<>4 then
+    raise exception 'Duplicate or missing snapshots';
+  end if;
+end $$;
+rollback;
