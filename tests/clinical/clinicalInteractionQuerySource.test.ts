@@ -68,7 +68,7 @@ describe('Clinical interaction DB versus fixture contract', () => {
     mocks.searchInteractionFixtures.mockReturnValue([fixtureRow])
   })
 
-  afterEach(() => vi.unstubAllEnvs())
+  afterEach(() => { vi.unstubAllEnvs() })
 
   it('uses published database rows when the DB returns data', async () => {
     const query = makeQuery({ data: [dbRow], error: null })
