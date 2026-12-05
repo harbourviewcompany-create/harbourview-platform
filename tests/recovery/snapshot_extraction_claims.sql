@@ -52,8 +52,11 @@ begin
   d:=api.hv_claim_snapshot_extraction(); task:=(d->>'task_id')::uuid;
   update public.pipeline_tasks set claimed_at=now()-interval '6 minutes' where id=task;
   if api.hv_fail_snapshot_extraction(task,d->>'claim_token',true)<>'reconciliation_required'
-    or not exists(select 1 from public.dead_letter_tasks where original_task_id=task and failure_reason='lease_expired')
-    then raise exception 'expired claim replayed'; end if;
+    then raise exception 'expired claim not routed to reconciliation'; end if;
+  -- Separate the mutating function call from the visibility assertion. SQL
+  -- subexpressions may be evaluated in a different order and under the prior snapshot.
+  if not exists(select 1 from public.dead_letter_tasks where original_task_id=task and failure_reason='lease_expired')
+    then raise exception 'expired claim dead letter missing'; end if;
   if not exists(select 1 from public.pipeline_tasks where queue_name='unrelated' and status='queued')
     then raise exception 'unrelated queue modified'; end if;
 end $$;
