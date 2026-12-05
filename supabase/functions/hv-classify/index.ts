@@ -1,3 +1,4 @@
+import { matchesRequiredSecret } from "../_shared/harbourview-auth.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -151,6 +152,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const json = (p, status = 200) => new Response(JSON.stringify(p), { status, headers: { ...CORS, "content-type": "application/json" } });
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  const workerSecret = Deno.env.get("HV_CLASSIFY_CRON_SECRET");
+  if (!workerSecret || workerSecret.length < 32) return json({ok:false,error:"service_not_configured"}, 503);
+  if (!matchesRequiredSecret(workerSecret, req.headers.get("x-harbourview-cron-secret"))) return json({ok:false,error:"unauthorized"}, 401);
+
   const body = await req.json().catch(() => ({}));
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { db: { schema: "api" } });
   const routeToManualReview = async (signalId, headline, summary, reason) => { await supabase.from("intel_classify_review_queue").upsert({ signal_id: signalId, headline, summary, reason, created_at: new Date().toISOString() }, { onConflict: "signal_id" }); };
