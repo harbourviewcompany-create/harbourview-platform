@@ -165,4 +165,51 @@ begin
     and error_message='unsupported_content_type' and captured_text is null and raw_html_hash is null)<>2
     then raise exception 'Lookalike MIME types were accepted or retained as evidence'; end if;
 end $$;
+
+-- Only complete, non-empty HTTP representations may enter evidence processing.
+do $$
+declare
+  item record;
+  result jsonb;
+begin
+  insert into public.source_registry(source_url) values
+    ('https://fixture.invalid/representation-full'),
+    ('https://fixture.invalid/representation-partial'),
+    ('https://fixture.invalid/representation-empty'),
+    ('https://fixture.invalid/representation-null'),
+    ('https://fixture.invalid/representation-no-content');
+  insert into hv_capture_internal.approved_sources(source_id,approved_url)
+    select id,source_url from public.source_registry where source_url like 'https://fixture.invalid/representation-%';
+  for item in select id,source_url,row_number() over(order by source_url) as n
+    from public.source_registry where source_url like 'https://fixture.invalid/representation-%'
+  loop
+    insert into hv_capture_internal.requests(source_id,request_id,source_url,dispatched_at,expires_at)
+      values(item.id,-930000-item.n,item.source_url,now()-interval '1 minute',now()+interval '30 minutes');
+    insert into net._http_response(id,status_code,content_type,content,timed_out)
+      values(-930000-item.n,case when item.source_url like '%/representation-partial' then 206
+        when item.source_url like '%/representation-no-content' then 204 else 200 end,'text/plain',
+        case when item.source_url like '%/representation-null' then null
+          when item.source_url like '%/representation-empty' then '   '
+          else 'Representation fixture' end,false);
+  end loop;
+  result:=hv_capture_internal.collect(10);
+  if (result->>'collected')::integer<>5 or (result->>'success')::integer<>1
+     or (result->>'errors')::integer<>4 then raise exception 'Unexpected representation classification: %',result; end if;
+  if not exists(select 1 from public.source_snapshots where captured_url='https://fixture.invalid/representation-full'
+    and fetch_status='success' and processing_status='pending' and raw_html_hash is not null)
+    then raise exception 'Complete representation rejected'; end if;
+  if (select count(*) from public.source_snapshots where captured_url like 'https://fixture.invalid/representation-%'
+    and captured_url<>'https://fixture.invalid/representation-full'
+    and fetch_status='extract_failed' and processing_status='skipped'
+    and captured_text is null and raw_html_hash is null)<>4
+    then raise exception 'Incomplete representations entered evidence processing'; end if;
+  if not exists(select 1 from public.source_snapshots where captured_url='https://fixture.invalid/representation-partial'
+    and error_message='unexpected_success_status_206')
+    or not exists(select 1 from public.source_snapshots where captured_url='https://fixture.invalid/representation-no-content'
+    and error_message='unexpected_success_status_204')
+    or (select count(*) from public.source_snapshots where captured_url in
+      ('https://fixture.invalid/representation-empty','https://fixture.invalid/representation-null')
+      and error_message='empty_extracted_text')<>2
+    then raise exception 'Incomplete representation failure reason missing'; end if;
+end $$;
 rollback;
