@@ -863,6 +863,22 @@ export function planHV002RecoveredDepthSources({ migrationFiles, readFile }) {
   })
 }
 
+// HV-002: the canonical file is an intentionally incomplete production-state
+// placeholder. Restore its full ledger body only inside the disconnected workspace.
+export function planHV002EvidenceRecovery({ migrationFiles, readCanonical, readArchive }) {
+  const file = '20260914192712_market_access_evidence_complete_127.sql'
+  if (!migrationFiles.includes(file)) return null
+  const canonical = readCanonical(file)
+  const recovered = readArchive(file)
+  if (gitBlobHash(canonical) !== '11e2fb1707d5046327d7afd22433a33d37070c8a') {
+    throw new Error('HV-002 evidence placeholder hash mismatch')
+  }
+  if (createHash('sha256').update(recovered).digest('hex') !== '31fd0bfd6c1736fd51639fc62cf082713734dba2e200ae478906883cdf494948') {
+    throw new Error('HV-002 recovered 127-row evidence hash mismatch')
+  }
+  return { file, content: Buffer.from(recovered).toString('utf8') }
+}
+
 export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
   const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
   const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
@@ -878,6 +894,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   // The archived queue DDL supersedes the old approximate synthetic task table.
   const syntheticFoundations = [...planReplaySyntheticFoundations({ migrationFiles }).filter(item => !recoveredDepthSources.length || item.destination !== '20260922104459_replay_jurisdiction_data_depth_tasks.sql'), ...recoveredDepthSources]
   const contentPatches = planReplayContentPatches({ migrationFiles })
+  const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
 
   assertUniqueReplayVersions({ migrationFiles,
     removed: [...exclusions.map(item => item.file), ...liveVersionShadows.map(item => item.file), ...zeroStateSkips],
@@ -928,6 +945,10 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
         throw new Error(`Replay synthetic foundation boundary disappeared: ${item.before}`)
       }
       fs.writeFileSync(destination, item.content, 'utf8')
+    }
+    if (evidenceRecovery) {
+      fs.writeFileSync(path.join(migrationDirectory, evidenceRecovery.file), evidenceRecovery.content, 'utf8')
+      console.log('HV002_EXACT_127_EVIDENCE_SOURCE_RESTORED=PASS')
     }
     for (const item of contentPatches) {
       const target = path.join(migrationDirectory, item.file)
