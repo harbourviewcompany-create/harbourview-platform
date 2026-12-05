@@ -7,12 +7,12 @@ This is the single index for forensic and strategic audits, recovery sprints and
 | ID | Priority | Current state | Next acceptance gate |
 |---|---|---|---|
 | HV-000 | P0 | Master register and existing integration branch | Coordinate concurrent writers; keep evidence current |
-| HV-001 | P0 | Existing six-RPC grant draft retained | Caller tracing, role inheritance, policy dependencies, full-schema tests |
+| HV-001 | P0 | Existing six-RPC grant draft retained; synthetic ACL and catalog dependency checks passed | Full tracked caller inventory and full-schema tests; validate external callers |
 | HV-002 | P0 | Migration inventory and 17 pinned equivalences | Resolve 163 unreferenced versions and nine duplicate groups semantically |
 | HV-003 | P0 | SMS/classify/embed/discovery/worker caller candidates retained; diagnostic guard integrated using shared auth | Deployed parity, coordinated caller/secret config, negative tests, managed pg_net permissions |
 | HV-004 | P0 | Missing governance DB URL; existing PR #2233 | Authorized protected credential recovery |
 | HV-005 | P0 | Existing release gates and PR #2201 | Resolve required ruleset verification |
-| HV-006 | P0 | Explicit launcher corrected to include all 12 quarantined suites; parity test added | Execute and diagnose all 12; full app checks |
+| HV-006 | P0 | Explicit launcher corrected; Vitest imports and runner separation fixed; all 12 quarantined suites wired to offline CI | Review exact-code regression and quarantine results |
 | HV-007 | P0 | Recovery reconstruction PR #2224; restore unverified | Disposable DB and storage restore; RPO/RTO, rollback |
 | HV-008 | P1 | Async snapshot candidate and controlled pg_net tests | Full-schema triggers, concurrency, egress, redirect/DNS, PDF/provenance, cutover |
 | HV-009 | P1 | Source health | Freshness and retry metrics |
@@ -77,3 +77,44 @@ Historical evidence: [snapshot recovery](RECOVERY_SNAPSHOT_SECURITY_20261205.md)
 - Concurrent branch edits were preserved. First multi-file atomic ref update failed; individual path-scoped, blob-checked updates succeeded. No force push. The branch contains additional worker caller, network RPC and synthetic fixture changes from the concurrent recovery work; tests of those changes remain separate acceptance gates.
 
 Next: certify corrected SQL fixtures, review the latest branch CI, complete caller/dependency tracing and full application isolation. Release remains HOLD.
+
+## Continued execution checkpoint — 2026-12-05
+
+### Verified recovery CI
+- Starting head e9a5b3b551746c0f5de11a731e5548bd573dadcf. [Recovery run 47559686760](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47559686760) passed both jobs: 11/11 Node contracts, synthetic PostgreSQL 17 including six-RPC ACL, worker caller/SMS/network grant and rollback/replay contracts; real pg_net emitted REAL_PGNET_CONTRACT=PASS. No production data/network/credentials used. Later [run 47560239007](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47560239007) on 5312d64e1b862b9fa51bcdafaac3a52a42119252 also passed both recovery jobs.
+- [Application run 47559602630](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47559602630): typecheck, lint (warnings), Next.js build passed. Vitest: 1,406 passed assertions, 203 files passed, 2 skipped, 15 todo, 5 file-load failures. One missing describe/expect/it import; four Node-native recovery contract files incorrectly discovered by Vitest. No assertion weakening.
+- 4d658cd794b61225bf234995fe73769cf91e8bc9 reuses exact import correction from PR #2231; a7000d13d23b8b74ae494d53d82133e7df417be0 excludes only Node-native *_contract.test.mjs in recovery directory from Vitest discovery (all four continue running in isolated CI); 5312d64e1b862b9fa51bcdafaac3a52a42119252 adds vitest.config.ts trigger and explicit 12-suite quarantine command. [Application rerun 47560239056](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47560239056): pending at initial checkpoint, no claim of pass.
+- c16969cd516c8eb310150c2277e2a43a89289cb8 plus b3651c607185c51ea44e690ec6c42a7ae4e9f6d0 add tracked-file caller reference inventory to existing branch-only workflow; filenames only, no credential/source values. Not a new audit or independent service.
+- [Governance run 47559686753](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/47559686753): 8 checks passed, 1 failed (active main ruleset missing, incomplete or unauthorized). Do not weaken the gate. Requires authorized repository admin verification.
+
+### HV-001 / HV-003 caller dependency evidence (read-only catalog, 2026-12-05)
+
+| Target | Direct database references found | Effective anon/authenticated execute | Candidate |
+|---|---|---|---|
+| capture_one_source_now(uuid) | none in inspected routines/cron/policies/views | yes/yes | six-RPC ACL draft |
+| capture_one_source_sync(uuid) | none in inspected routines/cron/policies/views | yes/yes | six-RPC ACL draft |
+| capture_source_snapshot_batch_v2(integer) | active harbourview-source-snapshot-v2 cron as postgres | yes/yes | six-RPC ACL + async draft |
+| reconcile_source_snapshot_depth() | enabled trg_reconcile_source_snapshot_depth on public.source_snapshots, owner postgres | yes/yes | six-RPC ACL draft; verify real trigger semantics |
+| hv_title_dispatch_tick(integer) | active hv-title-dispatch cron as postgres | yes/yes | six-RPC ACL + coordinated worker caller draft |
+| promote_accepted_full_depth_candidates(integer) | inactive harbourview-full-depth-adjudication-promotion cron as postgres | yes/yes | six-RPC ACL draft |
+| hv_classify_corpus_dispatch(integer,integer) | hv_pipeline_tick definer, active hv-quality-pipeline cron postgres | no/no | worker caller draft |
+| hv_reclassify_dispatch(text,integer) | no matching live direct caller | no/no | worker caller draft |
+| hv_trigger_embed() | active hv-embed-every-30min cron postgres | no/no | worker caller draft |
+| intel_pipeline_tick() | no matching live direct caller | no/no | worker caller draft |
+| hv_alert_tick() | active hv-pipeline-alerts cron postgres | no/no | SMS caller draft |
+| hv_gemini_embed_backfill_tick(integer) | no matching live direct caller | yes/yes | network RPC grant draft |
+| prune_net_http_response() | active prune-net-http-response cron postgres | yes/yes | network RPC grant draft |
+
+- All original six and both additional network RPCs retain effective postgres/service_role execute pre-remediation; caller fixtures assert intended boundaries. Some internal worker functions are postgres-only (service_role does not have execute); do not grant extra privileges.
+- Catalog pg_depend identified one trigger dependency; exposed-schema routine substring search found hv_pipeline_tick -> hv_classify_corpus_dispatch, neither client role can execute wrapper. No direct policy matches for original six, no exposed-schema view matches for 13 targets. Role membership inspected: authenticator may SET ROLE anon/authenticated/service_role but does not inherit their grants automatically; postgres has memberships. No direct inheritance of privileged roles by anon/authenticated observed in inspected membership rows. This does not prove no dynamic, external, transitive or unindexed caller exists.
+- Live worker slug scan: classification dispatch/reclassification/title/editorial tick are actual dispatchers; hv_classify_corpus_harvest only mentions slug (no net HTTP call). Discovery promotion routine mentions source-discovery-engine but no net HTTP get/post; actual direct cron source_discovery_engine_10min runs as postgres. Coordinated pending caller draft covers dispatch functions and requires explicit discovery cron rewire; not activated. hv-extract and discovery source occurrences of hv-classify are comments, not callers.
+- GitHub default-branch code search found mainly migrations/docs for all 13 names and four slugs; not exhaustive for recovery branch, dynamically constructed calls or external services. Exact branch tracked-path inventory wired above, review its results before release. No direct client application call established by retrieved evidence.
+- Managed pg_net: anon/authenticated/service_role have no direct login, authenticator can log in; all four effective roles have net schema USAGE, request SELECT/INSERT, response SELECT. Authenticator configured exposed schemas public, graphql_public, job_search, api (net/vault not listed). This does not prove no API reachability; preserve both managed permission preflight and indirect reachability preflight, verify Management API config, direct credential custody, API wrappers and external access. No managed ACL changes, secret reads, HTTP probes, or privileged function invocations performed.
+
+### Remaining gates
+- HV-001/003: exact branch path inventory, dynamic and external caller attestation, production-like full-schema integration, managed pg_net release decision, deploy/caller/secret cutover authorization; do not activate.
+- HV-006: new offline app run and all 12 quarantine suites require actual results; retain every failing assertion and diagnose root cause.
+- HV-002/004/005/007: semantic migration reconciliation, authorized governance credential and ruleset recovery, full backup/storage restore remain open.
+- HV-008: real isolated pg_net now certified, full-schema triggers, concurrency, egress/DNS/redirect safety and extraction/provenance still required.
+
+Release remains HOLD. No production changes authorized.
