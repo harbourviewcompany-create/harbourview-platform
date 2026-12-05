@@ -233,6 +233,104 @@
         "production_statement_chars": 10541,
         "production_apply_evidence": "Read-only verification on 2026-09-25 confirmed production live version 20260924123109 is byte-identical to canonical repository migration 20260924130000. No production history row was changed."
       }
+    },
+    {
+      "live_version": "20260920023351",
+      "repository_version": "20260919190000",
+      "file": "20260919190000_optimize_talent_candidate_rls_and_function_search_path.sql",
+      "git_blob_sha": "883a2c848d914c65e372a73eba0ada78aa0f9dcc",
+      "provenance": {
+        "type": "direct_content_match_read_only",
+        "production_name": "optimize_talent_candidate_rls_and_function_search_path",
+        "production_statement_count": 1,
+        "production_statement_bytes": 3333,
+        "production_statement_sha256": "3fb4191c9d5c737994a2217df38862975d947cd57acc736b4a02c7a6dc9c90b3",
+        "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
+      }
+    },
+    {
+      "live_version": "20260920102919",
+      "repository_version": "20260920063000",
+      "file": "20260920063000_add_missing_digest_foreign_key_indexes.sql",
+      "git_blob_sha": "10a0a57d9b65003ac748bde08dba3122ceaabb12",
+      "provenance": {
+        "type": "direct_content_match_read_only",
+        "production_name": "add_missing_digest_foreign_key_indexes",
+        "production_statement_count": 1,
+        "production_statement_bytes": 255,
+        "production_statement_sha256": "87217f3ccca7a8924bfc1c297b70da0b25e0f03e12600d60f053910759b66d2e",
+        "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
+      }
+    },
+    {
+      "live_version": "20260920103012",
+      "repository_version": "20260920064000",
+      "file": "20260920064000_optimize_signals_search_and_reviewed_feed.sql",
+      "git_blob_sha": "3333d3aebcc112ce6feeb35689ab6708eb5c0377",
+      "provenance": {
+        "type": "direct_content_match_read_only",
+        "production_name": "optimize_signals_search_and_reviewed_feed",
+        "production_statement_count": 1,
+        "production_statement_bytes": 356,
+        "production_statement_sha256": "73bc0b35400476aa16ec4a3035c4804633d938392b32e43630ca32350cebc234",
+        "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
+      }
+    },
+    {
+      "live_version": "20260920103108",
+      "repository_version": "20260920065000",
+      "file": "20260920065000_optimize_source_registry_and_entity_job_queues.sql",
+      "git_blob_sha": "6535337233790df08de9eca0622b261815e4344b",
+      "provenance": {
+        "type": "direct_content_match_read_only",
+        "production_name": "optimize_source_registry_and_entity_job_queues",
+        "production_statement_count": 1,
+        "production_statement_bytes": 666,
+        "production_statement_sha256": "9748eb586140a037319b5c7ec590e2e3355790d786ab9cf16c70068e8743863b",
+        "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
+      }
+    },
+    {
+      "live_version": "20260922110659",
+      "repository_version": "20260922113000",
+      "file": "20260922113000_jurisdiction_depth_integrity_view.sql",
+      "git_blob_sha": "5c3e2170b1973bef00d56ba7baaa750652759265",
+      "provenance": {
+        "type": "direct_content_match_read_only",
+        "production_name": "jurisdiction_depth_integrity_view",
+        "production_statement_count": 1,
+        "production_statement_bytes": 1707,
+        "production_statement_sha256": "721f52bdadbe19e95750afb9923d12e08a50cd1d5994e6b558047ef30fbfcb7c",
+        "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
+      }
+    },
+    {
+      "live_version": "20260924112808",
+      "repository_version": "20260922230000",
+      "file": "20260922230000_full_depth_intelligence_contract.sql",
+      "git_blob_sha": "8e3a5d1307bc4a8b56a4d837064190c82d674665",
+      "provenance": {
+        "type": "direct_content_match_read_only",
+        "production_name": "full_depth_intelligence_contract",
+        "production_statement_count": 1,
+        "production_statement_bytes": 10057,
+        "production_statement_sha256": "8acf3858f22bff11b4f5c12d39826e03b82f25b8e4ab1aa81e958c040d8e101d",
+        "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
+      }
+    },
+    {
+      "live_version": "20260924113301",
+      "repository_version": "20260924133000",
+      "file": "20260924133000_reconcile_291x32_coverage_states.sql",
+      "git_blob_sha": "81c3f5637d11ecb1a8c79a02b2880fd2907c2f5a",
+      "provenance": {
+        "type": "direct_content_match_read_only",
+        "production_name": "reconcile_291x32_coverage_states",
+        "production_statement_count": 1,
+        "production_statement_bytes": 2249,
+        "production_statement_sha256": "f471ee182db2d5c569366d2646ef709d464872a5c1ccab39f76dba0722015647",
+        "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
+      }
     }
   ]
 }
