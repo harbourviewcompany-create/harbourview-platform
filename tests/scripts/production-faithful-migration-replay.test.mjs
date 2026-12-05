@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import {
+  planHV002RecoveredDepthSources,
   planReplayContentPatches,
   planReplayExclusions,
   planReplayLiveVersionShadows,
@@ -593,4 +594,19 @@ test('replay compares market_access_status as text so either column shape works'
   assert.match(patch.replacement, /WHERE market_access_status::text IS DISTINCT FROM \(CASE regulatory_tier/)
   // The SET clause keeps its enum cast; only the predicate changes.
   assert.match(original, /END::market_access_status\nWHERE/)
+})
+
+
+test('HV-002 replays the three archived depth sources in historical order and rejects tampering', () => {
+  const readFile = file => fs.readFileSync(path.join(root, 'supabase/release-controls/recovered-migration-sources', file))
+  const entries = planHV002RecoveredDepthSources({ migrationFiles, readFile })
+  assert.deepEqual(entries.map(x => x.destination.slice(0,14)), ['20260922101715','20260922101742','20260922101846'])
+  assert.match(entries[0].content, /jurisdiction_level/)
+  assert.match(entries[0].content, /security_invoker = on/)
+  assert.match(entries[1].content, /insert into public.jurisdiction_playbooks_research_queue/)
+  assert.match(entries[2].content, /primary key \(jurisdiction_key,dimension_key\)/i)
+  assert.match(entries[2].content, /enable row level security/i)
+  assert.throws(() => planHV002RecoveredDepthSources({ migrationFiles, readFile: file => Buffer.concat([readFile(file), Buffer.from('tampered')]) }), /hash mismatch/)
+  assert.throws(() => planHV002RecoveredDepthSources({ migrationFiles: [...migrationFiles, entries[0].destination], readFile }), /collides/)
+  assert.throws(() => planHV002RecoveredDepthSources({ migrationFiles: migrationFiles.filter(f => !f.startsWith('20260922101323_')), readFile }), /dependency missing/)
 })
