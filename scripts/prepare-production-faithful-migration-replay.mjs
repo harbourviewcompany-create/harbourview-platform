@@ -879,6 +879,25 @@ export function planHV002EvidenceRecovery({ migrationFiles, readCanonical, readA
   return { file, content: Buffer.from(recovered).toString('utf8') }
 }
 
+// Stable jurisdiction identity is portable; production-generated UUIDs are not.
+export function planHV002TuvaluReferenceRepair({ migrationFiles, readFile }) {
+  const file = '20260922120000_primary_tv_va_source_enrichment.sql'
+  if (!migrationFiles.includes(file)) return null
+  const bytes = readFile(file)
+  if (gitBlobHash(bytes) !== '1b57c7b0db0bf9cbf5a47090fac7615f5f7d2bde') throw new Error('HV-002 Tuvalu migration hash mismatch')
+  let content = Buffer.from(bytes).toString('utf8')
+  const replacements = [
+    ['declare pid uuid;', 'declare pid uuid; v_country_id uuid;'],
+    [' if pid is null then\n', " if pid is null then\n    select id into strict v_country_id from public.countries where iso_alpha2='TV';\n"],
+    ["values('39d4e117-d0ae-4669-8f0c-b631afee0ef1','TV',", "values(v_country_id,'TV',"],
+  ]
+  for (const [from,to] of replacements) {
+    if (content.indexOf(from) < 0 || content.indexOf(from) !== content.lastIndexOf(from)) throw new Error('HV-002 Tuvalu reference anchor mismatch')
+    content = content.replace(from,to)
+  }
+  return { file, content }
+}
+
 export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
   const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
   const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
@@ -894,6 +913,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   // The archived queue DDL supersedes the old approximate synthetic task table.
   const syntheticFoundations = [...planReplaySyntheticFoundations({ migrationFiles }).filter(item => !recoveredDepthSources.length || item.destination !== '20260922104459_replay_jurisdiction_data_depth_tasks.sql'), ...recoveredDepthSources]
   const contentPatches = planReplayContentPatches({ migrationFiles })
+  const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
 
   assertUniqueReplayVersions({ migrationFiles,
@@ -945,6 +965,10 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
         throw new Error(`Replay synthetic foundation boundary disappeared: ${item.before}`)
       }
       fs.writeFileSync(destination, item.content, 'utf8')
+    }
+    if (tuvaluRepair) {
+      fs.writeFileSync(path.join(migrationDirectory, tuvaluRepair.file), tuvaluRepair.content, 'utf8')
+      console.log('HV002_TUVALU_STABLE_COUNTRY_REFERENCE=PASS')
     }
     if (evidenceRecovery) {
       fs.writeFileSync(path.join(migrationDirectory, evidenceRecovery.file), evidenceRecovery.content, 'utf8')
