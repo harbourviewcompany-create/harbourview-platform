@@ -104,20 +104,20 @@ export function Staging({ api, toast }) {
     setReviewReady(false)
     setReviewBusy(false)
     try {
-      const records = asArray(await api.get('hv_import_staging',
-        `select=id,source_record_id,source_url,raw_payload,normalized_payload,normalized_hash,review_note&id=eq.${encodeURIComponent(row.id)}&limit=1`))
-      if (records.length !== 1 || records[0].id !== row.id) throw new Error('Evidence details unavailable')
-      if (generation !== detailGeneration.current) return
-      setDetail((current) => current?.id === row.id ? { ...current, ...records[0] } : current)
       if (isHeld(row)) {
-        try {
-          const receipt = await reviewRequest({ action: 'get', stagingId: row.id })
-          if (generation !== detailGeneration.current) return
-          setReviewReceipt(receipt)
-          setReviewReady(true)
-        } catch (e) {
-          if (generation === detailGeneration.current) setReviewError(e.message || 'Review unavailable')
-        }
+        const evidence = await reviewRequest({ action: 'evidence', stagingId: row.id })
+        if (generation !== detailGeneration.current) return
+        if (!evidence || evidence.id !== row.id || typeof evidence.captured_text !== 'string')
+          throw new Error('Original evidence unavailable')
+        setDetail((current) => current?.id === row.id ? { ...current, ...evidence } : current)
+        setReviewReceipt(evidence.receipt)
+        setReviewReady(true)
+      } else {
+        const records = asArray(await api.get('hv_import_staging',
+          `select=id,source_record_id,source_url,raw_payload,normalized_payload,normalized_hash,review_note&id=eq.${encodeURIComponent(row.id)}&limit=1`))
+        if (records.length !== 1 || records[0].id !== row.id) throw new Error('Evidence details unavailable')
+        if (generation !== detailGeneration.current) return
+        setDetail((current) => current?.id === row.id ? { ...current, ...records[0] } : current)
       }
     } catch (e) {
       if (generation === detailGeneration.current) setDetailError(e.message || 'Evidence details unavailable')
@@ -376,6 +376,12 @@ export function Staging({ api, toast }) {
             }}>
               {detailLoading ? 'Loading evidence…' : detailError ? detailError : JSON.stringify({ source_record_id: detail.source_record_id, source_url: detail.source_url, raw_payload: detail.raw_payload, normalized_payload: detail.normalized_payload, review_note: detail.review_note }, null, 2)}
             </pre>
+            {isHeld(detail) && reviewReady && typeof detail.captured_text === 'string' && (
+              <div style={{ marginTop: 12 }}>
+                <strong>Original captured source — {fmtDate(detail.captured_at)}</strong>
+                <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', overflow: 'auto', maxHeight: 320, fontSize: 12 }}>{detail.captured_text}</pre>
+              </div>
+            )}
             {isHeld(detail) && (
               <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
                 <p style={{ fontSize: 12 }}>Review decisions are permanent audit records. Internal acceptance does not publish or release the candidate.</p>
