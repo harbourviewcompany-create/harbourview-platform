@@ -18,6 +18,16 @@ jobs:
           node-version: '22'
       - name: Execute actual committed JavaScript contract tests
         run: node --experimental-strip-types --test tests/recovery/source_snapshot_contract.test.mjs tests/recovery/sms_auth_contract.test.mjs tests/recovery/worker_auth_contract.test.mjs tests/recovery/master_phase_a_contract.test.mjs
+      - name: Inventory privileged caller references (tracked paths only)
+        run: |
+          set -euo pipefail
+          for target in capture_one_source_now capture_one_source_sync capture_source_snapshot_batch_v2 reconcile_source_snapshot_depth hv_title_dispatch_tick promote_accepted_full_depth_candidates hv_classify_corpus_dispatch hv_reclassify_dispatch hv_trigger_embed intel_pipeline_tick hv_alert_tick hv_gemini_embed_backfill_tick prune_net_http_response hv-classify hv-embed-worker source-discovery-engine hv-send-sms; do
+            echo "CALLER_REFERENCE_TARGET=$target"
+            # Filenames only: never print SQL bodies, headers, credentials, or other matched source.
+            code=0
+            git grep -I -l -F -- "$target" -- . ':!.github/workflows/recovery-isolated-contracts.yml' ':!docs/control/MASTER_ENGINEERING_REGISTER.md' || code=$?
+            if [ "$code" -gt 1 ]; then exit "$code"; fi
+          done
       - name: Start disposable no-network PostgreSQL 17
         run: |
           set -euo pipefail
