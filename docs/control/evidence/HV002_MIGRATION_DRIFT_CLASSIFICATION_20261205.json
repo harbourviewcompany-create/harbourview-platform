@@ -60,7 +60,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -76,7 +77,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -92,7 +94,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -108,7 +111,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -124,7 +128,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -140,7 +145,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -156,7 +162,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -172,7 +179,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -188,7 +196,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -204,7 +213,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -220,7 +230,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -236,7 +247,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -252,7 +264,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -268,7 +281,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -284,7 +298,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -300,7 +315,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -316,7 +332,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -332,7 +349,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -348,7 +366,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -364,7 +383,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -380,7 +400,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -396,7 +417,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -412,7 +434,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -428,7 +451,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -444,7 +468,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -460,7 +485,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -476,7 +502,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -492,7 +519,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -508,7 +536,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -524,7 +553,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -540,7 +570,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -556,7 +587,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -572,7 +604,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -588,7 +621,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -604,7 +638,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -620,7 +655,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -637,7 +673,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -654,7 +691,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -671,7 +709,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -688,7 +727,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -705,7 +745,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -722,7 +763,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -739,7 +781,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -755,7 +798,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -772,7 +816,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -789,7 +834,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -805,7 +851,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -822,7 +869,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -838,7 +886,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -855,7 +904,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -872,7 +922,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -889,7 +940,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -906,7 +958,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -923,7 +976,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -940,7 +994,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -956,7 +1011,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -973,7 +1029,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -989,7 +1046,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1006,7 +1064,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1023,7 +1082,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1040,7 +1100,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1057,7 +1118,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1074,7 +1136,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1090,7 +1153,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1106,7 +1170,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1122,7 +1187,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1138,7 +1204,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1153,7 +1220,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1169,7 +1237,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1185,7 +1254,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1201,7 +1271,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1215,7 +1286,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1229,7 +1301,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1243,7 +1316,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1259,7 +1333,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1273,7 +1348,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1287,7 +1363,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1302,7 +1379,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1317,7 +1395,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1331,7 +1410,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1345,7 +1425,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1359,7 +1440,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1373,7 +1455,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1387,7 +1470,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1401,7 +1485,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1416,7 +1501,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1430,7 +1516,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1444,7 +1531,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1458,7 +1546,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1472,7 +1561,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1486,7 +1576,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1500,7 +1591,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1514,7 +1606,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1528,7 +1621,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1542,7 +1636,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1556,7 +1651,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1570,7 +1666,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1584,7 +1681,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1598,7 +1696,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1612,7 +1711,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1626,7 +1726,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1640,7 +1741,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1654,7 +1756,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1668,7 +1771,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1682,7 +1786,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1696,7 +1801,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1710,7 +1816,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1724,7 +1831,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1738,7 +1846,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1752,7 +1861,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1766,7 +1876,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1780,7 +1891,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1794,7 +1906,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1808,7 +1921,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1822,7 +1936,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1836,7 +1951,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -1848,7 +1964,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1860,7 +1977,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1872,7 +1990,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1884,7 +2003,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1896,7 +2016,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1908,7 +2029,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1920,7 +2042,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1932,7 +2055,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1944,7 +2068,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1956,7 +2081,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1968,7 +2094,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1980,7 +2107,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -1992,7 +2120,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2004,7 +2133,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2016,7 +2146,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2028,7 +2159,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2040,7 +2172,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2052,7 +2185,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2063,10 +2197,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2077,10 +2212,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2092,7 +2228,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2103,10 +2240,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2118,7 +2256,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2130,7 +2269,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2142,7 +2282,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2154,7 +2295,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2166,7 +2308,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2178,7 +2321,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2190,7 +2334,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2201,10 +2346,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2215,10 +2361,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2229,10 +2376,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2243,10 +2391,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2257,10 +2406,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2271,10 +2421,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2286,7 +2437,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2298,7 +2450,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2310,7 +2463,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2322,7 +2476,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2334,7 +2489,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2346,7 +2502,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2358,7 +2515,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2370,7 +2528,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2382,7 +2541,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2394,7 +2554,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2406,7 +2567,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2418,7 +2580,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2430,7 +2593,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2442,7 +2606,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2454,7 +2619,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2466,7 +2632,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2478,7 +2645,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2490,7 +2658,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2502,7 +2671,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2514,7 +2684,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2526,7 +2697,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2538,7 +2710,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2550,7 +2723,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2562,7 +2736,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2574,7 +2749,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2586,7 +2762,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2598,10 +2775,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2613,7 +2791,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2625,7 +2804,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2637,7 +2817,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2649,7 +2830,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2662,7 +2844,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2674,7 +2857,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2686,7 +2870,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2698,7 +2883,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2710,10 +2896,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2725,7 +2912,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2737,7 +2925,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2750,7 +2939,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2762,7 +2952,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2775,7 +2966,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2787,10 +2979,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2802,7 +2995,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2814,7 +3008,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2826,7 +3021,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2838,7 +3034,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2850,7 +3047,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2862,7 +3060,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2874,7 +3073,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2886,7 +3086,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2898,7 +3099,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2910,7 +3112,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2922,7 +3125,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2934,7 +3138,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2946,7 +3151,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2958,7 +3164,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2970,7 +3177,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2982,7 +3190,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -2994,7 +3203,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3006,7 +3216,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3018,7 +3229,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "schema_or_contract",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3030,7 +3242,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3042,7 +3255,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3054,7 +3268,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3066,7 +3281,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3078,10 +3294,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3093,7 +3310,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3105,7 +3323,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3119,7 +3338,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -3131,7 +3351,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3145,7 +3366,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -3157,7 +3379,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3169,7 +3392,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3180,10 +3404,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3194,10 +3419,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3208,10 +3434,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3222,10 +3449,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3239,7 +3467,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3250,10 +3479,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3264,10 +3494,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3279,10 +3510,11 @@
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
         "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3294,7 +3526,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3306,7 +3539,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3318,10 +3552,11 @@
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
         "supabase/release-controls/production-only-migration-source-attestation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3333,7 +3568,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3345,7 +3581,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3357,7 +3594,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3369,7 +3607,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3380,10 +3619,11 @@
       "references": [
         "supabase/release-controls/migration-ledger-reconciliation-20260925.json"
       ],
-      "reference_status": "text_reference_only",
+      "reference_status": "filename_prefix_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3395,7 +3635,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3407,7 +3648,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3419,7 +3661,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3431,7 +3674,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "repository_only",
@@ -3445,7 +3689,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "repository_only",
@@ -3457,7 +3702,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "repository_file_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3475,7 +3721,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3493,7 +3740,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3507,7 +3755,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3521,7 +3770,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3535,7 +3785,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3549,7 +3800,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3563,7 +3815,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3577,7 +3830,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3591,7 +3845,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3605,7 +3860,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "schema_or_contract",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3619,7 +3875,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3632,7 +3889,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3643,7 +3901,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3654,7 +3913,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "schema_or_contract",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3665,7 +3925,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "schema_or_contract",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3676,7 +3937,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3687,7 +3949,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3698,7 +3961,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3709,7 +3973,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3720,7 +3985,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3731,7 +3997,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3742,7 +4009,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3753,7 +4021,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3764,7 +4033,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3775,7 +4045,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3786,7 +4057,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3797,7 +4069,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3808,7 +4081,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3819,7 +4093,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3830,7 +4105,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3844,7 +4120,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3857,7 +4134,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3870,7 +4148,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3883,7 +4162,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3897,7 +4177,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3911,7 +4192,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3925,7 +4207,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3939,7 +4222,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3953,7 +4237,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -3964,7 +4249,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3975,7 +4261,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -3988,7 +4275,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4001,7 +4289,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4014,7 +4303,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4027,7 +4317,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4040,7 +4331,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4053,7 +4345,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4067,7 +4360,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4081,7 +4375,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4095,7 +4390,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4109,7 +4405,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4123,7 +4420,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4137,7 +4435,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4151,7 +4450,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4165,7 +4465,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4179,7 +4480,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4193,7 +4495,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4207,7 +4510,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4221,7 +4525,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4235,7 +4540,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4249,7 +4555,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4263,7 +4570,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4277,7 +4585,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4291,7 +4600,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4305,7 +4615,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4316,7 +4627,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4327,7 +4639,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4338,7 +4651,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4349,7 +4663,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4360,7 +4675,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4371,7 +4687,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4384,7 +4701,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4397,7 +4715,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4410,7 +4729,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4423,7 +4743,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4436,7 +4757,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4449,7 +4771,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4462,7 +4785,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4476,7 +4800,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4490,7 +4815,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4504,7 +4830,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4518,7 +4845,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4532,7 +4860,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4546,7 +4875,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4560,7 +4890,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4574,7 +4905,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4588,7 +4920,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4602,7 +4935,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4616,7 +4950,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4630,7 +4965,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4644,7 +4980,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "security_or_identity",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4658,7 +4995,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4671,7 +5009,8 @@
       "reference_status": "text_reference_only",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": true
     },
     {
       "side": "live_only",
@@ -4682,7 +5021,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4693,7 +5033,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4704,7 +5045,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4715,7 +5057,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4726,7 +5069,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "data_or_evidence",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4737,7 +5081,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "pipeline_or_operational",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4748,7 +5093,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4759,7 +5105,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     },
     {
       "side": "live_only",
@@ -4770,7 +5117,8 @@
       "reference_status": "no_text_reference",
       "provisional_domain": "other_or_manual_review",
       "source_status": "live_ledger_sql_present",
-      "semantic_status": "unresolved_requires_body_effect_comparison"
+      "semantic_status": "unresolved_requires_body_effect_comparison",
+      "strict_token_reference": false
     }
   ],
   "classification_method": "All 18 top-level JSON release control manifests, exact 14 digit tokens and migration filename prefixes; broad textual matches can be incidental; domain inferred from filenames/ledger names and NOT verified SQL effects. Do not treat a reference or provisional classification as authorization or semantic reconciliation.",
@@ -4789,5 +5137,22 @@
     "live_only/pipeline_or_operational/live_ledger_sql_present": 12,
     "live_only/data_or_evidence/live_ledger_sql_present": 7,
     "live_only/other_or_manual_review/live_ledger_sql_present": 13
-  }
+  },
+  "strict_unreferenced_counts": {
+    "repository_only": 127,
+    "live_only": 35
+  },
+  "strict_unreferenced_breakdown": {
+    "repository_only/security_or_identity/repository_file_present": 14,
+    "repository_only/schema_or_contract/repository_file_present": 4,
+    "repository_only/pipeline_or_operational/repository_file_present": 16,
+    "repository_only/data_or_evidence/repository_file_present": 75,
+    "repository_only/other_or_manual_review/repository_file_present": 18,
+    "live_only/security_or_identity/live_ledger_sql_present": 1,
+    "live_only/schema_or_contract/live_ledger_sql_present": 2,
+    "live_only/pipeline_or_operational/live_ledger_sql_present": 12,
+    "live_only/data_or_evidence/live_ledger_sql_present": 7,
+    "live_only/other_or_manual_review/live_ledger_sql_present": 13
+  },
+  "reference_method_comparison": "Strict word-boundary 14-digit version tokens rescanned across the same 18 baseline manifests; broad scan additionally accepts filename prefixes before underscores. Both are text screens, not semantic certification."
 }
