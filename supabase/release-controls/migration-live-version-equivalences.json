@@ -331,6 +331,171 @@
         "production_statement_sha256": "f471ee182db2d5c569366d2646ef709d464872a5c1ccab39f76dba0722015647",
         "production_apply_evidence": "Read-only live ledger body Git-blob SHA-1 matches exact canonical artifact at f9a7f670; canonical version absent in live ledger; comparison evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 5e47219592cd0d8ca21b5f141018e4c010478b60. Development branch only; no history repair or release authorization."
       }
+    },
+    {
+      "live_version": "20260920110321",
+      "repository_version": "20260920190000",
+      "file": "20260920190000_optimize_source_snapshot_and_import_lookup.sql",
+      "git_blob_sha": "6f4e5ee10421d2d7eacd5af9b06036195bb3efbf",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "optimize_source_snapshot_and_import_lookup",
+        "production_statement_count": 1,
+        "production_statement_bytes": 421,
+        "production_statement_sha256": "b00cb80a8a0dc3728d02a8f4a3bd7c890b166f074f569e6b755b2b91cfbc3ac1",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920111137",
+      "repository_version": "20260920193000",
+      "file": "20260920193000_optimize_pipeline_pending_work_indexes.sql",
+      "git_blob_sha": "f4ae96d400e9e7330f9cac01260c01bc48d6b36b",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "optimize_pipeline_pending_work_indexes",
+        "production_statement_count": 1,
+        "production_statement_bytes": 571,
+        "production_statement_sha256": "7f0a90d622af76ad2f8e2a1536fcf9632dd5e6a870fa766a30555f8ca6ae7314",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920114307",
+      "repository_version": "20260920195000",
+      "file": "20260920195000_optimize_source_failure_quarantine_lookup.sql",
+      "git_blob_sha": "06d2f6fec281fe4c545d20a27741b66e8cfc01be",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "optimize_source_failure_quarantine_lookup",
+        "production_statement_count": 1,
+        "production_statement_bytes": 180,
+        "production_statement_sha256": "aab21c3e13afe922b1cb2beb8f662152c12e307e96bed5be8afb40c0823a0b4a",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920115632",
+      "repository_version": "20260920200000",
+      "file": "20260920200000_optimize_import_promotion_queue.sql",
+      "git_blob_sha": "aa40984a5eabc30ac450327fab8e86088bb67c6e",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "optimize_import_promotion_queue",
+        "production_statement_count": 1,
+        "production_statement_bytes": 272,
+        "production_statement_sha256": "9536fe535565f02669a9dafe4ca35080c2afa4d9190949042b517a53c464fe66",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920125853",
+      "repository_version": "20260920202000",
+      "file": "20260920202000_optimize_signal_promotion_and_digest_candidate_scans.sql",
+      "git_blob_sha": "4b02bdc50b45bed26b0ddf644474f0db168d46ab",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "leading_line_comments_or_outer_whitespace_only",
+        "production_name": "optimize_signal_promotion_and_digest_candidate_scans",
+        "production_statement_count": 1,
+        "production_statement_bytes": 527,
+        "production_statement_sha256": "db7df4fadd2d0bfd4984471a0534eda2c637772511750f76265d390d6eff6aab",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920131840",
+      "repository_version": "20260920203000",
+      "file": "20260920203000_optimize_dedup_pending_target_scan.sql",
+      "git_blob_sha": "a7fb7aa649e4881ed540610aba2a50d75f4d94cd",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "optimize_dedup_pending_target_scan",
+        "production_statement_count": 1,
+        "production_statement_bytes": 157,
+        "production_statement_sha256": "2df764e41c985331c45a26ecd0a6f61e0f1b0479cf152205b97ececadfa00ece",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920132048",
+      "repository_version": "20260920204000",
+      "file": "20260920204000_optimize_entity_label_lookup.sql",
+      "git_blob_sha": "673f5e814ce4c854e576726f6802e00a39612faf",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "optimize_entity_label_lookup",
+        "production_statement_count": 1,
+        "production_statement_bytes": 104,
+        "production_statement_sha256": "cd2af44aa27b81b86f3bda58dcae0f2050d6608bb365aea06ec50e06bde89ba9",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920133006",
+      "repository_version": "20260920205000",
+      "file": "20260920205000_optimize_gemini_embedding_queue_scan.sql",
+      "git_blob_sha": "98c9a12abe87b8c621dc0a3729ee1feb1f8e3f64",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "leading_line_comments_or_outer_whitespace_only",
+        "production_name": "optimize_gemini_embedding_queue_scan",
+        "production_statement_count": 1,
+        "production_statement_bytes": 164,
+        "production_statement_sha256": "0b94e465b30d260861659bd6509fb8368f2b7f64ee001d5c3299f987eb6b1ec2",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920155245",
+      "repository_version": "20260920213000",
+      "file": "20260920213000_fix_pipeline_alert_false_positives.sql",
+      "git_blob_sha": "bcd198d8b1febd62deae0708468b1c80167c76cb",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "fix_pipeline_alert_false_positives",
+        "production_statement_count": 1,
+        "production_statement_bytes": 1862,
+        "production_statement_sha256": "43b1785e7dba57c87f9a2ebce273f4ddc2742d4c4c4854f2c56fc7cd1803df68",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260920155419",
+      "repository_version": "20260920214000",
+      "file": "20260920214000_exclude_reviewed_reference_rows_from_classification_alert.sql",
+      "git_blob_sha": "9327817ae78c108c0c5e79a5655bdf6958202ae6",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "exclude_reviewed_reference_rows_from_classification_alert",
+        "production_statement_count": 1,
+        "production_statement_bytes": 990,
+        "production_statement_sha256": "f9cff75342ee352a94022dbcafcc8fa04aeda705c65627d77dad153d34fe2b5f",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
+    },
+    {
+      "live_version": "20260925183217",
+      "repository_version": "20260925190000",
+      "file": "20260925190000_progressive_depth_cycle_batch_tuning.sql",
+      "git_blob_sha": "57e1df737db878f832a067d7496e3017872403f8",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "comparison": "outer_whitespace_only",
+        "production_name": "progressive_depth_cycle_batch_tuning",
+        "production_statement_count": 1,
+        "production_statement_bytes": 3110,
+        "production_statement_sha256": "1737404dee632b2877f971b5fb72e2356a1ee2de5f17b833f39943a1bd17c184",
+        "production_apply_evidence": "Compared complete original SQL bodies at pinned hashes; only outer whitespace or leading SQL line comments differ, not executable SQL. Read-only evidence docs/control/evidence/HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json at 471c7f19830afcda362fd55f4c499e0155fa7b1a. Live SHA-256 rechecked and canonical version absent from live ledger. Recovery branch only; no production history change or activation."
+      }
     }
   ]
 }
