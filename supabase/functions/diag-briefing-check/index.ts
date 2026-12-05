@@ -1,9 +1,20 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { isOperatorOrServiceRoleAuthorized } from "../_shared/harbourview-auth.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-Deno.serve(async (_req: Request) => {
+Deno.serve(async (req: Request) => {
+  // Authorize before any outbound request; retain anon-scoped downstream queries.
+  if (!isOperatorOrServiceRoleAuthorized({
+    operatorSecret: undefined,
+    callerSecret: undefined,
+    serviceRoleKey: Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+    authorization: req.headers.get("authorization"),
+  })) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401, headers: { "Content-Type": "application/json" },
+    });
+  }
   const results: Record<string, unknown> = {};
 
   const cases = [
