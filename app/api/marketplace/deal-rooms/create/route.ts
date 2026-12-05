@@ -15,11 +15,20 @@ export async function POST(req: NextRequest) {
   const user = await getAuthenticatedUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json().catch(() => ({}))
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+  }
   const listingId = typeof body.listingId === 'string' ? body.listingId : null
   const listingTitle = typeof body.listingTitle === 'string' ? body.listingTitle : ''
-  const kyb_override = Boolean(body.kyb_override)
-  const kyb_override_reason = typeof body.kyb_override_reason === 'string' ? body.kyb_override_reason.trim() : ''
+  // Participant-facing routes cannot waive KYB. The reviewed administrator
+  // promotion route is the only override boundary; never trust a client flag.
+  if (body.kyb_override !== undefined && body.kyb_override !== false) {
+    return NextResponse.json(
+      { error: 'KYB override requires the administrator review workflow', code: 'KYB_OVERRIDE_FORBIDDEN' },
+      { status: 403 },
+    )
+  }
 
   const svc = await createSupabaseServiceClient()
 
@@ -55,28 +64,15 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  if (!kyb_override) {
-    const gate = await assertPartiesKybVerified(svc, [
-      { userId: user.id, role: 'buyer' },
-      { userId: listingOwnerId, role: 'listing_owner' },
-    ])
-    if (!gate.ok) {
-      return NextResponse.json(
-        { error: gate.message, code: gate.code, missing: gate.missing },
-        { status: 403 },
-      )
-    }
-  } else if (!kyb_override_reason || kyb_override_reason.length < 8) {
+  const gate = await assertPartiesKybVerified(svc, [
+    { userId: user.id, role: 'buyer' },
+    { userId: listingOwnerId, role: 'listing_owner' },
+  ])
+  if (!gate.ok) {
     return NextResponse.json(
-      { error: 'kyb_override requires kyb_override_reason (min 8 chars)' },
-      { status: 400 },
+      { error: gate.message, code: gate.code, missing: gate.missing },
+      { status: 403 },
     )
-  } else {
-    console.info('harbourview_deal_room_kyb_override', {
-      userId: user.id,
-      listingId,
-      reason: kyb_override_reason.slice(0, 200),
-    })
   }
 
   const roomTitle = listingTitle ? `Re: ${listingTitle.slice(0, 120)}` : 'New Deal Room'
