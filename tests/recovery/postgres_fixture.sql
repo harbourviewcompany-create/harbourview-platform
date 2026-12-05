@@ -34,7 +34,7 @@ create function public.capture_source_snapshot_batch_v2(integer default 25) retu
 create function public.capture_one_source_now(uuid) returns jsonb language sql security definer as $$ select '{}'::jsonb $$;
 create function public.capture_one_source_sync(uuid) returns jsonb language sql security definer as $$ select '{}'::jsonb $$;
 create function public.reconcile_source_snapshot_depth() returns trigger language plpgsql security definer as $$ begin return new; end $$;
-create function public.hv_title_dispatch_tick(integer) returns bigint language sql security definer as $ select 0::bigint $;
+create function public.hv_title_dispatch_tick(integer) returns bigint language sql security definer as $$ select 0::bigint $$;
 create function public.promote_accepted_full_depth_candidates(integer) returns jsonb language sql security definer as $$ select '{}'::jsonb $$;
 grant execute on function public.capture_source_snapshot_batch_v2(integer),public.capture_one_source_now(uuid),
   public.capture_one_source_sync(uuid),public.reconcile_source_snapshot_depth(),public.hv_title_dispatch_tick(integer),
