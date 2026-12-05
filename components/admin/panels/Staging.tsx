@@ -2,7 +2,7 @@
 // @ts-nocheck — Staging queue (operator)
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   Pill,
   Spinner,
@@ -28,6 +28,12 @@ export function Staging({ api, toast }) {
   const [detail, setDetail] = useState(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState(null)
+  const [reviewReceipt, setReviewReceipt] = useState(null)
+  const [reviewReason, setReviewReason] = useState('')
+  const [reviewBusy, setReviewBusy] = useState(false)
+  const [reviewReady, setReviewReady] = useState(false)
+  const [reviewError, setReviewError] = useState(null)
+  const detailGeneration = useRef(0)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -72,19 +78,76 @@ export function Staging({ api, toast }) {
 
   const isHeld = (r) => r.status === 'needs_review' || r.importer_version === 'hv-extract-review-v1'
 
+  const reviewRequest = async (body) => {
+    const res = await fetch('/api/admin/snapshot-review', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error || 'review_unavailable')
+    return data.result
+  }
+
+  const closeDetail = () => {
+    detailGeneration.current++
+    setDetail(null)
+    setReviewReady(false)
+  }
+
   const openDetail = async (row) => {
+    const generation = ++detailGeneration.current
     setDetail(row)
     setDetailLoading(true)
     setDetailError(null)
+    setReviewReceipt(null)
+    setReviewReason('')
+    setReviewError(null)
+    setReviewReady(false)
+    setReviewBusy(false)
     try {
       const records = asArray(await api.get('hv_import_staging',
-        `select=id,source_record_id,source_url,raw_payload,normalized_payload,review_note&id=eq.${encodeURIComponent(row.id)}&limit=1`))
+        `select=id,source_record_id,source_url,raw_payload,normalized_payload,normalized_hash,review_note&id=eq.${encodeURIComponent(row.id)}&limit=1`))
       if (records.length !== 1 || records[0].id !== row.id) throw new Error('Evidence details unavailable')
+      if (generation !== detailGeneration.current) return
       setDetail((current) => current?.id === row.id ? { ...current, ...records[0] } : current)
+      if (isHeld(row)) {
+        try {
+          const receipt = await reviewRequest({ action: 'get', stagingId: row.id })
+          if (generation !== detailGeneration.current) return
+          setReviewReceipt(receipt)
+          setReviewReady(true)
+        } catch (e) {
+          if (generation === detailGeneration.current) setReviewError(e.message || 'Review unavailable')
+        }
+      }
     } catch (e) {
-      setDetailError(e.message || 'Evidence details unavailable')
+      if (generation === detailGeneration.current) setDetailError(e.message || 'Evidence details unavailable')
     } finally {
-      setDetailLoading(false)
+      if (generation === detailGeneration.current) setDetailLoading(false)
+    }
+  }
+
+  const recordDecision = async (decision) => {
+    if (!detail || !reviewReady || reviewReceipt || reviewBusy || detailLoading || detailError ||
+        !/^[0-9a-f]{64}$/.test(detail.normalized_hash || '') ||
+        reviewReason.trim().length < 20 || reviewReason.trim().length > 2000) return
+    const generation = detailGeneration.current
+    setReviewBusy(true)
+    setReviewError(null)
+    try {
+      await reviewRequest({ action: 'decide', stagingId: detail.id,
+        expectedHash: detail.normalized_hash, decision, reason: reviewReason.trim() })
+      const receipt = await reviewRequest({ action: 'get', stagingId: detail.id })
+      if (generation !== detailGeneration.current) return
+      if (!receipt) throw new Error('Review receipt unavailable')
+      setReviewReceipt(receipt)
+      toast?.({ type: 'success', text: 'Review decision recorded; publication remains blocked.' })
+    } catch (e) {
+      if (generation === detailGeneration.current) {
+        setReviewError(e.message || 'Review unavailable')
+        setReviewReady(false)
+      }
+    } finally {
+      if (generation === detailGeneration.current) setReviewBusy(false)
     }
   }
 
@@ -296,7 +359,7 @@ export function Staging({ api, toast }) {
             position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 80,
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
           }}
-          onClick={() => setDetail(null)}
+          onClick={closeDetail}
         >
           <div
             className="card-section"
@@ -313,7 +376,34 @@ export function Staging({ api, toast }) {
             }}>
               {detailLoading ? 'Loading evidence…' : detailError ? detailError : JSON.stringify({ source_record_id: detail.source_record_id, source_url: detail.source_url, raw_payload: detail.raw_payload, normalized_payload: detail.normalized_payload, review_note: detail.review_note }, null, 2)}
             </pre>
-            {isHeld(detail) && <p style={{ fontSize: 12 }}>Unverified evidence is held for governed review. Generic approval and rejection are disabled.</p>}
+            {isHeld(detail) && (
+              <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+                <p style={{ fontSize: 12 }}>Review decisions are permanent audit records. Internal acceptance does not publish or release the candidate.</p>
+                {reviewError && <p role="alert">{reviewError} — reopen the evidence to refresh its review status.</p>}
+                {reviewReceipt ? (
+                  <div style={{ fontSize: 12 }}>
+                    <strong>{reviewReceipt.decision === 'accept_internal' ? 'Accepted for internal use' : 'Rejected'}</strong>
+                    <p>{reviewReceipt.reason}</p>
+                    <p>Reviewer: {reviewReceipt.reviewer_id}</p>
+                    <p>{fmtDate(reviewReceipt.decided_at)}</p>
+                  </div>
+                ) : (
+                  <>
+                    <label htmlFor="snapshot-review-reason">Decision rationale (20–2,000 characters)</label>
+                    <textarea id="snapshot-review-reason" rows={4} maxLength={2000} value={reviewReason}
+                      disabled={!reviewReady || reviewBusy} onChange={(e) => setReviewReason(e.target.value)} />
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button className="btn btn-gold btn-sm"
+                        disabled={!reviewReady || reviewBusy || detailLoading || Boolean(detailError) || reviewReason.trim().length < 20}
+                        onClick={() => recordDecision('accept_internal')}>Accept for internal use</button>
+                      <button className="btn btn-ghost btn-sm"
+                        disabled={!reviewReady || reviewBusy || detailLoading || Boolean(detailError) || reviewReason.trim().length < 20}
+                        onClick={() => recordDecision('reject')}>Record rejection</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
               <button disabled={isHeld(detail) || detailLoading || Boolean(detailError)} className="btn btn-gold btn-sm" onClick={() => { patchMany([detail.id], 'approved'); setDetail(null) }}>
                 Approve
