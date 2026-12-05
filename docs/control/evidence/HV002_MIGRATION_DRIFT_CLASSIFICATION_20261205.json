@@ -1,0 +1,2945 @@
+{
+  "status": "INCOMPLETE_REFERENCE_SCREENING",
+  "baseline": "f7e92568",
+  "scope": "read-only exact version presence; text references do not establish semantic equivalence or release authorization",
+  "repository_files": 1253,
+  "repository_versions": 1243,
+  "live_versions": 1099,
+  "manifest_paths": [
+    "supabase/release-controls/committed-not-applied-baseline.json",
+    "supabase/release-controls/elite-digest-production-activation.json",
+    "supabase/release-controls/full-regulatory-tier-coverage-20260830.json",
+    "supabase/release-controls/globe-client-error-observability-production-activation.json",
+    "supabase/release-controls/historical-remote-migration-attestations.json",
+    "supabase/release-controls/migration-drift-watch-baseline.json",
+    "supabase/release-controls/migration-identity-reconciliation-20260916.json",
+    "supabase/release-controls/migration-ledger-reconciliation-20260925.json",
+    "supabase/release-controls/migration-live-version-equivalences.json",
+    "supabase/release-controls/p0-identity-org-context-activation.json",
+    "supabase/release-controls/pending-production-migration-decisions.json",
+    "supabase/release-controls/pending-production-migration-integrity.json",
+    "supabase/release-controls/pr1690-regulatory-tier-activation.json",
+    "supabase/release-controls/production-database-environment-evidence.json",
+    "supabase/release-controls/production-migration-reconciliation-20260912.json",
+    "supabase/release-controls/production-only-migration-source-attestation-20260925.json",
+    "supabase/release-controls/release-closure-migration-classification-20260814.json",
+    "supabase/release-controls/withdrawn-baseline-migrations.json"
+  ],
+  "screened": [
+    "supabase/release-controls/committed-not-applied-baseline.json",
+    "supabase/release-controls/elite-digest-production-activation.json",
+    "supabase/release-controls/full-regulatory-tier-coverage-20260830.json",
+    "supabase/release-controls/globe-client-error-observability-production-activation.json",
+    "supabase/release-controls/historical-remote-migration-attestations.json",
+    "supabase/release-controls/migration-drift-watch-baseline.json"
+  ],
+  "entries": [
+    {
+      "side": "repository_only",
+      "version": "20260430000003",
+      "files": [
+        "20260430000003_marketplace_inquiries_conversion_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260528033001",
+      "files": [
+        "20260528033001_convert_listings_status_to_listing_status.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260611103000",
+      "files": [
+        "20260611103000_workspace_foundation_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260611150000",
+      "files": [
+        "20260611150000_enable_pg_cron.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260613080000",
+      "files": [
+        "20260613080000_hv_import_staging_foundation_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260613170000",
+      "files": [
+        "20260613170000_canonical_country_reference_repair.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260615091139",
+      "files": [
+        "20260615091139_restore_marketplace_candidates_discovered_at.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260618210800",
+      "files": [
+        "20260618210800_source_snapshots_processing_contract_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260618210830",
+      "files": [
+        "20260618210830_operational_data_flow_foundation_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260618210840",
+      "files": [
+        "20260618210840_public_signals_foundation_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260618210850",
+      "files": [
+        "20260618210850_source_registry_crawl_contract_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260618211000",
+      "files": [
+        "20260618211000_country_intel_foundation_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260621220515",
+      "files": [
+        "20260621220515_restore_audit_events_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260622162300",
+      "files": [
+        "20260622162300_restore_core_education_modules.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260624032500",
+      "files": [
+        "20260624032500_prepare_deep_education_section_replacement.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260624171409",
+      "files": [
+        "20260624171409_restore_hv_evidence_documents_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260626110922",
+      "files": [
+        "20260626110922_reconcile_regulatory_signals_signals_columns.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260626110923",
+      "files": [
+        "20260626110923_restore_api_schema_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260626110924",
+      "files": [
+        "20260626110924_restore_supplier_profiles_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260630233906",
+      "files": [
+        "20260630233906_marketplace_disclosure_workflow_replay.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214306",
+      "files": [
+        "20260708214306_restore_status_history_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214307",
+      "files": [
+        "20260708214307_restore_sources_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214309",
+      "files": [
+        "20260708214309_restore_project_vault_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214310",
+      "files": [
+        "20260708214310_restore_project_control_refs_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214311",
+      "files": [
+        "20260708214311_restore_internal_admin_notes_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214312",
+      "files": [
+        "20260708214312_restore_hv_review_decisions_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214313",
+      "files": [
+        "20260708214313_restore_hv_updated_at_function.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214314",
+      "files": [
+        "20260708214314_restore_hv_relations_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214315",
+      "files": [
+        "20260708214315_restore_hv_evidence_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214316",
+      "files": [
+        "20260708214316_restore_external_sync_inbox_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260708214317",
+      "files": [
+        "20260708214317_restore_counterparty_stubs_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260709085216",
+      "files": [
+        "20260709085216_restore_sig_extract_jobs_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260710094129",
+      "files": [
+        "20260710094129_restore_hv_public_profile_snapshots_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260710114720",
+      "files": [
+        "20260710114720_restore_countries_live_view_columns.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260710235323",
+      "files": [
+        "20260710235323_restore_hv_passports_foundation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260719190928",
+      "files": [
+        "20260719190928_reconcile_marketplace_candidates_price_amount.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722021500",
+      "files": [
+        "20260722021500_enable_hv_quality_pipeline_and_promote_crons.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722021600",
+      "files": [
+        "20260722021600_deprecate_unused_stage3_pipeline_a.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722021700",
+      "files": [
+        "20260722021700_fix_rows_needing_titles_pipeline_b.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722022000",
+      "files": [
+        "20260722022000_hv_promote_signals_structural_confidence_floor.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722022100",
+      "files": [
+        "20260722022100_rows_needing_titles_promoted_only.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722030000",
+      "files": [
+        "20260722030000_analyze_hv_classify_jobs_fix_harvest_timeout.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722031500",
+      "files": [
+        "20260722031500_revoke_anon_authenticated_hv_pipeline_functions.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260722120002",
+      "files": [
+        "20260722120002_cron_housekeeping_optimization.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260723180000",
+      "files": [
+        "20260723180000_revoke_legacy_jurisdiction_briefings_grants.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260724000000",
+      "files": [
+        "20260724000000_fix_entity_decode_blanking_bug_in_signal_extraction.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260728201439",
+      "files": [
+        "20260728201439_restore_marketplace_candidates_source_id.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260729000000",
+      "files": [
+        "20260729000000_platform_optimizations.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260729000002",
+      "files": [
+        "20260729000002_fix_jurisdiction_playbooks_missing_grant.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260729010000",
+      "files": [
+        "20260729010000_fix_missing_public_read_grants.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260729020000",
+      "files": [
+        "20260729020000_fix_candidate_review_and_pathway_template_grants.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260729130000",
+      "files": [
+        "20260729130000_source_registry_metadata_and_api_seeds.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730110000",
+      "files": [
+        "20260730110000_fix_hv_dedup_assign_timeout_and_ranking.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730123000",
+      "files": [
+        "20260730123000_harvest_stamp_classifier_v2_summary_fix.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730180000",
+      "files": [
+        "20260730180000_search_public_signals_rpc.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730215959",
+      "files": [
+        "20260730215959_restore_listings_unit.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730220000",
+      "files": [
+        "20260730220000_add_harbourview_supply_catalog.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730220050",
+      "files": [
+        "20260730220050_reconcile_listings_production_columns.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730220100",
+      "files": [
+        "20260730220100_seed_harbourview_supply_catalog_canada.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730220200",
+      "files": [
+        "20260730220200_seed_harbourview_supply_catalog_canada_batch2_4.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730221500",
+      "files": [
+        "20260730221500_automate_entity_extraction_stop_rescan_ungate.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260730222000",
+      "files": [
+        "20260730222000_entities_dispatch_ungated_and_reaping.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260731013000",
+      "files": [
+        "20260731013000_search_public_signals_stage_d_consistency.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260804233000",
+      "files": [
+        "20260804233000_marketplace_inquiries_conversion_repair.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260804234000",
+      "files": [
+        "20260804234000_marketplace_exposure_forward_repair.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260804234500",
+      "files": [
+        "20260804234500_backfill_source_registry_category.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260804235000",
+      "files": [
+        "20260804235000_separate_marketplace_source_intake.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260804235500",
+      "files": [
+        "20260804235500_fix_source_import_batch_function.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260805000000",
+      "files": [
+        "20260805000000_countries_table_replay_repair.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260805233500",
+      "files": [
+        "20260805233500_service_only_digest_enrichment.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260805234000",
+      "files": [
+        "20260805234000_revoke_anon_execute_on_net_http.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260807000900",
+      "files": [
+        "20260807000900_revoke_data_api_execute_on_secret_accessors.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260807001000",
+      "files": [
+        "20260807001000_revoke_data_api_default_privileges_on_public.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260807001100",
+      "files": [
+        "20260807001100_fix_promote_staging_null_object_class.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260808120000",
+      "files": [
+        "20260808120000_expose_signal_quality_to_api.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260808190400",
+      "files": [
+        "20260808190400_restore_harbourview_admin_guard.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260808190500",
+      "files": [
+        "20260808190500_reconcile_marketplace_image_trust_contract.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260810223000",
+      "files": [
+        "20260810223000_source_expansion_wave1_structured_authorities.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260811140000",
+      "files": [
+        "20260811140000_seed_jurisdictions_identity_from_countries.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260812090000",
+      "files": [
+        "20260812090000_structured_tabular_authority_sources.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260813000000",
+      "files": [
+        "20260813000000_baseline_capture_untracked_auth_verifiers.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260813010000",
+      "files": [
+        "20260813010000_baseline_capture_pipeline_task_queue.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260813010001",
+      "files": [
+        "20260813010001_extend_supply_catalog_equipment_to_australia.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260813020000",
+      "files": [
+        "20260813020000_baseline_capture_reporting_and_triggers.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260813030000",
+      "files": [
+        "20260813030000_baseline_capture_misc_functions.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260814124500",
+      "files": [
+        "20260814124500_release_closure_security_hardening.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260814220000",
+      "files": [
+        "20260814220000_assert_alert_delivery_configured.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260815013000",
+      "files": [
+        "20260815013000_lock_down_api_schema_drift_rpcs.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260815140000",
+      "files": [
+        "20260815140000_bound_entities_translate_budget.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260815204500",
+      "files": [
+        "20260815204500_daily_brief_delta_intelligence.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260815213000",
+      "files": [
+        "20260815213000_daily_brief_delta_history_backfill.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260815222000",
+      "files": [
+        "20260815222000_jurisdiction_command_canada_refresh.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260815234000",
+      "files": [
+        "20260815234000_daily_brief_lineage_hardening.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260816120000",
+      "files": [
+        "20260816120000_auto_heatmap_from_signals.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260816150000",
+      "files": [
+        "20260816150000_clinical_evidence_operating_system.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260816150100",
+      "files": [
+        "20260816150100_clinical_evidence_operating_system_retrieval_hardening.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260816150200",
+      "files": [
+        "20260816150200_clinical_evidence_domain_separation.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260818110000",
+      "files": [
+        "20260818110000_clinical_evidence_release_publication_guard.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260819160000",
+      "files": [
+        "20260819160000_clinical_jurisdiction_supply_outlook.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260819190000",
+      "files": [
+        "20260819190000_clinical_cross_border_formulary_check.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260820120000",
+      "files": [
+        "20260820120000_heatmap_conflict_freeze_seed.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260820130000",
+      "files": [
+        "20260820130000_hv_pipeline_optimization.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260820131000",
+      "files": [
+        "20260820131000_hv_review_queue_resolve.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260821000000",
+      "files": [
+        "20260821000000_performance_advisor_fixes.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260821100000",
+      "files": [
+        "20260821100000_p0_p2_canonical_finish.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260822000000",
+      "files": [
+        "20260822000000_service_role_policy_scoping.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260822010000",
+      "files": [
+        "20260822010000_scope_anon_unsatisfiable_policies.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260822123000",
+      "files": [
+        "20260822123000_clinical_public_read_grants_restore.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260822150000",
+      "files": [
+        "20260822150000_marketplace_item_card_media_v1.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260822172000",
+      "files": [
+        "20260822172000_talent_production_integration_repair.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260822174500",
+      "files": [
+        "20260822174500_talent_api_schema_exposure.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260828022000",
+      "files": [
+        "20260828022000_fix_counterparty_extraction_cte_scope.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260828143000",
+      "files": [
+        "20260828143000_signal_timeline_population_hardening.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260828153000",
+      "files": [
+        "20260828153000_counterparty_extraction_degradation_visibility.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260915050000",
+      "files": [
+        "20260915050000_primary_source_market_access_hardening_registry.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260919160000",
+      "files": [
+        "20260919160000_marketplace_inquiry_commercial_outcome.sql"
+      ],
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20260919190000",
+      "files": [
+        "20260919190000_optimize_talent_candidate_rls_and_function_search_path.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920063000",
+      "files": [
+        "20260920063000_add_missing_digest_foreign_key_indexes.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920064000",
+      "files": [
+        "20260920064000_optimize_signals_search_and_reviewed_feed.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920065000",
+      "files": [
+        "20260920065000_optimize_source_registry_and_entity_job_queues.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920190000",
+      "files": [
+        "20260920190000_optimize_source_snapshot_and_import_lookup.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920193000",
+      "files": [
+        "20260920193000_optimize_pipeline_pending_work_indexes.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920195000",
+      "files": [
+        "20260920195000_optimize_source_failure_quarantine_lookup.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920200000",
+      "files": [
+        "20260920200000_optimize_import_promotion_queue.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920201000",
+      "files": [
+        "20260920201000_optimize_digest_alert_and_snapshot_queue_indexes.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920202000",
+      "files": [
+        "20260920202000_optimize_signal_promotion_and_digest_candidate_scans.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920203000",
+      "files": [
+        "20260920203000_optimize_dedup_pending_target_scan.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920204000",
+      "files": [
+        "20260920204000_optimize_entity_label_lookup.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920205000",
+      "files": [
+        "20260920205000_optimize_gemini_embedding_queue_scan.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920210000",
+      "files": [
+        "20260920210000_recover_orphaned_gemini_embedding_jobs.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920212000",
+      "files": [
+        "20260920212000_harden_gemini_embedding_quota_and_concurrency.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920213000",
+      "files": [
+        "20260920213000_fix_pipeline_alert_false_positives.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920214000",
+      "files": [
+        "20260920214000_exclude_reviewed_reference_rows_from_classification_alert.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920220000",
+      "files": [
+        "20260920220000_add_zero_cost_rules_analysis_queue.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920223000",
+      "files": [
+        "20260920223000_harden_zero_cost_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920223500",
+      "files": [
+        "20260920223500_refine_deadline_extraction.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920224000",
+      "files": [
+        "20260920224000_clean_deadline_rule_metadata.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260920224500",
+      "files": [
+        "20260920224500_repair_limited_rules_analysis.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922104500",
+      "files": [
+        "20260922104500_primary_us_jurisdiction_depth_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922104700",
+      "files": [
+        "20260922104700_primary_vanuatu_nauru_sources.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922104900",
+      "files": [
+        "20260922104900_primary_wyoming_wisconsin_greenland_sources.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922105500",
+      "files": [
+        "20260922105500_verified_pathway_calendar_layer.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922110000",
+      "files": [
+        "20260922110000_jurisdiction_dimension_coverage.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922112000",
+      "files": [
+        "20260922112000_depth_primary_reconciliation_fo_gl_territories.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922113000",
+      "files": [
+        "20260922113000_jurisdiction_depth_integrity_view.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922120000",
+      "files": [
+        "20260922120000_primary_tv_va_source_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922120500",
+      "files": [
+        "20260922120500_reconcile_tv_va_depth_integrity.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922121000",
+      "files": [
+        "20260922121000_primary_ca_ke_regulatory_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922121500",
+      "files": [
+        "20260922121500_reconcile_ca_ke_depth_coverage.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922122000",
+      "files": [
+        "20260922122000_reconcile_va_source_registry_coverage.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922122500",
+      "files": [
+        "20260922122500_add_va_blocked_evidence_task.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922123500",
+      "files": [
+        "20260922123500_record_kp_primary_source_block.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922124000",
+      "files": [
+        "20260922124000_primary_cg_law30_2025_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922164500",
+      "files": [
+        "20260922164500_primary_netherlands_closed_chain_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922165000",
+      "files": [
+        "20260922165000_primary_netherlands_format_rules.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922190000",
+      "files": [
+        "20260922190000_primary_gt_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922190500",
+      "files": [
+        "20260922190500_primary_gy_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922191500",
+      "files": [
+        "20260922191500_primary_ki_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922192000",
+      "files": [
+        "20260922192000_primary_gh_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922220000",
+      "files": [
+        "20260922220000_primary_us_va_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922230000",
+      "files": [
+        "20260922230000_full_depth_intelligence_contract.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922233000",
+      "files": [
+        "20260922233000_full_depth_dimension_state_matrix.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922234500",
+      "files": [
+        "20260922234500_full_depth_dimension_source_registry.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260922240000",
+      "files": [
+        "20260922240000_full_depth_structured_backing_models.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923001000",
+      "files": [
+        "20260923001000_full_depth_dynamic_evaluator.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923003000",
+      "files": [
+        "20260923003000_authority_evidence_tranche_001.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923010000",
+      "files": [
+        "20260923010000_authority_evidence_tranche_002.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923013000",
+      "files": [
+        "20260923013000_authority_evidence_tranche_003.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923020000",
+      "files": [
+        "20260923020000_authority_evidence_tranche_004.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923023000",
+      "files": [
+        "20260923023000_authority_evidence_tranche_005.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923030000",
+      "files": [
+        "20260923030000_evidence_architecture_hardening_001.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923033000",
+      "files": [
+        "20260923033000_evidence_snapshot_gate_002.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923034000",
+      "files": [
+        "20260923034000_evidence_architecture_hardening_003.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923040000",
+      "files": [
+        "20260923040000_evidence_architecture_hardening_004.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923040500",
+      "files": [
+        "20260923040500_primary_kz_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923041000",
+      "files": [
+        "20260923041000_evidence_architecture_hardening_005.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923042000",
+      "files": [
+        "20260923042000_evidence_architecture_hardening_006.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923043000",
+      "files": [
+        "20260923043000_evidence_architecture_hardening_007.sql",
+        "20260923043000_kz_pathway_calendar_format_depth.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923043001",
+      "files": [
+        "20260923043001_kz_pathway_calendar_format_depth.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923044500",
+      "files": [
+        "20260923044500_lt_primary_regulatory_depth.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923051000",
+      "files": [
+        "20260923051000_mu_primary_medicinal_cannabis_depth.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923052500",
+      "files": [
+        "20260923052500_md_primary_hemp_depth.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923060000",
+      "files": [
+        "20260923060000_jurisdiction_evidence_depth_291.sql",
+        "20260923060000_primary_om_law67_2026_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923060001",
+      "files": [
+        "20260923060001_primary_om_law67_2026_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923061000",
+      "files": [
+        "20260923061000_primary_lv_law_2026_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923062000",
+      "files": [
+        "20260923062000_primary_qa_law9_1987_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923063000",
+      "files": [
+        "20260923063000_optimize_source_snapshot_capture_v2.sql",
+        "20260923063000_primary_me_drug_control_2026.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923063001",
+      "files": [
+        "20260923063001_primary_me_drug_control_2026.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923063500",
+      "files": [
+        "20260923063500_primary_qa_calendar_effective_date.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923064000",
+      "files": [
+        "20260923064000_full_depth_ne_pw_sb_st.sql",
+        "20260923064000_reconcile_snapshot_depth_automatically.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923064500",
+      "files": [
+        "20260923064500_kp_source_registry_discovery.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923065000",
+      "files": [
+        "20260923065000_full_291x32_depth_control_plane.sql",
+        "20260923065000_full_depth_tn_to.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923070000",
+      "files": [
+        "20260923070000_primary_gh_format_calendar_enrichment.sql",
+        "20260923070000_primary_kw_ly_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923070001",
+      "files": [
+        "20260923070001_primary_kw_ly_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923072000",
+      "files": [
+        "20260923072000_primary_mc_cannabis_control_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923073000",
+      "files": [
+        "20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923074500",
+      "files": [
+        "20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923080000",
+      "files": [
+        "20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923081500",
+      "files": [
+        "20260923081500_reconcile_adjudicated_evidence_into_291x32_matrix.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923083000",
+      "files": [
+        "20260923083000_primary_om_law67_2026_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923100000",
+      "files": [
+        "20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923101500",
+      "files": [
+        "20260923101500_primary_evidence_batch_sg_za.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923103000",
+      "files": [
+        "20260923103000_primary_evidence_batch_sg_za_citations.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923110000",
+      "files": [
+        "20260923110000_primary_evidence_batch_th_jp_nz.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923113000",
+      "files": [
+        "20260923113000_primary_evidence_batch_au_ma_ls.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923120000",
+      "files": [
+        "20260923120000_signal_engine_autonomy_foundations.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923124500",
+      "files": [
+        "20260923124500_primary_evidence_batch_br_co.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923130000",
+      "files": [
+        "20260923130000_authoritative_full_depth_capture_queue.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923131000",
+      "files": [
+        "20260923131000_authoritative_full_depth_evidence_store.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923131500",
+      "files": [
+        "20260923131500_primary_pathway_depth_br_co.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923134500",
+      "files": [
+        "20260923134500_primary_pathway_depth_ar_jm.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923140000",
+      "files": [
+        "20260923140000_signal_autonomy_columns_and_decision_log.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923143000",
+      "files": [
+        "20260923143000_harden_primary_evidence_br_co_ar_jm.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923150000",
+      "files": [
+        "20260923150000_primary_evidence_batch_pe_uy.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923153000",
+      "files": [
+        "20260923153000_primary_evidence_batch_cl_ec.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260923160000",
+      "files": [
+        "20260923160000_source_yield_metrics.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924073000",
+      "files": [
+        "20260924073000_depth_evidence_integrity_layer.sql",
+        "20260924073000_primary_sn_drug_code_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924073001",
+      "files": [
+        "20260924073001_primary_sn_drug_code_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924083000",
+      "files": [
+        "20260924083000_primary_sg_mda_2026_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924130000",
+      "files": [
+        "20260924130000_backfill_291x32_matrix_state.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924130001",
+      "files": [
+        "20260924130001_full_depth_v2_capture_control_plane.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924130500",
+      "files": [
+        "20260924130500_full_depth_v2_capture_control_plane.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924133000",
+      "files": [
+        "20260924133000_reconcile_291x32_coverage_states.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924140000",
+      "files": [
+        "20260924140000_safe_291x32_contract_reconciliation.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924152000",
+      "files": [
+        "20260924152000_regulatory_tier_evidence_reconciliation.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924162000",
+      "files": [
+        "20260924162000_regulator_evidence_depth_backfill.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924170000",
+      "files": [
+        "20260924170000_structured_dimension_adjudication_engine_v2.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260924170100",
+      "files": [
+        "20260924170100_structured_adjudication_engine_rls.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925060000",
+      "files": [
+        "20260925060000_dimension_specific_adjudication_engine.sql",
+        "20260925060000_harden_full_depth_dimension_contract_rls.sql",
+        "20260925060000_primary_kg_law69_2024_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925070000",
+      "files": [
+        "20260925070000_fix_structured_adjudication_gate_insert.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925071000",
+      "files": [
+        "20260925071000_fix_structured_adjudication_registered_source_url.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925072000",
+      "files": [
+        "20260925072000_fix_structured_adjudication_tier_source_binding.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925081500",
+      "files": [
+        "20260925081500_primary_vu_hemp_medical_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925090000",
+      "files": [
+        "20260925090000_primary_ml_law83_14_enrichment.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925115700",
+      "files": [
+        "20260925115700_structured_adjudication_pipeline_table_rls.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925120500",
+      "files": [
+        "20260925120500_bind_angola_primary_legal_source.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925130000",
+      "files": [
+        "20260925130000_progressive_depth_cycle_v1.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925180000",
+      "files": [
+        "20260925180000_hv_promote_signals_title_gate_reconcile.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925190000",
+      "files": [
+        "20260925190000_progressive_depth_cycle_batch_tuning.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925200000",
+      "files": [
+        "20260925200000_publish_heatmap_au_de_subnational.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925210000",
+      "files": [
+        "20260925210000_publish_heatmap_national_tranche2.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260925220000",
+      "files": [
+        "20260925220000_rehydrate_heatmap_us_ca_au_de.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260926032000",
+      "files": [
+        "20260926032000_repair_fo_gl_regulatory_evidence_fk.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260926230000",
+      "files": [
+        "20260926230000_expose_legacy_tier_fields_on_api_countries.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "repository_only",
+      "version": "20260929084500",
+      "files": [
+        "20260929084500_expand_client_error_boundaries.sql"
+      ],
+      "references": [
+        "supabase/release-controls/globe-client-error-observability-production-activation.json"
+      ]
+    },
+    {
+      "side": "repository_only",
+      "version": "20261011152500",
+      "files": [
+        "20261011152500_cannabis_export_workspace.sql"
+      ],
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260730112526",
+      "name": "job_search_seed_remaining_settings_and_opportunities",
+      "statement_count": 1,
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/historical-remote-migration-attestations.json"
+      ]
+    },
+    {
+      "side": "live_only",
+      "version": "20260731090302",
+      "name": "job_search_adzuna_vault_credentials",
+      "statement_count": 1,
+      "references": [
+        "supabase/release-controls/committed-not-applied-baseline.json",
+        "supabase/release-controls/historical-remote-migration-attestations.json"
+      ]
+    },
+    {
+      "side": "live_only",
+      "version": "20260819232736",
+      "name": "clinical_jurisdiction_supply_outlook",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260820100423",
+      "name": "clinical_cross_border_formulary_check",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260821220328",
+      "name": "seed_subnational_regulatory_tiers",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260821220419",
+      "name": "talent_job_board",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260821220431",
+      "name": "talent_applications_unique",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260821220443",
+      "name": "clinical_framework_alignment_optional",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260822173834",
+      "name": "talent_production_integration_repair",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260822214001",
+      "name": "talent_api_schema_exposure",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260828111619",
+      "name": "fix_counterparty_extraction_cte_scope",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260828140346",
+      "name": "signal_timeline_population_hardening",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920023351",
+      "name": "optimize_talent_candidate_rls_and_function_search_path",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920102919",
+      "name": "add_missing_digest_foreign_key_indexes",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920103012",
+      "name": "optimize_signals_search_and_reviewed_feed",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920103108",
+      "name": "optimize_source_registry_and_entity_job_queues",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920110321",
+      "name": "optimize_source_snapshot_and_import_lookup",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920111137",
+      "name": "optimize_pipeline_pending_work_indexes",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920114307",
+      "name": "optimize_source_failure_quarantine_lookup",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920115632",
+      "name": "optimize_import_promotion_queue",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920121528",
+      "name": "optimize_digest_alert_and_snapshot_queue_indexes",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920125853",
+      "name": "optimize_signal_promotion_and_digest_candidate_scans",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920131840",
+      "name": "optimize_dedup_pending_target_scan",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920132048",
+      "name": "optimize_entity_label_lookup",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920133006",
+      "name": "optimize_gemini_embedding_queue_scan",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920140938",
+      "name": "recover_orphaned_gemini_embedding_jobs",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920142018",
+      "name": "harden_gemini_embedding_quota_and_concurrency",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920155245",
+      "name": "fix_pipeline_alert_false_positives",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920155419",
+      "name": "exclude_reviewed_reference_rows_from_classification_alert",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920165305",
+      "name": "add_zero_cost_rules_analysis_queue",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920170252",
+      "name": "harden_zero_cost_rules_analysis_batch",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920182846",
+      "name": "20260920223000_harden_zero_cost_enrichment",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920183010",
+      "name": "20260920223500_refine_deadline_extraction",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260920215219",
+      "name": "20260920224500_repair_limited_rules_analysis",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922101715",
+      "name": "jurisdiction_data_depth_subnational_source_alignment_v2",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922101742",
+      "name": "backfill_jurisdiction_depth_research_queue",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922101831",
+      "name": "seed_verified_subnational_regulatory_sources_v2",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922101839",
+      "name": "seed_ontario_regulatory_source",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922101846",
+      "name": "jurisdiction_data_depth_task_queue",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922110533",
+      "name": "depth_primary_reconciliation_fo_gl_territories",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922110659",
+      "name": "jurisdiction_depth_integrity_view",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922113553",
+      "name": "20260922120000_primary_tv_va_source_enrichment",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922113644",
+      "name": "20260922120500_reconcile_tv_va_depth_integrity",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922114014",
+      "name": "20260922121000_primary_ca_ke_regulatory_enrichment",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922114024",
+      "name": "20260922121500_reconcile_ca_ke_depth_coverage",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922114129",
+      "name": "20260922122000_reconcile_va_source_registry_coverage",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922114156",
+      "name": "20260922122500_add_va_blocked_evidence_task",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922230557",
+      "name": "refresh_authoritative_cannabis_source_endpoints_20260922",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922230647",
+      "name": "activate_refreshed_authoritative_cannabis_sources_20260922",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922230800",
+      "name": "refine_australia_odc_authority_endpoint_20260922",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922230955",
+      "name": "activate_canadian_provincial_authority_sources_20260922",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922231124",
+      "name": "refresh_canadian_retail_authority_endpoints_20260922",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922231319",
+      "name": "refresh_italy_cannabis_authority_endpoint_20260922",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260922231639",
+      "name": "bind_official_primary_source_hashes_nl_de_by_20260922",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923080456",
+      "name": "refresh_current_cannabis_authority_endpoints_20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923084523",
+      "name": "20260923012000_source_engine_continuous_worker_timeout_fix",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923090443",
+      "name": "refresh-current-authority-endpoints-ag-bs-ch-dk-md-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923090925",
+      "name": "align-ag-current-enacted-cannabis-act-endpoint-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923093347",
+      "name": "align-target-authority-pages-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923093443",
+      "name": "bind-fresh-ch-dk-bs-md-authority-evidence-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923093459",
+      "name": "align-primary-hashes-to-fresh-authority-evidence-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923093511",
+      "name": "restore-ag-legislation-fetch-endpoint-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923093637",
+      "name": "refresh-illinois-authority-endpoint-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923093724",
+      "name": "bind-illinois-first-party-evidence-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260923093907",
+      "name": "bind-vermont-first-party-cannabis-evidence-20260923",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260924112808",
+      "name": "full_depth_intelligence_contract",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260924112814",
+      "name": "jurisdiction_evidence_depth_291",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260924113009",
+      "name": "full_291x32_depth_control_plane",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260924113211",
+      "name": "backfill_291x32_matrix_state",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260924113301",
+      "name": "reconcile_291x32_coverage_states",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260924122558",
+      "name": "safe_291x32_contract_reconciliation",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101224",
+      "name": "20260924152000_regulatory_tier_evidence_reconciliation",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101233",
+      "name": "20260924162000_regulator_evidence_depth_backfill",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101240",
+      "name": "20260924170000_structured_dimension_adjudication_engine_v2",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101244",
+      "name": "20260924170100_structured_adjudication_engine_rls",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101329",
+      "name": "20260925070000_fix_structured_adjudication_gate_insert",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101359",
+      "name": "20260925071000_fix_structured_adjudication_registered_source_url",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101426",
+      "name": "20260925072000_fix_structured_adjudication_tier_source_binding",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925101503",
+      "name": "full_depth_capture_invocation_logs",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925115756",
+      "name": "full_depth_capture_dispatcher",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925115815",
+      "name": "full_depth_capture_dispatcher_url",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925115841",
+      "name": "20260925115700_structured_adjudication_pipeline_table_rls",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925120408",
+      "name": "20260925072000_full_depth_authority_source_bindings",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925121126",
+      "name": "20260925073000_full_depth_dimension_adjudication_engine",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925130901",
+      "name": "requeue_full_depth_provider_failures_and_accelerate_authority_discovery",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925130957",
+      "name": "promote_verified_discovered_authority_sources_and_bind_full_depth_v2",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925131034",
+      "name": "repair_discovered_authority_primary_source_class_mapping",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925131055",
+      "name": "repair_discovered_authority_primary_source_one_per_jurisdiction",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925131318",
+      "name": "secure_full_depth_provider_secret_accessor",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925131545",
+      "name": "expand_full_depth_google_provider_key_fallbacks",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925131628",
+      "name": "add_full_depth_google_key_pool_accessor",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925144959",
+      "name": "fix_full_depth_applicability_provenance_trigger",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925145633",
+      "name": "publish_heatmap_au_de_subnational",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925170419",
+      "name": "progressive_depth_freshness_v2",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925170448",
+      "name": "progressive_depth_freshness_v2_fix",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925170555",
+      "name": "progressive_depth_cycle_v1",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925183217",
+      "name": "progressive_depth_cycle_batch_tuning",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925205325",
+      "name": "optimize_full_depth_adjudication_promotion_v2",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925205338",
+      "name": "full_depth_adjudication_promotion_cron_20260925",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925230134",
+      "name": "20260925190000_repair_full_depth_contract_version_normalization",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925233444",
+      "name": "20260925200000_full_depth_optimization_control_plane",
+      "statement_count": 1,
+      "references": []
+    },
+    {
+      "side": "live_only",
+      "version": "20260925233603",
+      "name": "20260925203000_full_depth_document_processing_layer",
+      "statement_count": 1,
+      "references": []
+    }
+  ]
+}
