@@ -1,3 +1,4 @@
+import { matchesRequiredSecret } from "../_shared/harbourview-auth.ts";
 /**
  * source-discovery-engine v10 (2026-08-13) -- back off Wikidata entirely
  * for the rest of a run after a confirmed sustained rate-limit, instead of
@@ -411,6 +412,10 @@ async function verifyLive(url: string): Promise<{ ok: boolean; resolvedUrl?: str
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  const workerSecret = Deno.env.get("HV_DISCOVERY_CRON_SECRET");
+  if (!workerSecret || workerSecret.length < 32) return json({ok:false,error:"service_not_configured"}, 503);
+  if (!matchesRequiredSecret(workerSecret, req.headers.get("x-harbourview-cron-secret"))) return json({ok:false,error:"unauthorized"}, 401);
+
 
   const body = await req.json().catch(() => ({}));
   const batchSize = Math.min(Math.max(Number(body.batchSize ?? 6), 1), 15);
