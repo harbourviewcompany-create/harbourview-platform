@@ -898,6 +898,42 @@ export function planHV002TuvaluReferenceRepair({ migrationFiles, readFile }) {
   return { file, content }
 }
 
+// Additional environment-specific references found in the next migration tranche.
+// Only replace exact known UUID occurrences in content-pinned files.
+export function planHV002AdditionalReferenceRepairs({ migrationFiles, readFile }) {
+  const specs = [
+    {
+      file: '20260922121000_primary_ca_ke_regulatory_enrichment.sql',
+      hash: '54c81048e917777ac430f2f0cab7228f7798908d',
+      changes: [
+        ['declare pid uuid;', 'declare pid uuid; v_country_id uuid;', 1],
+        [" if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ca') then", " if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ca') then\n  select id into strict v_country_id from public.countries where iso_alpha2='CA';", 1],
+        [" if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ke') then", " if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ke') then\n  select id into strict v_country_id from public.countries where iso_alpha2='KE';", 1],
+        ["values('a2c3726a-12a5-40c6-a640-65a735c579ac','CA',", "values(v_country_id,'CA',", 1],
+        ["values('8ff64be8-1f33-42b5-9ba7-7cdd13c6fe6a','KE',", "values(v_country_id,'KE',", 1],
+      ],
+    },
+    {
+      file: '20260922165000_primary_netherlands_format_rules.sql',
+      hash: '042ad9442b69c8052d2cf5326160b547775119d2',
+      changes: [
+        ['begin;\n', "begin;\n\n-- Replay-only stable pathway reference; missing or ambiguous prerequisite must fail.\ndo $ begin\n  if (select count(*) from public.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment') <> 1 then\n    raise exception 'HV-002 missing or ambiguous NL experiment pathway';\n  end if;\nend $;\n", 1],
+        ["'01fdfa6a-1295-4f84-8ade-dbabf9b245be'", "(select id from public.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment')", 4],
+      ],
+    },
+  ]
+  return specs.filter(spec => migrationFiles.includes(spec.file)).map(spec => {
+    const bytes = readFile(spec.file)
+    if (gitBlobHash(bytes) !== spec.hash) throw new Error('HV-002 historical reference hash mismatch: ' + spec.file)
+    let content = Buffer.from(bytes).toString('utf8')
+    for (const [from,to,count] of spec.changes) {
+      if (content.split(from).length - 1 !== count) throw new Error('HV-002 historical reference anchor mismatch: ' + spec.file)
+      content = content.split(from).join(to)
+    }
+    return { file: spec.file, content }
+  })
+}
+
 export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
   const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
   const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
@@ -913,6 +949,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   // The archived queue DDL supersedes the old approximate synthetic task table.
   const syntheticFoundations = [...planReplaySyntheticFoundations({ migrationFiles }).filter(item => !recoveredDepthSources.length || item.destination !== '20260922104459_replay_jurisdiction_data_depth_tasks.sql'), ...recoveredDepthSources]
   const contentPatches = planReplayContentPatches({ migrationFiles })
+  const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
 
@@ -965,6 +1002,10 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
         throw new Error(`Replay synthetic foundation boundary disappeared: ${item.before}`)
       }
       fs.writeFileSync(destination, item.content, 'utf8')
+    }
+    for (const repair of referenceRepairs) {
+      fs.writeFileSync(path.join(migrationDirectory, repair.file), repair.content, 'utf8')
+      console.log('HV002_STABLE_REFERENCE_REPAIRED=' + repair.file)
     }
     if (tuvaluRepair) {
       fs.writeFileSync(path.join(migrationDirectory, tuvaluRepair.file), tuvaluRepair.content, 'utf8')
