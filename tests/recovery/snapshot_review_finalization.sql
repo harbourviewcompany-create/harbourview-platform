@@ -67,6 +67,33 @@ begin
   end;
   if (select count(*) from public.hv_import_staging where source_record_id=snap::text)<>1
     then raise exception 'duplicate review handoff'; end if;
+  -- Generic staging mutations cannot promote, alter or delete a held candidate.
+  begin
+    update public.hv_import_staging set status='approved' where id=stage;
+    raise exception 'hold allowed generic approval';
+  exception when object_not_in_prerequisite_state then
+    if SQLERRM<>'governed_snapshot_review_required' then raise; end if;
+  end;
+  begin
+    update public.hv_import_staging set importer_version='legacy' where id=stage;
+    raise exception 'hold allowed importer rewrite';
+  exception when object_not_in_prerequisite_state then
+    if SQLERRM<>'governed_snapshot_review_required' then raise; end if;
+  end;
+  begin
+    delete from public.hv_import_staging where id=stage;
+    raise exception 'hold allowed generic deletion';
+  exception when object_not_in_prerequisite_state then
+    if SQLERRM<>'governed_snapshot_review_required' then raise; end if;
+  end;
+  if not exists(select 1 from public.hv_import_staging where id=stage and status='needs_review'
+    and importer_version='hv-extract-review-v1') then raise exception 'held candidate changed'; end if;
+  -- Unrelated legacy rows retain existing behavior.
+  insert into public.hv_import_staging(workspace_id,source_system,import_batch_id,raw_payload_hash,status)
+    values('a85840b4-c522-4cb8-9097-2f6c30a78417','fixture_legacy',gen_random_uuid(),'fixture','pending');
+  update public.hv_import_staging set status='approved' where source_system='fixture_legacy';
+  if not exists(select 1 from public.hv_import_staging where source_system='fixture_legacy' and status='approved')
+    then raise exception 'legacy staging unexpectedly blocked'; end if;
   snap:='20000000-0000-4000-8000-000000000011';
   perform api.hv_enqueue_snapshot_extraction(snap);
   c:=api.hv_claim_snapshot_extraction(); task:=(c->>'task_id')::uuid; token:=c->>'claim_token';
