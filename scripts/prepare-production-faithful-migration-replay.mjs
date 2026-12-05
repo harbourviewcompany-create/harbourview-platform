@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -750,18 +751,115 @@ export function planReplayContentPatches({ migrationFiles }) {
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
 }
 
+
+// HV-002: these are replay-workspace decisions, not production ledger repairs.
+// The five identical aliases retain the already-present adjacent version.
+// Distinct bodies retain their original lexical order in unused adjacent slots;
+// successful preparation does not certify SQL dependency or live-schema parity.
+const HV002_ALIAS_PAIRS = [
+  ['20260923043000_kz_pathway_calendar_format_depth.sql','20260923043001_kz_pathway_calendar_format_depth.sql','dcebd43f57e163d0481c2ab9bea823f006acc14e'],
+  ['20260923060000_primary_om_law67_2026_enrichment.sql','20260923060001_primary_om_law67_2026_enrichment.sql','ca2eb26bcf0c81e6628dc61958e4e257edb33b45'],
+  ['20260923063000_primary_me_drug_control_2026.sql','20260923063001_primary_me_drug_control_2026.sql','b0c20dea03f4836a86ceb459f2c371f90dcbe7ad'],
+  ['20260923070000_primary_kw_ly_enrichment.sql','20260923070001_primary_kw_ly_enrichment.sql','3fd9c2a5ac9e7522ff5d6f3f9fbbf4647dafa881'],
+  ['20260924073000_primary_sn_drug_code_enrichment.sql','20260924073001_primary_sn_drug_code_enrichment.sql','0485800b9438ec10d3a4c956227b97080cf37d8a'],
+]
+const HV002_DISTINCT_GROUPS = [
+  [
+    ['20260923064000_full_depth_ne_pw_sb_st.sql','d8006e71c67adc16f7ddd8e57d5ad978ca8ddfea'],
+    ['20260923064000_reconcile_snapshot_depth_automatically.sql','7699cc4103d7716248e975f5fafac6bffa27404d'],
+  ],
+  [
+    ['20260923065000_full_291x32_depth_control_plane.sql','7451f04ace90a5ccb2ba4cb6c7fadfabe1f22bf3'],
+    ['20260923065000_full_depth_tn_to.sql','80b609c72fa4d1ff048c73e4e7516e726874a825'],
+  ],
+  [
+    ['20260924150000_authoritative_evidence_depth_backfill.sql','af5a905536e7126bfdc7efa5ea76a2b79b47635e'],
+    ['20260924150000_publish_heatmap_us_states_and_priority_nationals.sql','ba0cc0b74e561041e35340727369f65f66b9a806'],
+  ],
+  [
+    ['20260925060000_dimension_specific_adjudication_engine.sql','a9788db212f196a1cc5571e4a879d3cdaaaf91b9'],
+    ['20260925060000_harden_full_depth_dimension_contract_rls.sql','49c8128a6ee8f4b72b1414608a9491ed70c57bde'],
+    ['20260925060000_primary_kg_law69_2024_enrichment.sql','10393da19ac5f17ea35a455f4560b5bb2f77899a'],
+  ],
+]
+function gitBlobHash(bytes) {
+  const body = Buffer.from(bytes)
+  return createHash('sha1').update('blob ' + body.length + '\0').update(body).digest('hex')
+}
+export function planHV002ReplayCollisions({ migrationFiles, readFile }) {
+  const files = new Set(migrationFiles)
+  const skips = []
+  const renames = []
+  const verify = (file, sha) => {
+    if (!files.has(file) || gitBlobHash(readFile(file)) !== sha) {
+      throw new Error('HV-002 replay source missing or hash mismatch: ' + file)
+    }
+  }
+  for (const [alias, canonical, sha] of HV002_ALIAS_PAIRS) {
+    if (!files.has(alias)) continue
+    verify(alias, sha)
+    verify(canonical, sha)
+    skips.push(alias)
+  }
+  for (const group of HV002_DISTINCT_GROUPS) {
+    const version = migrationVersion(group[0][0])
+    const members = migrationFiles.filter(file => migrationVersion(file) === version)
+    if (members.length < 2) continue
+    if (members.length !== group.length) throw new Error('HV-002 unexpected collision membership: ' + version)
+    for (const [file, sha] of group) verify(file, sha)
+    const before = migrationFiles.filter(file => migrationVersion(file) > version).sort()[0]
+    for (let i = 1; i < group.length; i++) {
+      const source = group[i][0]
+      const destinationVersion = String(BigInt(version) + BigInt(i))
+      if (!before || destinationVersion >= migrationVersion(before)) throw new Error('HV-002 no safe adjacent replay version: ' + source)
+      const destination = destinationVersion + '_replay_' + source.slice(15)
+      renames.push({ source, sibling: group[0][0], destination, before })
+    }
+  }
+  return { skips, renames }
+}
+
+// Check the complete planned workspace before any rename or SQL patch occurs.
+export function assertUniqueReplayVersions({ migrationFiles, removed, moved, added }) {
+  const files = new Set(migrationFiles)
+  for (const file of removed) files.delete(file)
+  for (const item of moved) {
+    if (!files.delete(item.source)) throw new Error('Replay source not available: ' + item.source)
+    if (files.has(item.destination)) throw new Error('Replay destination already exists: ' + item.destination)
+    files.add(item.destination)
+  }
+  for (const file of added) {
+    if (files.has(file)) throw new Error('Replay foundation already exists: ' + file)
+    files.add(file)
+  }
+  const versions = new Map()
+  for (const file of files) {
+    const version = migrationVersion(file)
+    if (!version) throw new Error('Invalid replay migration filename: ' + file)
+    if (versions.has(version)) throw new Error('Unresolved replay version collision: ' + versions.get(version) + ' / ' + file)
+    versions.set(version, file)
+  }
+}
+
 export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
   const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
   const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
   const migrationDirectory = path.join(repositoryRoot, MIGRATIONS_DIR)
   const migrationFiles = fs.readdirSync(migrationDirectory).filter((file) => file.endsWith('.sql'))
   const exclusions = planReplayExclusions({ decisions, migrationFiles })
-  const zeroStateSkips = planReplayZeroStateSkips({ migrationFiles })
+  const hv002 = planHV002ReplayCollisions({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
+  const zeroStateSkips = [...planReplayZeroStateSkips({ migrationFiles }), ...hv002.skips]
   const liveVersionShadows = planReplayLiveVersionShadows({ decisions: equivalences, migrationFiles })
   const relocations = planReplayRelocations({ migrationFiles })
-  const versionCollisionRenames = planReplayVersionCollisionRenames({ migrationFiles })
+  const versionCollisionRenames = [...planReplayVersionCollisionRenames({ migrationFiles }), ...hv002.renames]
   const syntheticFoundations = planReplaySyntheticFoundations({ migrationFiles })
   const contentPatches = planReplayContentPatches({ migrationFiles })
+
+  assertUniqueReplayVersions({ migrationFiles,
+    removed: [...exclusions.map(item => item.file), ...liveVersionShadows.map(item => item.file), ...zeroStateSkips],
+    moved: [...relocations, ...versionCollisionRenames],
+    added: syntheticFoundations.map(item => item.destination),
+  })
 
   if (apply) {
     for (const item of exclusions) {
