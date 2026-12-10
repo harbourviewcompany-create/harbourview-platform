@@ -33,7 +33,11 @@ jobs:
           set -euo pipefail
           docker run --rm -d --name hv-recovery-db --network none -e POSTGRES_PASSWORD=fixture-only postgres:17.6
           for i in $(seq 1 60); do
-            if docker exec hv-recovery-db pg_isready -U postgres >/dev/null 2>&1; then exit 0; fi
+            # The image's temporary initialization server is socket-only. Wait
+            # for a successful TCP query against the final server before tests.
+            if docker exec -e PGPASSWORD=fixture-only hv-recovery-db psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc 'select 1' >/dev/null 2>&1; then
+              if docker exec hv-recovery-db psql -X -U postgres -d postgres -Atqc 'select 1' >/dev/null 2>&1; then exit 0; fi
+            fi
             sleep 1
           done
           exit 1
