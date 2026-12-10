@@ -64,5 +64,97 @@ begin
   end if;
 end
 $test$;
-rollback;
 \echo HV002_VIEW_CONTRACT_TRANSITION=PASS
+
+-- Exact historical integrity projection with only fixture object names changed.
+create temp table hv002_integrity_contract (
+  jurisdiction_key text, dimension_key text, applicability text, status text
+);
+insert into hv002_integrity_contract
+select 'J'||j, 'D'||d, 'applicable', 'complete'
+from generate_series(1,291) j cross join generate_series(1,32) d;
+do $test$
+begin
+  begin
+    execute $original$create temp view hv002_integrity
+with (security_invoker = on) as
+select
+  count(distinct jurisdiction_key) as jurisdiction_count,
+  count(*) as matrix_rows,
+  count(distinct dimension_key) as dimension_count,
+  count(*) filter (where applicability='unknown') as unknown_applicability_rows,
+  count(*) filter (where status='unmeasured') as unmeasured_rows,
+  count(*) filter (where status in ('blocked','stale','conflict')) as blocked_or_exception_rows,
+  count(*) filter (where applicability='applicable' and status='complete') as applicable_complete_rows,
+  count(*) filter (where applicability='not_applicable' and status='complete') as not_applicable_complete_rows,
+  count(*) filter (where applicability='applicable' and status<>'complete') as applicable_incomplete_rows,
+  (count(distinct jurisdiction_key)=291) as expected_jurisdiction_count,
+  (count(distinct dimension_key)=32) as expected_dimension_count,
+  (count(*)=291*32) as expected_matrix_size,
+  (
+    count(distinct jurisdiction_key)=291
+    and count(distinct dimension_key)=32
+    and count(*)=291*32
+    and count(*) filter (where applicability='unknown')=0
+    and count(*) filter (where status in ('missing','blocked','stale','conflict','unmeasured'))=0
+  ) as full_depth_ready;$original$;
+    raise exception 'expected undefined column in source-less integrity projection';
+  exception when undefined_column then null;
+  end;
+end
+$test$;
+create temp view hv002_integrity
+with (security_invoker = on) as
+select
+  count(distinct jurisdiction_key) as jurisdiction_count,
+  count(*) as matrix_rows,
+  count(distinct dimension_key) as dimension_count,
+  count(*) filter (where applicability='unknown') as unknown_applicability_rows,
+  count(*) filter (where status='unmeasured') as unmeasured_rows,
+  count(*) filter (where status in ('blocked','stale','conflict')) as blocked_or_exception_rows,
+  count(*) filter (where applicability='applicable' and status='complete') as applicable_complete_rows,
+  count(*) filter (where applicability='not_applicable' and status='complete') as not_applicable_complete_rows,
+  count(*) filter (where applicability='applicable' and status<>'complete') as applicable_incomplete_rows,
+  (count(distinct jurisdiction_key)=291) as expected_jurisdiction_count,
+  (count(distinct dimension_key)=32) as expected_dimension_count,
+  (count(*)=291*32) as expected_matrix_size,
+  (
+    count(distinct jurisdiction_key)=291
+    and count(distinct dimension_key)=32
+    and count(*)=291*32
+    and count(*) filter (where applicability='unknown')=0
+    and count(*) filter (where status in ('missing','blocked','stale','conflict','unmeasured'))=0
+  ) as full_depth_ready
+from hv002_integrity_contract;
+do $test$
+begin
+  if (select full_depth_ready from hv002_integrity) is distinct from true
+     or (select matrix_rows from hv002_integrity) is distinct from 9312::bigint then
+    raise exception 'complete matrix should satisfy original readiness predicates';
+  end if;
+  update hv002_integrity_contract set applicability='unknown',status='unmeasured'
+    where jurisdiction_key='J1' and dimension_key='D1';
+  if (select full_depth_ready from hv002_integrity) is distinct from false
+     or (select unknown_applicability_rows from hv002_integrity) is distinct from 1::bigint
+     or (select unmeasured_rows from hv002_integrity) is distinct from 1::bigint then
+    raise exception 'unknown cell incorrectly certified';
+  end if;
+  update hv002_integrity_contract set applicability='applicable',status='stale'
+    where jurisdiction_key='J1' and dimension_key='D1';
+  if (select full_depth_ready from hv002_integrity) is distinct from false
+     or (select blocked_or_exception_rows from hv002_integrity) is distinct from 1::bigint then
+    raise exception 'stale cell incorrectly certified';
+  end if;
+  delete from hv002_integrity_contract where jurisdiction_key='J1' and dimension_key='D1';
+  if (select full_depth_ready from hv002_integrity) is distinct from false
+     or (select expected_matrix_size from hv002_integrity) is distinct from false then
+    raise exception 'missing cell incorrectly certified';
+  end if;
+  truncate hv002_integrity_contract;
+  if (select full_depth_ready from hv002_integrity) is distinct from false then
+    raise exception 'empty matrix incorrectly certified';
+  end if;
+end
+$test$;
+\echo HV002_INTEGRITY_SOURCE=PASS
+rollback;

@@ -240,6 +240,16 @@ where not exists (
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
   {
+    // Integrity aggregates must read the existing contract view; no facts or
+    // readiness predicates are changed. Canonical history remains immutable.
+    file: '20260922233000_full_depth_dimension_state_matrix.sql',
+    anchor: `    and count(*) filter (where status in ('missing','blocked','stale','conflict','unmeasured'))=0
+  ) as full_depth_ready;`,
+    replacement: `    and count(*) filter (where status in ('missing','blocked','stale','conflict','unmeasured'))=0
+  ) as full_depth_ready
+from public.v_jurisdiction_data_depth_contract;`,
+  },
+  {
     // The previous historical contract has a different column layout. Replace
     // exactly the two superseded views inside a single replay-only transaction.
     file: '20260922233000_full_depth_dimension_state_matrix.sql',
