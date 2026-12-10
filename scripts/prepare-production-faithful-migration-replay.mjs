@@ -240,6 +240,19 @@ where not exists (
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
   {
+    // The previous historical contract has a different column layout. Replace
+    // exactly the two superseded views inside a single replay-only transaction.
+    file: '20260922233000_full_depth_dimension_state_matrix.sql',
+    anchor: `create or replace view public.v_jurisdiction_data_depth_contract
+with (security_invoker = on) as`,
+    replacement: `-- Replay-only: the v1 contract and summary have incompatible column layouts.
+-- Remove only these two superseded views in dependency order; RESTRICT fails closed.
+drop view public.v_jurisdiction_data_depth_summary restrict;
+drop view public.v_jurisdiction_data_depth_contract restrict;
+create or replace view public.v_jurisdiction_data_depth_contract
+with (security_invoker = on) as`,
+  },
+  {
     // UPDATE target aliases are visible in WHERE, not a FROM JOIN's ON scope.
     // Correct only the temporary replay copy; preserve all matching predicates.
     file: '20260922233000_full_depth_dimension_state_matrix.sql',

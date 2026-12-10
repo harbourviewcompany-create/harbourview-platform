@@ -50,6 +50,7 @@ run_replay() {
   test "$(run_sql -Atc "select current_setting('cron.launch_active_jobs')")" = off
   # Validate the matrix UPDATE scope before replaying historical migrations.
   run_sql < "$ROOT/tests/recovery/hv002_matrix_target_scope.sql"
+  run_sql < "$ROOT/tests/recovery/hv002_view_contract_transition.sql"
   run_sql -Atc "select 'REPLAY_POSTGRES=' || current_setting('server_version')"
   # Official Storage service owns its schema migration chain; do not fabricate buckets/objects.
   # The sidecar shares the DB's network-none namespace (loopback only), is removed
@@ -126,9 +127,11 @@ SQL
     # Supabase migration execution provides a transaction boundary; plain psql
     # autocommit would drop it before INSERT. Pin this specific replay contract.
     local -a transaction_args=()
-    if [[ "$(basename "$file")" = 20260622162300_restore_core_education_modules.sql ]]; then
-      transaction_args=(-1)
-    fi
+    case "$(basename "$file")" in
+      20260622162300_restore_core_education_modules.sql|20260922233000_full_depth_dimension_state_matrix.sql)
+        # The matrix replaces two incompatible views atomically; no CASCADE.
+        transaction_args=(-1) ;;
+    esac
     if ! run_sql "${transaction_args[@]}" -f /tmp/hv-replay-step.sql > "$work/sql.log" 2>&1; then
       # Do not emit raw historical statements or error DETAILs to the runner log.
       echo "FULL_SCHEMA_REPLAY_FAILED attempt=$attempt applied=$count file=$(basename "$file")"
