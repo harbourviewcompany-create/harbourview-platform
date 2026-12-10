@@ -48,6 +48,8 @@ run_replay() {
   }
   # Fail closed rather than permit scheduled work even in the disconnected DB.
   test "$(run_sql -Atc "select current_setting('cron.launch_active_jobs')")" = off
+  # Validate the matrix UPDATE scope before replaying historical migrations.
+  run_sql < "$ROOT/tests/recovery/hv002_matrix_target_scope.sql"
   run_sql -Atc "select 'REPLAY_POSTGRES=' || current_setting('server_version')"
   # Official Storage service owns its schema migration chain; do not fabricate buckets/objects.
   # The sidecar shares the DB's network-none namespace (loopback only), is removed

@@ -240,6 +240,19 @@ where not exists (
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
   {
+    // UPDATE target aliases are visible in WHERE, not a FROM JOIN's ON scope.
+    // Correct only the temporary replay copy; preserve all matching predicates.
+    file: '20260922233000_full_depth_dimension_state_matrix.sql',
+    anchor: `from public.jurisdiction_data_depth_dimensions d
+join public.v_jurisdiction_data_depth v
+  on v.jurisdiction_key = s.jurisdiction_key
+where d.dimension_key = s.dimension_key`,
+    replacement: `from public.jurisdiction_data_depth_dimensions d
+cross join public.v_jurisdiction_data_depth v
+where v.jurisdiction_key = s.jurisdiction_key
+  and d.dimension_key = s.dimension_key`,
+  },
+  {
     file: '20260918000156_add_legal_data_hunter_mcp_bridge_source.sql',
     anchor: "   'mcp_bridge', 'legal_database', array['regulatory'], false, false, 'not_applicable',",
     replacement: "   'mcp_bridge', 'legal_database', array['regulatory'], false, false, 'quarantined',",
