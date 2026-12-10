@@ -51,6 +51,7 @@ run_replay() {
   # Validate the matrix UPDATE scope before replaying historical migrations.
   run_sql < "$ROOT/tests/recovery/hv002_matrix_target_scope.sql"
   run_sql < "$ROOT/tests/recovery/hv002_view_contract_transition.sql"
+  run_sql < "$ROOT/tests/recovery/hv002_source_registry_kind.sql"
   run_sql -Atc "select 'REPLAY_POSTGRES=' || current_setting('server_version')"
   # Official Storage service owns its schema migration chain; do not fabricate buckets/objects.
   # The sidecar shares the DB's network-none namespace (loopback only), is removed

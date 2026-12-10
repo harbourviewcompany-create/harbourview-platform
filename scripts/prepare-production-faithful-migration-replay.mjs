@@ -239,6 +239,11 @@ where not exists (
 // Patch only the temporary replay copy with a type/absence-correct equivalent;
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
+  // Source kind describes the backing relation; partial remains implementation status.
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('import','2026-09-22.v1','partial',","replacement":"('import','2026-09-22.v1','table',"},
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('export','2026-09-22.v1','partial',","replacement":"('export','2026-09-22.v1','table',"},
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('regulator','2026-09-22.v1','partial',","replacement":"('regulator','2026-09-22.v1','derived',"},
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('opportunities','2026-09-22.v1','partial',","replacement":"('opportunities','2026-09-22.v1','derived',"},
   {
     // Integrity aggregates must read the existing contract view; no facts or
     // readiness predicates are changed. Canonical history remains immutable.
