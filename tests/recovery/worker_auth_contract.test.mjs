@@ -121,3 +121,39 @@ test('unconfirmed failure settlement remains explicit',async()=>{
   const r=await f.mock.handler(request(secret));assert.equal(r.status,503);
   assert.equal((await r.json()).results[0].status,'settlement_unconfirmed');
 });
+
+// Exercise the actual private pipeline runner, not just its static auth markers.
+function loadPrivateRunner(configuredSecret, outcomes=[true,true]) {
+  const env=new Map([['SUPABASE_URL','https://fixture.invalid'],['SUPABASE_SERVICE_ROLE_KEY','fixture-service-key'],['HV_PRIVATE_PIPELINE_RUNNER_SECRET',configuredSecret]]);
+  let handler; const calls=[];
+  const source=readFileSync(new URL('../../supabase/functions/hv-private-pipeline-runner/index.ts',import.meta.url),'utf8');
+  vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import [^\n]+\n/gm,''),{mode:'strip'}),{
+    Deno:{env:{get:k=>env.get(k)},serve:fn=>{handler=fn;}},matchesRequiredSecret,Request,Response,Headers,URL,URLSearchParams,
+    fetch:async(url,options)=>{calls.push({url,options});return Response.json({ok:outcomes[calls.length-1]===true});}
+  });
+  return {handler,calls};
+}
+test('private runner denies legacy caller labels, absent or incorrect credentials, and weak configuration before fetch',async()=>{
+  const mock=loadPrivateRunner(secret);
+  for(const headers of [{},{'x-harbourview-cron-caller':'pg_cron_hv_private_pipeline_runner'},{'x-harbourview-cron-secret':'wrong-secret'},{authorization:'Bearer fixture-service-key'}]){
+    assert.equal((await mock.handler(new Request('https://fixture.invalid/worker',{method:'POST',headers}))).status,403);
+  }
+  for(const configured of ['', 'short']){
+    const bad=loadPrivateRunner(configured);
+    assert.equal((await bad.handler(request(configured))).status,503);
+    assert.equal(bad.calls.length,0);
+  }
+  assert.equal((await mock.handler(request(secret,{},'GET'))).status,405);
+  assert.equal(mock.calls.length,0);
+});
+test('private runner accepts configured secret, preserves dry run, and stops on first unsuccessful stage',async()=>{
+  const mock=loadPrivateRunner(secret);
+  const response=await mock.handler(new Request('https://fixture.invalid/worker?dry_run=true',{method:'POST',headers:{'x-harbourview-cron-secret':secret}}));
+  assert.equal(response.status,200);
+  assert.equal(mock.calls.length,2);
+  assert.deepEqual(mock.calls.map(x=>new URL(x.url).pathname),['/functions/v1/hv-extract','/functions/v1/hv-score']);
+  assert.ok(mock.calls.every(x=>new URL(x.url).searchParams.get('dry_run')==='true'));
+  const failed=loadPrivateRunner(secret,[false,true]);
+  assert.equal((await failed.handler(request(secret))).status,500);
+  assert.equal(failed.calls.length,1);
+});
