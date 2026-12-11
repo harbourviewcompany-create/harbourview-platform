@@ -158,4 +158,34 @@ revoke all on function api.hv_claim_artifact_embedding_v2(),
 grant execute on function api.hv_claim_artifact_embedding_v2(),
  api.hv_finalize_artifact_embedding_v2(uuid,text,jsonb),api.hv_fail_artifact_embedding_v2(uuid,text,text)
  to service_role;
+
+-- Outcome reconciliation is intentionally read-only. A current embedding row
+-- is a persistence indicator, not proof of vector completeness or retrieval quality.
+create function api.hv_artifact_embedding_integrity_v2()
+returns jsonb language sql stable security invoker set search_path=pg_catalog,pg_temp as $$
+  with completed as (
+    select j.id, j.artifact_id, j.workspace_id,
+      exists(select 1 from public.hv_embeddings e
+        where e.artifact_id=j.artifact_id and e.workspace_id=j.workspace_id
+          and e.is_current) as has_current_row
+    from public.hv_processing_jobs j
+    where j.job_type='embed' and j.status='completed'
+  ), totals as (
+    select count(*) as completed_jobs,
+      count(*) filter(where not has_current_row) as completed_without_current_row,
+      count(distinct artifact_id) filter(where not has_current_row) as distinct_artifacts_missing_current_row
+    from completed
+  )
+  select jsonb_build_object(
+    'checked_at',statement_timestamp(),
+    'status',case when completed_without_current_row>0 then 'critical'
+      when completed_jobs=0 then 'unknown' else 'no_missing_current_rows_observed' end,
+    'completed_jobs',completed_jobs,
+    'completed_without_current_row',completed_without_current_row,
+    'distinct_artifacts_missing_current_row',distinct_artifacts_missing_current_row
+  ) from totals
+$$;
+revoke all on function api.hv_artifact_embedding_integrity_v2() from public,anon,authenticated;
+grant execute on function api.hv_artifact_embedding_integrity_v2() to service_role;
+
 commit;
