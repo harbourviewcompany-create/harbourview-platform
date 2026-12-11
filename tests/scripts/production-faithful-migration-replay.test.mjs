@@ -678,3 +678,19 @@ test('HV-002 stable country and pathway lookups preserve historical enrichment a
   assert.doesNotMatch(nl,/01fdfa6a-1295-4f84-8ade-dbabf9b245be/)
   assert.throws(()=>planHV002AdditionalReferenceRepairs({migrationFiles,readFile:file=>Buffer.concat([readFile(file),Buffer.from('tampered')])}),/historical reference hash mismatch/)
 })
+
+test('structured task replay patch preserves literal SQL regex and canonical source', () => {
+  const file = '20260922240000_full_depth_structured_backing_models.sql'
+  const patch = contentPatches.find(item => item.file === file)
+  assert.ok(patch)
+  const original = fs.readFileSync(path.join(root, 'supabase/migrations', file), 'utf8')
+  const at = original.indexOf(patch.anchor)
+  assert.ok(at >= 0)
+  assert.equal(at, original.lastIndexOf(patch.anchor))
+  const corrected = original.slice(0, at) + patch.replacement + original.slice(at + patch.anchor.length)
+  assert.ok(corrected.includes("case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end"))
+  assert.equal(corrected.slice(0, at) + patch.anchor + corrected.slice(at + patch.replacement.length), original)
+  assert.ok(!corrected.includes('c.jurisdiction_level,'))
+  const fixture = fs.readFileSync(path.join(root, 'tests/recovery/hv002_source_registry_kind.sql'), 'utf8')
+  assert.equal(fixture.split(patch.replacement).length - 1, 2)
+})
