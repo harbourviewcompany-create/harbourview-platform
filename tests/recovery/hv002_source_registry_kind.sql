@@ -276,3 +276,57 @@ end
 $test$;
 rollback;
 \echo HV002_STRUCTURED_TASK_LEVEL=PASS
+
+-- Historical evaluator projection contract. Only fixture relation names differ.
+begin;
+create temp table hv002_eval_country(iso_alpha2 text primary key,country_name text);
+create temp table hv002_eval_dimension(dimension_key text,contract_version text,display_name text,layer text,required_for_regulatory_publication boolean,requires_primary_source boolean,freshness_days integer,primary key(dimension_key,contract_version));
+create temp table hv002_eval_state(jurisdiction_key text,dimension_key text,contract_version text,applicability text,status text);
+insert into hv002_eval_country values ('CA','Canada'),('CA-ON','Ontario');
+insert into hv002_eval_dimension values ('claims','2026-09-22.v1','Claims','evidence',true,true,30);
+insert into hv002_eval_state values ('CA','claims','2026-09-22.v1','unknown','unmeasured'),('CA-ON','claims','2026-09-22.v1','applicable','stale');
+do $test$
+begin
+  begin
+    execute $query$with base as (
+        select s.*, c.country_name, c.jurisdiction_level,
+         d.required_for_regulatory_publication, d.requires_primary_source, d.freshness_days
+      from hv002_eval_state s join hv002_eval_country c on c.iso_alpha2=s.jurisdiction_key
+      join hv002_eval_dimension d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+    ) select b.display_name,b.layer from base b$query$;
+    raise exception 'original evaluator unexpectedly accepted';
+  exception when undefined_column then null;
+  end;
+  begin
+    execute $query$with base as (
+      select s.*,c.country_name,case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end as jurisdiction_level,
+        d.required_for_regulatory_publication,d.requires_primary_source,d.freshness_days
+      from hv002_eval_state s join hv002_eval_country c on c.iso_alpha2=s.jurisdiction_key
+      join hv002_eval_dimension d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+    ) select b.display_name,b.layer from base b$query$;
+    raise exception 'missing metadata projection unexpectedly accepted';
+  exception when undefined_column then null;
+  end;
+end
+$test$;
+create temp view hv002_eval_projection as
+with base as (
+  select s.*, c.country_name,
+         case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end as jurisdiction_level,
+         d.display_name, d.layer,
+         d.required_for_regulatory_publication, d.requires_primary_source, d.freshness_days
+  from hv002_eval_state s join hv002_eval_country c on c.iso_alpha2=s.jurisdiction_key
+  join hv002_eval_dimension d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+  where s.contract_version='2026-09-22.v1'
+)
+select b.jurisdiction_key,b.jurisdiction_level,b.display_name,b.layer,b.applicability,b.status,b.required_for_regulatory_publication,b.requires_primary_source,b.freshness_days from base b;
+do $test$
+begin
+  if (select count(*) from hv002_eval_projection)<>2 or
+     not exists(select 1 from hv002_eval_projection where jurisdiction_key='CA' and jurisdiction_level='national' and display_name='Claims' and layer='evidence' and applicability='unknown' and status='unmeasured' and required_for_regulatory_publication and requires_primary_source and freshness_days=30) or
+     not exists(select 1 from hv002_eval_projection where jurisdiction_key='CA-ON' and jurisdiction_level='subnational' and status='stale')
+  then raise exception 'evaluator projection changed state or metadata'; end if;
+end
+$test$;
+rollback;
+\echo HV002_EVALUATOR_PROJECTION=PASS
