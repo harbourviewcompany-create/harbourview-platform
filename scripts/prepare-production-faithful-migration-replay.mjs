@@ -239,6 +239,918 @@ where not exists (
 // Patch only the temporary replay copy with a type/absence-correct equivalent;
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
+  // Historical task queue uses a derived jurisdiction level, not a countries column.
+  // Preserve the existing national/subnational key convention for task metadata only.
+  {"file":"20260922240000_full_depth_structured_backing_models.sql","anchor":"  c.jurisdiction_level,\n  case\n    when s.applicability='unknown' then 'open'","replacement":"  case when c.iso_alpha2 ~ '^[A-Z]{2}
+  // Source kind describes the backing relation; partial remains implementation status.
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('import','2026-09-22.v1','partial',","replacement":"('import','2026-09-22.v1','table',"},
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('export','2026-09-22.v1','partial',","replacement":"('export','2026-09-22.v1','table',"},
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('regulator','2026-09-22.v1','partial',","replacement":"('regulator','2026-09-22.v1','derived',"},
+  {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('opportunities','2026-09-22.v1','partial',","replacement":"('opportunities','2026-09-22.v1','derived',"},
+  {
+    // Integrity aggregates must read the existing contract view; no facts or
+    // readiness predicates are changed. Canonical history remains immutable.
+    file: '20260922233000_full_depth_dimension_state_matrix.sql',
+    anchor: `    and count(*) filter (where status in ('missing','blocked','stale','conflict','unmeasured'))=0
+  ) as full_depth_ready;`,
+    replacement: `    and count(*) filter (where status in ('missing','blocked','stale','conflict','unmeasured'))=0
+  ) as full_depth_ready
+from public.v_jurisdiction_data_depth_contract;`,
+  },
+  {
+    // The previous historical contract has a different column layout. Replace
+    // exactly the two superseded views inside a single replay-only transaction.
+    file: '20260922233000_full_depth_dimension_state_matrix.sql',
+    anchor: `create or replace view public.v_jurisdiction_data_depth_contract
+with (security_invoker = on) as`,
+    replacement: `-- Replay-only: the v1 contract and summary have incompatible column layouts.
+-- Remove only these two superseded views in dependency order; RESTRICT fails closed.
+drop view public.v_jurisdiction_data_depth_summary restrict;
+drop view public.v_jurisdiction_data_depth_contract restrict;
+create or replace view public.v_jurisdiction_data_depth_contract
+with (security_invoker = on) as`,
+  },
+  {
+    // UPDATE target aliases are visible in WHERE, not a FROM JOIN's ON scope.
+    // Correct only the temporary replay copy; preserve all matching predicates.
+    file: '20260922233000_full_depth_dimension_state_matrix.sql',
+    anchor: `from public.jurisdiction_data_depth_dimensions d
+join public.v_jurisdiction_data_depth v
+  on v.jurisdiction_key = s.jurisdiction_key
+where d.dimension_key = s.dimension_key`,
+    replacement: `from public.jurisdiction_data_depth_dimensions d
+cross join public.v_jurisdiction_data_depth v
+where v.jurisdiction_key = s.jurisdiction_key
+  and d.dimension_key = s.dimension_key`,
+  },
+  {
+    file: '20260918000156_add_legal_data_hunter_mcp_bridge_source.sql',
+    anchor: "   'mcp_bridge', 'legal_database', array['regulatory'], false, false, 'not_applicable',",
+    replacement: "   'mcp_bridge', 'legal_database', array['regulatory'], false, false, 'quarantined',",
+  },
+  {
+    file: '20260916100000_security_boundary_hardening.sql',
+    anchor: "    select schemaname, tablename, policyname, qual, with_check from pg_policies\n    where schemaname in ('public','api','signals','regulatory_signals','storage')\n      and (coalesce(qual,'') ~ '(^|[^A-Za-z_])auth\\\\.uid\\\\(\\\\)'\n        or coalesce(with_check,'') ~ '(^|[^A-Za-z_])auth\\\\.uid\\\\(\\\\)')\n      and (coalesce(qual,'') !~ '\\\\( SELECT auth\\\\.uid\\\\(\\\\)'\n        or coalesce(with_check,'') !~ '\\\\( SELECT auth\\\\.uid\\\\(\\\\)')\n",
+    replacement: "    select schemaname, tablename, policyname, qual, with_check from pg_policies\n    where schemaname in ('public','api','signals','regulatory_signals','storage')\n      and (coalesce(qual,'') ~ '(^|[^A-Za-z_])auth\\.uid\\(\\)'\n        or coalesce(with_check,'') ~ '(^|[^A-Za-z_])auth\\.uid\\(\\)')\n      and (coalesce(qual,'') !~ '\\( SELECT auth\\.uid\\(\\)'\n        or coalesce(with_check,'') !~ '\\( SELECT auth\\.uid\\(\\)')\n",
+  },
+  {
+    file: '20260916100000_security_boundary_hardening.sql',
+    anchor: "and has_function_privilege(p.oid,'public','execute')",
+    replacement: "and has_function_privilege('public', p.oid, 'execute')",
+  },
+
+
+
+  {
+    file: '20260901022725_pin_search_path_on_mutable_functions.sql',
+    anchor: `alter function public.hv_gemini_embed_backfill_tick(integer) set search_path = 'public';`,
+    replacement: `-- Zero-state replay: public.hv_gemini_embed_backfill_tick(integer) exists only in
+-- production. No repository migration creates it -- the only three files that
+-- name it are this one and its two sibling search_path repairs, all of which
+-- only ALTER it. Pinning search_path on an absent function is a no-op, so
+-- guarding on existence changes nothing; against production, where the function
+-- exists, the ALTER runs exactly as before and the hardening is unchanged.
+do $replay_hv_gemini_embed_backfill_tick_20260901022725$
+begin
+  if to_regprocedure('public.hv_gemini_embed_backfill_tick(integer)') is not null then
+    execute 'alter function public.hv_gemini_embed_backfill_tick(integer) set search_path = ''public'';';
+  end if;
+end
+$replay_hv_gemini_embed_backfill_tick_20260901022725$;`,
+  },
+  {
+    file: '20260901022725_pin_search_path_on_mutable_functions.sql',
+    anchor: `alter function public.hv_local_classify_gate(vector) set search_path = 'public';`,
+    replacement: `-- Zero-state replay: public.hv_local_classify_gate(vector) exists only in
+-- production. No repository migration creates it -- the only three files that
+-- name it are this one and its two sibling search_path repairs, all of which
+-- only ALTER it. Pinning search_path on an absent function is a no-op, so
+-- guarding on existence changes nothing; against production, where the function
+-- exists, the ALTER runs exactly as before and the hardening is unchanged.
+do $replay_hv_local_classify_gate_20260901022725$
+begin
+  if to_regprocedure('public.hv_local_classify_gate(vector)') is not null then
+    execute 'alter function public.hv_local_classify_gate(vector) set search_path = ''public'';';
+  end if;
+end
+$replay_hv_local_classify_gate_20260901022725$;`,
+  },
+  {
+    file: '20260902021703_fix_search_path_regression_missing_extensions_schema.sql',
+    anchor: `alter function public.hv_gemini_embed_backfill_tick(integer) set search_path = 'public, extensions';`,
+    replacement: `-- Zero-state replay: public.hv_gemini_embed_backfill_tick(integer) exists only in
+-- production. No repository migration creates it -- the only three files that
+-- name it are this one and its two sibling search_path repairs, all of which
+-- only ALTER it. Pinning search_path on an absent function is a no-op, so
+-- guarding on existence changes nothing; against production, where the function
+-- exists, the ALTER runs exactly as before and the hardening is unchanged.
+do $replay_hv_gemini_embed_backfill_tick_20260902021703$
+begin
+  if to_regprocedure('public.hv_gemini_embed_backfill_tick(integer)') is not null then
+    execute 'alter function public.hv_gemini_embed_backfill_tick(integer) set search_path = ''public, extensions'';';
+  end if;
+end
+$replay_hv_gemini_embed_backfill_tick_20260902021703$;`,
+  },
+  {
+    file: '20260902021703_fix_search_path_regression_missing_extensions_schema.sql',
+    anchor: `alter function public.hv_local_classify_gate(vector) set search_path = 'public, extensions';`,
+    replacement: `-- Zero-state replay: public.hv_local_classify_gate(vector) exists only in
+-- production. No repository migration creates it -- the only three files that
+-- name it are this one and its two sibling search_path repairs, all of which
+-- only ALTER it. Pinning search_path on an absent function is a no-op, so
+-- guarding on existence changes nothing; against production, where the function
+-- exists, the ALTER runs exactly as before and the hardening is unchanged.
+do $replay_hv_local_classify_gate_20260902021703$
+begin
+  if to_regprocedure('public.hv_local_classify_gate(vector)') is not null then
+    execute 'alter function public.hv_local_classify_gate(vector) set search_path = ''public, extensions'';';
+  end if;
+end
+$replay_hv_local_classify_gate_20260902021703$;`,
+  },
+  {
+    file: '20260902021818_fix_search_path_quoting_regression.sql',
+    anchor: `alter function public.hv_gemini_embed_backfill_tick(integer) set search_path to public, extensions;`,
+    replacement: `-- Zero-state replay: public.hv_gemini_embed_backfill_tick(integer) exists only in
+-- production. No repository migration creates it -- the only three files that
+-- name it are this one and its two sibling search_path repairs, all of which
+-- only ALTER it. Pinning search_path on an absent function is a no-op, so
+-- guarding on existence changes nothing; against production, where the function
+-- exists, the ALTER runs exactly as before and the hardening is unchanged.
+do $replay_hv_gemini_embed_backfill_tick_20260902021818$
+begin
+  if to_regprocedure('public.hv_gemini_embed_backfill_tick(integer)') is not null then
+    execute 'alter function public.hv_gemini_embed_backfill_tick(integer) set search_path to public, extensions;';
+  end if;
+end
+$replay_hv_gemini_embed_backfill_tick_20260902021818$;`,
+  },
+  {
+    file: '20260902021818_fix_search_path_quoting_regression.sql',
+    anchor: `alter function public.hv_local_classify_gate(vector) set search_path to public, extensions;`,
+    replacement: `-- Zero-state replay: public.hv_local_classify_gate(vector) exists only in
+-- production. No repository migration creates it -- the only three files that
+-- name it are this one and its two sibling search_path repairs, all of which
+-- only ALTER it. Pinning search_path on an absent function is a no-op, so
+-- guarding on existence changes nothing; against production, where the function
+-- exists, the ALTER runs exactly as before and the hardening is unchanged.
+do $replay_hv_local_classify_gate_20260902021818$
+begin
+  if to_regprocedure('public.hv_local_classify_gate(vector)') is not null then
+    execute 'alter function public.hv_local_classify_gate(vector) set search_path to public, extensions;';
+  end if;
+end
+$replay_hv_local_classify_gate_20260902021818$;`,
+  },
+  {
+    file: '20260901021633_document_medical_only_reclassification_via_rpc.sql',
+    anchor: `WHERE market_access_status IS DISTINCT FROM (CASE regulatory_tier
+  WHEN 'legal_commercial_access' THEN 'open'
+  WHEN 'medical_limited_trade'   THEN 'regulated'
+  WHEN 'domestic_only'           THEN 'emerging'
+  WHEN 'cbd_hemp_only'           THEN 'limited'
+  WHEN 'prohibited'              THEN 'restricted'
+  ELSE 'unknown'
+END::market_access_status);`,
+    replacement: `-- Zero-state replay: production types countries.market_access_status as the enum
+-- public.market_access_status, but repository history types it text. The earliest
+-- creator, 20260604000000_countries_public_table_v1.sql, predates the enum (not
+-- created until 20260710114720), and whatever migration converted the column in
+-- production was applied out of band with no repository file. Against a text
+-- column the original enum-cast comparison raises
+-- "operator does not exist: text = market_access_status".
+--
+-- Comparing as text is equivalent under both column shapes, because enum labels
+-- map one-to-one onto their text spellings. Verified live 2026-09-06 against
+-- project zvxdgdkukjrrwamdpqrg: both predicates select the same 23 rows. The SET
+-- clause above is deliberately untouched -- assigning the enum-cast value
+-- resolves through an assignment cast under either shape.
+WHERE market_access_status::text IS DISTINCT FROM (CASE regulatory_tier
+  WHEN 'legal_commercial_access' THEN 'open'
+  WHEN 'medical_limited_trade'   THEN 'regulated'
+  WHEN 'domestic_only'           THEN 'emerging'
+  WHEN 'cbd_hemp_only'           THEN 'limited'
+  WHEN 'prohibited'              THEN 'restricted'
+  ELSE 'unknown'
+END);`,
+  },
+  {
+    file: '20260822134600_reconcile_legacy_heatmap_territory_rows.sql',
+    anchor: `do $reconcile_legacy_heatmap_territories$
+declare
+  v_total integer;
+  v_legacy integer;
+begin
+  select count(*) into v_total from public.countries;
+
+  select count(*) into v_legacy
+  from public.countries
+  where (iso_alpha2, iso_alpha3, country_slug) in (
+    ('AS','ASM','american-samoa'),
+    ('GU','GUM','guam'),
+    ('MP','MNP','northern-mariana-islands'),
+    ('VI','VIR','united-states-virgin-islands'),
+    ('NC','NCL','new-caledonia'),
+    ('PF','PYF','french-polynesia')
+  );
+
+  if v_total = 297 and v_legacy = 6 then
+    delete from public.countries
+    where (iso_alpha2, iso_alpha3, country_slug) in (
+      ('AS','ASM','american-samoa'),
+      ('GU','GUM','guam'),
+      ('MP','MNP','northern-mariana-islands'),
+      ('VI','VIR','united-states-virgin-islands'),
+      ('NC','NCL','new-caledonia'),
+      ('PF','PYF','french-polynesia')
+    );
+
+    if (select count(*) from public.countries) <> 291 then
+      raise exception 'Legacy heatmap reconciliation expected 291 rows after deleting six exact seed rows';
+    end if;
+  elsif v_total = 291 and v_legacy = 0 then
+    -- Canonical production state: deliberately no-op.
+    null;
+  else
+    raise exception 'Unexpected heatmap reconciliation state: total=%, exact_legacy_rows=%', v_total, v_legacy;
+  end if;
+end
+$reconcile_legacy_heatmap_territories$;`,
+    replacement: `do $reconcile_legacy_heatmap_territories$
+declare
+  v_total integer;
+  v_removed integer;
+  -- ISO codes present in a zero-state repository replay that canonical
+  -- production does not carry. Verified live 2026-09-06 against
+  -- public.countries on project zvxdgdkukjrrwamdpqrg: production holds 291 rows
+  -- and none of these eighteen codes appear among them.
+  --
+  -- Six are the legacy territory rows this migration was originally written for
+  -- (AS, GU, MP, VI, NC, PF), inserted by
+  -- 20260822134500_live_regulatory_heatmap_all_jurisdictions. The other twelve
+  -- are canonical territory identity rows added by
+  -- 20260613170000_canonical_country_reference_repair, which post-dates the
+  -- original reconciliation and pushed replay from 297 rows to 309.
+  v_replay_only constant text[] := array[
+    'AS', 'AW', 'AX', 'CW', 'GG', 'GI', 'GS', 'GU', 'HM',
+    'IM', 'JE', 'MO', 'MP', 'NC', 'PF', 'SX', 'TF', 'VI'
+  ];
+begin
+  select count(*) into v_total from public.countries;
+
+  if v_total = 291 then
+    -- Canonical production state: deliberately no-op.
+    return;
+  end if;
+
+  -- Match on iso_alpha2 alone rather than the exact (iso_alpha2, iso_alpha3,
+  -- country_slug) tuple the original used. That tuple match silently degraded:
+  -- 20260609000000 seeds VI as 'us-virgin-islands', not the
+  -- 'united-states-virgin-islands' slug the tuple named, so it found five of six.
+  -- Rows in these three tables reference the replay-only territories by ISO
+  -- code and block the delete on a foreign key. Production carries none of them
+  -- (verified live 2026-09-06: zero rows in all three for these eighteen codes),
+  -- which is expected -- it has no such country rows to reference. Any OTHER
+  -- dependent table is deliberately not swept here: a new foreign-key violation
+  -- should surface loudly rather than be silently deleted through.
+  delete from public.jurisdiction_crossref where countries_iso2 = any (v_replay_only);
+  delete from public.jurisdiction_playbooks_research_queue where country_code = any (v_replay_only);
+  delete from public.local_intel_coverage where country_code = any (v_replay_only);
+
+  delete from public.countries where iso_alpha2 = any (v_replay_only);
+  get diagnostics v_removed = row_count;
+
+  if (select count(*) from public.countries) <> 291 then
+    raise exception
+      'Legacy heatmap reconciliation expected 291 rows; started at %, removed % replay-only territory row(s), left %',
+      v_total, v_removed, (select count(*) from public.countries);
+  end if;
+end
+$reconcile_legacy_heatmap_territories$;`,
+  },
+  {
+    file: '20260822000000_service_role_policy_scoping.sql',
+    anchor: `ALTER POLICY "service role full access" ON job_search.opportunities TO service_role USING (true);`,
+    replacement: `-- Zero-state replay: job_search.opportunities exists only in production; no
+-- repository migration creates it (20260729230849 creates the job_search schema
+-- and its eight tables, and this is not one of them). Re-scoping a policy on an
+-- absent table is a no-op, so guarding on existence cannot change access: there
+-- is no table to expose. Against production, where the table and policy both
+-- exist, the ALTER runs exactly as before.
+do $replay_job_search_opportunities$
+begin
+  if to_regclass('job_search.opportunities') is not null then
+    execute 'ALTER POLICY "service role full access" ON job_search.opportunities TO service_role USING (true)';
+  end if;
+end
+$replay_job_search_opportunities$;`,
+  },
+  {
+    file: '20260822000000_service_role_policy_scoping.sql',
+    anchor: `ALTER POLICY service_role_only ON public.country_intel_backup_20260630 TO service_role USING (true);`,
+    replacement: `-- Zero-state replay: country_intel_backup_20260630 is a one-off dated backup
+-- table (20260821000000's own header calls it out as such) created out of band in
+-- production; no repository migration creates it. Same reasoning as above -- a
+-- policy re-scope on an absent table is a no-op and cannot widen access.
+do $replay_country_intel_backup$
+begin
+  if to_regclass('public.country_intel_backup_20260630') is not null then
+    execute 'ALTER POLICY service_role_only ON public.country_intel_backup_20260630 TO service_role USING (true)';
+  end if;
+end
+$replay_country_intel_backup$;`,
+  },
+  {
+    file: '20260818213000_clinical_prescriber_os_reconciliation.sql',
+    anchor: `create index if not exists clinical_evidence_claim_record_idx
+  on public.clinical_evidence_claims (evidence_record_id, status);`,
+    replacement: `-- Replay-only reconciliation of the legacy Clinical Evidence OS and
+-- Prescriber OS concept contracts. CREATE TABLE IF NOT EXISTS cannot add the
+-- lifecycle columns used by the policies below. Preserve the earlier review
+-- gate when mapping its existing rows: only published concepts/aliases become
+-- active in the later lifecycle vocabulary.
+alter table public.clinical_concepts
+  add column if not exists status text not null default 'active'
+    check (status in ('active','superseded','retired')),
+  add column if not exists superseded_by_id uuid
+    references public.clinical_concepts(id) on delete set null;
+
+update public.clinical_concepts
+set status = case when review_status = 'published' then 'active' else 'retired' end;
+
+alter table public.clinical_concept_aliases
+  add column if not exists status text not null default 'active'
+    check (status in ('active','retired'));
+
+update public.clinical_concept_aliases
+set status = case when review_status = 'published' then 'active' else 'retired' end;
+
+-- Replay-only reconciliation of the two checked-in claim contracts. The
+-- earlier operating-system migration creates the legacy columns but explicitly
+-- seeds no rows; this later migration says it is additive yet CREATE TABLE IF
+-- NOT EXISTS alone cannot add the Prescriber OS columns used below.
+alter table public.clinical_evidence_claims
+  add column if not exists concept_id uuid references public.clinical_concepts(id) on delete set null,
+  add column if not exists claim_text text not null,
+  add column if not exists population text,
+  add column if not exists intervention text,
+  add column if not exists comparator text,
+  add column if not exists outcome text,
+  add column if not exists timeframe text,
+  add column if not exists direction text not null default 'uncertain'
+    check (direction in ('benefit','harm','neutral','uncertain')),
+  add column if not exists effect_measure text,
+  add column if not exists effect_value numeric,
+  add column if not exists effect_unit text,
+  add column if not exists ci_lower numeric,
+  add column if not exists ci_upper numeric,
+  add column if not exists absolute_effect text,
+  add column if not exists relative_effect text,
+  add column if not exists clinically_important_difference text,
+  add column if not exists certainty text not null default 'ungraded'
+    check (certainty in ('high','moderate','low','very-low','ungraded','conflicted')),
+  add column if not exists applicability text,
+  add column if not exists publication_family_id text,
+  add column if not exists independence_group_id text,
+  add column if not exists status text not null default 'review-required'
+    check (status in ('current','superseded','retracted','review-required')),
+  add column if not exists superseded_by_id uuid
+    references public.clinical_evidence_claims(id) on delete set null,
+  add column if not exists primary_source_url text not null,
+  add column if not exists reviewed_at timestamptz,
+  add column if not exists reviewed_by uuid;
+
+-- The newer contract replaces these legacy mandatory inputs. Zero-state has no
+-- claim rows, so this changes no data and lets future Prescriber OS writes use
+-- the later authoritative fields.
+alter table public.clinical_evidence_claims
+  alter column claim_key drop not null,
+  alter column claim_kind drop not null,
+  alter column statement drop not null,
+  alter column verified_at drop not null,
+  alter column source_locator set not null;
+
+do $replay_claim_contract$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.clinical_evidence_claims'::regclass
+      and conname = 'clinical_evidence_claim_source_https'
+  ) then
+    alter table public.clinical_evidence_claims
+      add constraint clinical_evidence_claim_source_https
+      check (primary_source_url ~ '^https://');
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.clinical_evidence_claims'::regclass
+      and conname = 'clinical_evidence_claim_locator_nonempty'
+  ) then
+    alter table public.clinical_evidence_claims
+      add constraint clinical_evidence_claim_locator_nonempty
+      check (length(btrim(source_locator)) > 0);
+  end if;
+end
+$replay_claim_contract$;
+
+create index if not exists clinical_evidence_claim_record_idx
+  on public.clinical_evidence_claims (evidence_record_id, status);`,
+  },
+]
+
+function migrationVersion(file) {
+  const match = /^(\d{14})_.+\.sql$/.exec(file)
+  return match?.[1] ?? null
+}
+
+export function planReplayExclusions({ decisions, migrationFiles }) {
+  const filesByVersion = new Map()
+  for (const file of migrationFiles) {
+    const version = migrationVersion(file)
+    if (!version) continue
+    const existing = filesByVersion.get(version) ?? []
+    existing.push(file)
+    filesByVersion.set(version, existing)
+  }
+
+  const exclusions = []
+  for (const decision of decisions.repository_only_decisions ?? []) {
+    if (decision.reason_code !== 'exact_live_name_different_version') continue
+    if (!Array.isArray(decision.live_equivalent_versions) || decision.live_equivalent_versions.length === 0) continue
+
+    const sourceFiles = filesByVersion.get(decision.version) ?? []
+    if (sourceFiles.length !== 1 || sourceFiles[0] !== decision.file) continue
+
+    const repositoryEquivalentVersions = decision.live_equivalent_versions.filter(
+      (version) => (filesByVersion.get(version) ?? []).length === 1,
+    )
+    if (repositoryEquivalentVersions.length === 0) continue
+
+    exclusions.push({
+      version: decision.version,
+      file: decision.file,
+      live_equivalent_versions: decision.live_equivalent_versions,
+      repository_equivalent_versions: repositoryEquivalentVersions,
+      reason_code: decision.reason_code,
+    })
+  }
+
+  return exclusions.sort((a, b) => a.version.localeCompare(b.version))
+}
+
+export function planReplayLiveVersionShadows({ decisions, migrationFiles }) {
+  const fileSet = new Set(migrationFiles)
+  const decisionsByLiveVersion = new Map()
+  for (const decision of decisions.equivalences ?? []) {
+    if (!/^\d{14}$/.test(decision.live_version ?? '')) continue
+    if (!/^\d{14}$/.test(decision.repository_version ?? '')) continue
+    if (typeof decision.file !== 'string') continue
+    decisionsByLiveVersion.set(decision.live_version, decision)
+  }
+
+  const shadows = []
+  for (const [liveVersion, decision] of decisionsByLiveVersion) {
+    const liveFiles = migrationFiles.filter((file) => migrationVersion(file) === liveVersion)
+    if (liveFiles.length !== 1) continue
+    if (liveFiles[0] === decision.file) continue
+    if (!fileSet.has(decision.file)) continue
+    shadows.push({
+      version: liveVersion,
+      file: liveFiles[0],
+      canonical_file: decision.file,
+      canonical_version: decision.repository_version,
+      reason_code: 'live_version_shadow_of_canonical_equivalence',
+    })
+  }
+  return shadows.sort((a, b) => a.version.localeCompare(b.version))
+}
+
+export function planReplayZeroStateSkips({ migrationFiles }) {
+  const fileSet = new Set(migrationFiles)
+  return REPLAY_ZERO_STATE_SKIPS.filter((file) => fileSet.has(file))
+}
+
+export function planReplayRelocations({ migrationFiles }) {
+  const fileSet = new Set(migrationFiles)
+  return REPLAY_RELOCATIONS.filter((item) => {
+    if (!fileSet.has(item.source) || fileSet.has(item.destination) || !fileSet.has(item.before)) return false
+    const sourceVersion = migrationVersion(item.source)
+    const destinationVersion = migrationVersion(item.destination)
+    const beforeVersion = migrationVersion(item.before)
+    return Boolean(
+      sourceVersion &&
+        destinationVersion &&
+        beforeVersion &&
+        sourceVersion > beforeVersion &&
+        destinationVersion < beforeVersion,
+    )
+  })
+}
+
+export function planReplayVersionCollisionRenames({ migrationFiles }) {
+  const fileSet = new Set(migrationFiles)
+  return REPLAY_VERSION_COLLISION_RENAMES.filter((item) => {
+    if (
+      !fileSet.has(item.source) ||
+      !fileSet.has(item.sibling) ||
+      !fileSet.has(item.before) ||
+      fileSet.has(item.destination)
+    ) return false
+
+    const sourceVersion = migrationVersion(item.source)
+    const siblingVersion = migrationVersion(item.sibling)
+    const destinationVersion = migrationVersion(item.destination)
+    const beforeVersion = migrationVersion(item.before)
+    const collisionFiles = migrationFiles.filter(
+      (file) => migrationVersion(file) === sourceVersion,
+    )
+    return Boolean(
+      sourceVersion &&
+        sourceVersion === siblingVersion &&
+        destinationVersion &&
+        beforeVersion &&
+        sourceVersion < destinationVersion &&
+        destinationVersion < beforeVersion &&
+        collisionFiles.length === 2 &&
+        collisionFiles.includes(item.source) &&
+        collisionFiles.includes(item.sibling),
+    )
+  })
+}
+
+export function planReplaySyntheticFoundations({ migrationFiles }) {
+  const fileSet = new Set(migrationFiles)
+  return REPLAY_SYNTHETIC_FOUNDATIONS.filter((item) => {
+    if (fileSet.has(item.destination) || !fileSet.has(item.before)) return false
+    if (!item.required.every((file) => fileSet.has(file))) return false
+    const destinationVersion = migrationVersion(item.destination)
+    const beforeVersion = migrationVersion(item.before)
+    return Boolean(destinationVersion && beforeVersion && destinationVersion < beforeVersion)
+  })
+}
+
+export function planReplayContentPatches({ migrationFiles }) {
+  const fileSet = new Set(migrationFiles)
+  return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
+}
+
+
+// HV-002: these are replay-workspace decisions, not production ledger repairs.
+// The five identical aliases retain the already-present adjacent version.
+// Distinct bodies retain their original lexical order in unused adjacent slots;
+// successful preparation does not certify SQL dependency or live-schema parity.
+const HV002_ALIAS_PAIRS = [
+  ['20260923043000_kz_pathway_calendar_format_depth.sql','20260923043001_kz_pathway_calendar_format_depth.sql','dcebd43f57e163d0481c2ab9bea823f006acc14e'],
+  ['20260923060000_primary_om_law67_2026_enrichment.sql','20260923060001_primary_om_law67_2026_enrichment.sql','ca2eb26bcf0c81e6628dc61958e4e257edb33b45'],
+  ['20260923063000_primary_me_drug_control_2026.sql','20260923063001_primary_me_drug_control_2026.sql','b0c20dea03f4836a86ceb459f2c371f90dcbe7ad'],
+  ['20260923070000_primary_kw_ly_enrichment.sql','20260923070001_primary_kw_ly_enrichment.sql','3fd9c2a5ac9e7522ff5d6f3f9fbbf4647dafa881'],
+  ['20260924073000_primary_sn_drug_code_enrichment.sql','20260924073001_primary_sn_drug_code_enrichment.sql','0485800b9438ec10d3a4c956227b97080cf37d8a'],
+]
+const HV002_DISTINCT_GROUPS = [
+  [
+    ['20260923064000_full_depth_ne_pw_sb_st.sql','d8006e71c67adc16f7ddd8e57d5ad978ca8ddfea'],
+    ['20260923064000_reconcile_snapshot_depth_automatically.sql','7699cc4103d7716248e975f5fafac6bffa27404d'],
+  ],
+  [
+    ['20260923065000_full_291x32_depth_control_plane.sql','7451f04ace90a5ccb2ba4cb6c7fadfabe1f22bf3'],
+    ['20260923065000_full_depth_tn_to.sql','80b609c72fa4d1ff048c73e4e7516e726874a825'],
+  ],
+  [
+    ['20260924150000_authoritative_evidence_depth_backfill.sql','af5a905536e7126bfdc7efa5ea76a2b79b47635e'],
+    ['20260924150000_publish_heatmap_us_states_and_priority_nationals.sql','ba0cc0b74e561041e35340727369f65f66b9a806'],
+  ],
+  [
+    ['20260925060000_dimension_specific_adjudication_engine.sql','a9788db212f196a1cc5571e4a879d3cdaaaf91b9'],
+    ['20260925060000_harden_full_depth_dimension_contract_rls.sql','49c8128a6ee8f4b72b1414608a9491ed70c57bde'],
+    ['20260925060000_primary_kg_law69_2024_enrichment.sql','10393da19ac5f17ea35a455f4560b5bb2f77899a'],
+  ],
+]
+function gitBlobHash(bytes) {
+  const body = Buffer.from(bytes)
+  return createHash('sha1').update('blob ' + body.length + '\0').update(body).digest('hex')
+}
+export function planHV002ReplayCollisions({ migrationFiles, readFile }) {
+  const files = new Set(migrationFiles)
+  const skips = []
+  const renames = []
+  const verify = (file, sha) => {
+    if (!files.has(file) || gitBlobHash(readFile(file)) !== sha) {
+      throw new Error('HV-002 replay source missing or hash mismatch: ' + file)
+    }
+  }
+  for (const [alias, canonical, sha] of HV002_ALIAS_PAIRS) {
+    if (!files.has(alias)) continue
+    verify(alias, sha)
+    verify(canonical, sha)
+    skips.push(alias)
+  }
+  for (const group of HV002_DISTINCT_GROUPS) {
+    const version = migrationVersion(group[0][0])
+    const members = migrationFiles.filter(file => migrationVersion(file) === version)
+    if (members.length < 2) continue
+    if (members.length !== group.length) throw new Error('HV-002 unexpected collision membership: ' + version)
+    for (const [file, sha] of group) verify(file, sha)
+    const before = migrationFiles.filter(file => migrationVersion(file) > version).sort()[0]
+    for (let i = 1; i < group.length; i++) {
+      const source = group[i][0]
+      const destinationVersion = String(BigInt(version) + BigInt(i))
+      if (!before || destinationVersion >= migrationVersion(before)) throw new Error('HV-002 no safe adjacent replay version: ' + source)
+      const destination = destinationVersion + '_replay_' + source.slice(15)
+      renames.push({ source, sibling: group[0][0], destination, before })
+    }
+  }
+  return { skips, renames }
+}
+
+// Check the complete planned workspace before any rename or SQL patch occurs.
+export function assertUniqueReplayVersions({ migrationFiles, removed, moved, added }) {
+  const files = new Set(migrationFiles)
+  for (const file of removed) files.delete(file)
+  for (const item of moved) {
+    if (!files.delete(item.source)) throw new Error('Replay source not available: ' + item.source)
+    if (files.has(item.destination)) throw new Error('Replay destination already exists: ' + item.destination)
+    files.add(item.destination)
+  }
+  for (const file of added) {
+    if (files.has(file)) throw new Error('Replay foundation already exists: ' + file)
+    files.add(file)
+  }
+  const versions = new Map()
+  for (const file of files) {
+    const version = migrationVersion(file)
+    if (!version) throw new Error('Invalid replay migration filename: ' + file)
+    if (versions.has(version)) throw new Error('Unresolved replay version collision: ' + versions.get(version) + ' / ' + file)
+    versions.set(version, file)
+  }
+}
+
+// HV-002: reintroduce verified historical source only in the disconnected replay
+// workspace. These archival files include a recovery header and final newline;
+// pin the entire archival blob, not a guessed reconstruction of the SQL.
+const HV002_DEPTH_RECOVERED = [
+  ['20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql', 'e9170b83d016793b7e24f4d0768b2aba6add30b1'],
+  ['20260922101742_backfill_jurisdiction_depth_research_queue.sql', '3a201138bef8b2df56ad36cb026927e065b2378d'],
+  ['20260922101846_jurisdiction_data_depth_task_queue.sql', 'b882b83b6a09d0ddb590c386c85dce1f652a1aaf'],
+]
+export function planHV002RecoveredDepthSources({ migrationFiles, readFile }) {
+  const before = '20260922104500_primary_us_jurisdiction_depth_enrichment.sql'
+  if (!migrationFiles.includes(before)) return []
+  if (!migrationFiles.includes('20260922101323_jurisdiction_data_depth_v1.sql')) {
+    throw new Error('HV-002 depth v1 dependency missing')
+  }
+  return HV002_DEPTH_RECOVERED.map(([file, sha]) => {
+    if (migrationFiles.includes(file)) throw new Error('HV-002 recovered source collides with canonical migration: ' + file)
+    const bytes = readFile(file)
+    if (gitBlobHash(bytes) !== sha) throw new Error('HV-002 recovered source hash mismatch: ' + file)
+    return { destination: file, before, content: Buffer.from(bytes).toString('utf8') }
+  })
+}
+
+// HV-002: the canonical file is an intentionally incomplete production-state
+// placeholder. Restore its full ledger body only inside the disconnected workspace.
+export function planHV002EvidenceRecovery({ migrationFiles, readCanonical, readArchive }) {
+  const file = '20260914192712_market_access_evidence_complete_127.sql'
+  if (!migrationFiles.includes(file)) return null
+  const canonical = readCanonical(file)
+  const recovered = readArchive(file)
+  if (gitBlobHash(canonical) !== '11e2fb1707d5046327d7afd22433a33d37070c8a') {
+    throw new Error('HV-002 evidence placeholder hash mismatch')
+  }
+  if (createHash('sha256').update(recovered).digest('hex') !== '31fd0bfd6c1736fd51639fc62cf082713734dba2e200ae478906883cdf494948') {
+    throw new Error('HV-002 recovered 127-row evidence hash mismatch')
+  }
+  return { file, content: Buffer.from(recovered).toString('utf8') }
+}
+
+// Stable jurisdiction identity is portable; production-generated UUIDs are not.
+export function planHV002TuvaluReferenceRepair({ migrationFiles, readFile }) {
+  const file = '20260922120000_primary_tv_va_source_enrichment.sql'
+  if (!migrationFiles.includes(file)) return null
+  const bytes = readFile(file)
+  if (gitBlobHash(bytes) !== '1b57c7b0db0bf9cbf5a47090fac7615f5f7d2bde') throw new Error('HV-002 Tuvalu migration hash mismatch')
+  let content = Buffer.from(bytes).toString('utf8')
+  const replacements = [
+    ['declare pid uuid;', 'declare pid uuid; v_country_id uuid;'],
+    [' if pid is null then\n', " if pid is null then\n    select id into strict v_country_id from public.countries where iso_alpha2='TV';\n"],
+    ["values('39d4e117-d0ae-4669-8f0c-b631afee0ef1','TV',", "values(v_country_id,'TV',"],
+  ]
+  for (const [from,to] of replacements) {
+    if (content.indexOf(from) < 0 || content.indexOf(from) !== content.lastIndexOf(from)) throw new Error('HV-002 Tuvalu reference anchor mismatch')
+    content = content.replace(from,to)
+  }
+  return { file, content }
+}
+
+// Additional environment-specific references found in the next migration tranche.
+// Only replace exact known UUID occurrences in content-pinned files.
+export function planHV002AdditionalReferenceRepairs({ migrationFiles, readFile }) {
+  const specs = [
+    {
+      file: '20260922121000_primary_ca_ke_regulatory_enrichment.sql',
+      hash: '54c81048e917777ac430f2f0cab7228f7798908d',
+      changes: [
+        ['declare pid uuid;', 'declare pid uuid; v_country_id uuid;', 1],
+        [" if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ca') then", " if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ca') then\n  select id into strict v_country_id from public.countries where iso_alpha2='CA';", 1],
+        [" if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ke') then", " if not exists(select 1 from public.regulatory_pathways where slug='depth-v1-ke') then\n  select id into strict v_country_id from public.countries where iso_alpha2='KE';", 1],
+        ["values('a2c3726a-12a5-40c6-a640-65a735c579ac','CA',", "values(v_country_id,'CA',", 1],
+        ["values('8ff64be8-1f33-42b5-9ba7-7cdd13c6fe6a','KE',", "values(v_country_id,'KE',", 1],
+      ],
+    },
+    {
+      file: '20260922165000_primary_netherlands_format_rules.sql',
+      hash: '042ad9442b69c8052d2cf5326160b547775119d2',
+      changes: [
+        ['begin;\n', "begin;\n\n-- Replay-only stable pathway reference; missing or ambiguous prerequisite must fail.\ndo $hv002_nl$ begin\n  if (select count(*) from public.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment') <> 1 then\n    raise exception 'HV-002 missing or ambiguous NL experiment pathway';\n  end if;\nend $hv002_nl$;\n", 1],
+        ["'01fdfa6a-1295-4f84-8ade-dbabf9b245be'", "(select id from public.regulatory_pathways where iso_alpha2='NL' and slug='nl-experiment')", 4],
+      ],
+    },
+  ]
+  return specs.filter(spec => migrationFiles.includes(spec.file)).map(spec => {
+    const bytes = readFile(spec.file)
+    if (gitBlobHash(bytes) !== spec.hash) throw new Error('HV-002 historical reference hash mismatch: ' + spec.file)
+    let content = Buffer.from(bytes).toString('utf8')
+    for (const [from,to,count] of spec.changes) {
+      if (content.split(from).length - 1 !== count) throw new Error('HV-002 historical reference anchor mismatch: ' + spec.file)
+      content = content.split(from).join(to)
+    }
+    return { file: spec.file, content }
+  })
+}
+
+export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
+  const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
+  const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
+  const migrationDirectory = path.join(repositoryRoot, MIGRATIONS_DIR)
+  const migrationFiles = fs.readdirSync(migrationDirectory).filter((file) => file.endsWith('.sql'))
+  const exclusions = planReplayExclusions({ decisions, migrationFiles })
+  const hv002 = planHV002ReplayCollisions({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
+  const zeroStateSkips = [...planReplayZeroStateSkips({ migrationFiles }), ...hv002.skips]
+  const liveVersionShadows = planReplayLiveVersionShadows({ decisions: equivalences, migrationFiles })
+  const relocations = planReplayRelocations({ migrationFiles })
+  const versionCollisionRenames = [...planReplayVersionCollisionRenames({ migrationFiles }), ...hv002.renames]
+  const recoveredDepthSources = planHV002RecoveredDepthSources({ migrationFiles, readFile: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
+  // The archived queue DDL supersedes the old approximate synthetic task table.
+  const syntheticFoundations = [...planReplaySyntheticFoundations({ migrationFiles }).filter(item => !recoveredDepthSources.length || item.destination !== '20260922104459_replay_jurisdiction_data_depth_tasks.sql'), ...recoveredDepthSources]
+  const contentPatches = planReplayContentPatches({ migrationFiles })
+  const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
+  const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
+  const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
+
+  assertUniqueReplayVersions({ migrationFiles,
+    removed: [...exclusions.map(item => item.file), ...liveVersionShadows.map(item => item.file), ...zeroStateSkips],
+    moved: [...relocations, ...versionCollisionRenames],
+    added: syntheticFoundations.map(item => item.destination),
+  })
+
+  if (apply) {
+    for (const item of exclusions) {
+      const source = path.join(migrationDirectory, item.file)
+      const destination = `${source}${EXCLUDED_SUFFIX}`
+      if (!fs.existsSync(source)) throw new Error(`Replay exclusion source disappeared: ${item.file}`)
+      if (fs.existsSync(destination)) throw new Error(`Replay exclusion destination already exists: ${path.basename(destination)}`)
+      fs.renameSync(source, destination)
+    }
+    for (const shadow of liveVersionShadows) {
+      const source = path.join(migrationDirectory, shadow.file)
+      const destination = `${source}${EXCLUDED_SUFFIX}`
+      if (!fs.existsSync(source)) throw new Error(`Replay live-version shadow source disappeared: ${shadow.file}`)
+      if (fs.existsSync(destination)) throw new Error(`Replay live-version shadow destination already exists: ${path.basename(destination)}`)
+      fs.renameSync(source, destination)
+    }
+    for (const file of zeroStateSkips) {
+      const source = path.join(migrationDirectory, file)
+      const destination = `${source}${EXCLUDED_SUFFIX}`
+      if (!fs.existsSync(source)) throw new Error(`Replay zero-state skip source disappeared: ${file}`)
+      if (fs.existsSync(destination)) throw new Error(`Replay zero-state skip destination already exists: ${path.basename(destination)}`)
+      fs.renameSync(source, destination)
+    }
+    for (const item of relocations) {
+      const source = path.join(migrationDirectory, item.source)
+      const destination = path.join(migrationDirectory, item.destination)
+      if (!fs.existsSync(source)) throw new Error(`Replay relocation source disappeared: ${item.source}`)
+      if (fs.existsSync(destination)) throw new Error(`Replay relocation destination already exists: ${item.destination}`)
+      fs.renameSync(source, destination)
+    }
+    for (const item of versionCollisionRenames) {
+      const source = path.join(migrationDirectory, item.source)
+      const destination = path.join(migrationDirectory, item.destination)
+      if (!fs.existsSync(source)) throw new Error(`Replay version-collision source disappeared: ${item.source}`)
+      if (fs.existsSync(destination)) throw new Error(`Replay version-collision destination already exists: ${item.destination}`)
+      fs.renameSync(source, destination)
+    }
+    for (const item of syntheticFoundations) {
+      const destination = path.join(migrationDirectory, item.destination)
+      if (fs.existsSync(destination)) throw new Error(`Replay synthetic foundation already exists: ${item.destination}`)
+      if (!fs.existsSync(path.join(migrationDirectory, item.before))) {
+        throw new Error(`Replay synthetic foundation boundary disappeared: ${item.before}`)
+      }
+      fs.writeFileSync(destination, item.content, 'utf8')
+    }
+    for (const repair of referenceRepairs) {
+      fs.writeFileSync(path.join(migrationDirectory, repair.file), repair.content, 'utf8')
+      console.log('HV002_STABLE_REFERENCE_REPAIRED=' + repair.file)
+    }
+    if (tuvaluRepair) {
+      fs.writeFileSync(path.join(migrationDirectory, tuvaluRepair.file), tuvaluRepair.content, 'utf8')
+      console.log('HV002_TUVALU_STABLE_COUNTRY_REFERENCE=PASS')
+    }
+    if (evidenceRecovery) {
+      fs.writeFileSync(path.join(migrationDirectory, evidenceRecovery.file), evidenceRecovery.content, 'utf8')
+      console.log('HV002_EXACT_127_EVIDENCE_SOURCE_RESTORED=PASS')
+    }
+    for (const item of contentPatches) {
+      const target = path.join(migrationDirectory, item.file)
+      const original = fs.readFileSync(target, 'utf8')
+      const first = original.indexOf(item.anchor)
+      const last = original.lastIndexOf(item.anchor)
+      if (first === -1 || first !== last) {
+        throw new Error(`Replay content patch anchor mismatch: ${item.file}`)
+      }
+      fs.writeFileSync(target, original.replace(item.anchor, item.replacement), 'utf8')
+    }
+  }
+
+  return {
+    exclusions,
+    zeroStateSkips,
+    liveVersionShadows,
+    relocations,
+    versionCollisionRenames,
+    syntheticFoundations,
+    contentPatches,
+  }
+}
+
+const isDirect = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
+if (isDirect) {
+  try {
+    const apply = process.argv.includes('--apply')
+    const {
+      exclusions,
+      zeroStateSkips,
+      liveVersionShadows,
+      relocations,
+      versionCollisionRenames,
+      syntheticFoundations,
+      contentPatches,
+    } = runReplayPreparation({ apply })
+    if (exclusions.length === 0) {
+      console.log('Production-faithful replay: no version-alias duplicate files require exclusion.')
+    } else {
+      console.log(`Production-faithful replay: ${apply ? 'excluded' : 'would exclude'} ${exclusions.length} repository-version alias file(s):`)
+      for (const item of exclusions) {
+        console.log(`- ${item.file} -> live/repository equivalent ${item.repository_equivalent_versions.join(', ')}`)
+      }
+    }
+    if (liveVersionShadows.length === 0) {
+      console.log('Production-faithful replay: no local files shadow a production live-version equivalence.')
+    } else {
+      console.log(`Production-faithful replay: ${apply ? 'excluded' : 'would exclude'} ${liveVersionShadows.length} local live-version shadow file(s):`)
+      for (const item of liveVersionShadows) console.log(`- ${item.file} -> canonical ${item.canonical_file} (${item.canonical_version})`)
+    }
+    if (zeroStateSkips.length === 0) {
+      console.log('Production-faithful replay: no zero-state-inapplicable historical repair/duplicate files require exclusion.')
+    } else {
+      console.log(`Production-faithful replay: ${apply ? 'excluded' : 'would exclude'} ${zeroStateSkips.length} zero-state-inapplicable historical repair/duplicate file(s):`)
+      for (const file of zeroStateSkips) console.log(`- ${file}`)
+    }
+    if (relocations.length === 0) {
+      console.log('Production-faithful replay: no reconstruction/reconciliation files require earlier replay ordering.')
+    } else {
+      console.log(`Production-faithful replay: ${apply ? 'relocated' : 'would relocate'} ${relocations.length} reconstruction/reconciliation file(s):`)
+      for (const item of relocations) {
+        console.log(`- ${item.source} -> ${item.destination} before ${item.before}`)
+      }
+    }
+    if (versionCollisionRenames.length === 0) {
+      console.log('Production-faithful replay: no duplicate migration versions require temporary disambiguation.')
+    } else {
+      console.log(`Production-faithful replay: ${apply ? 'disambiguated' : 'would disambiguate'} ${versionCollisionRenames.length} duplicate migration version(s):`)
+      for (const item of versionCollisionRenames) {
+        console.log(`- ${item.source} -> ${item.destination}; sibling ${item.sibling}`)
+      }
+    }
+    if (syntheticFoundations.length === 0) {
+      console.log('Production-faithful replay: no replay-only synthetic foundations are required.')
+    } else {
+      console.log(`Production-faithful replay: ${apply ? 'materialized' : 'would materialize'} ${syntheticFoundations.length} replay-only synthetic foundation(s):`)
+      for (const item of syntheticFoundations) {
+        console.log(`- ${item.destination} before ${item.before}`)
+      }
+    }
+    if (contentPatches.length === 0) {
+      console.log('Production-faithful replay: no zero-state-only SQL corrections are required.')
+    } else {
+      console.log(`Production-faithful replay: ${apply ? 'corrected' : 'would correct'} ${contentPatches.length} migration(s) for zero-state-only catalog differences:`)
+      for (const item of contentPatches) console.log(`- ${item.file}`)
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exit(1)
+  }
+}
+ then 'national' else 'subnational' end,\n  case\n    when s.applicability='unknown' then 'open'"},
   // Source kind describes the backing relation; partial remains implementation status.
   {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('import','2026-09-22.v1','partial',","replacement":"('import','2026-09-22.v1','table',"},
   {"file":"20260922234500_full_depth_dimension_source_registry.sql","anchor":"('export','2026-09-22.v1','partial',","replacement":"('export','2026-09-22.v1','table',"},
