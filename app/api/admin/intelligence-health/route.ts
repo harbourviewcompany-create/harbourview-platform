@@ -32,6 +32,19 @@ export async function GET(request: Request) {
     { auth: { persistSession: false } },
   )
 
+  // Privileged aggregate only; do not expose private job identifiers or vector contents.
+  const integrityRpc = await publicClient.schema('api').rpc('hv_artifact_embedding_integrity_v2')
+  const integrity = integrityRpc.data as Record<string, unknown> | null
+  const countFields = ['completed_jobs', 'completed_without_current_row', 'distinct_artifacts_missing_current_row'] as const
+  if (integrityRpc.error || !integrity || !countFields.every(k => Number.isSafeInteger(integrity[k]) && Number(integrity[k]) >= 0) ||
+      typeof integrity.checked_at !== 'string' || !Number.isFinite(Date.parse(integrity.checked_at)) ||
+      Number(integrity.completed_without_current_row) > Number(integrity.completed_jobs) ||
+      Number(integrity.distinct_artifacts_missing_current_row) > Number(integrity.completed_without_current_row) ||
+      integrity.status !== (Number(integrity.completed_without_current_row) > 0 ? 'critical' :
+        Number(integrity.completed_jobs) === 0 ? 'unknown' : 'no_missing_current_rows_observed')) {
+    return NextResponse.json({ ok: false, status: 'unknown', error: 'embedding_integrity_unavailable' }, { status: 503 })
+  }
+
   const stale24h = new Date(Date.now() - 24 * 3_600_000).toISOString()
   const stale7d  = new Date(Date.now() - 7 * 86_400_000).toISOString()
   const stale30d = new Date(Date.now() - 30 * 86_400_000).toISOString()
@@ -172,6 +185,14 @@ export async function GET(request: Request) {
     ok: true,
     product_outcome,
     product_summary,
+    embedding_integrity: {
+      checked_at: integrity.checked_at,
+      status: integrity.status,
+      completed_jobs: integrity.completed_jobs,
+      completed_without_current_row: integrity.completed_without_current_row,
+      distinct_artifacts_missing_current_row: integrity.distinct_artifacts_missing_current_row,
+      note: 'Current row presence is not verification of vector quality or completeness.',
+    },
     product_outcome_error: outcomeRpc.error?.message ?? null,
     snapshot_backlog: {
       pending_extraction: pendingExtraction ?? 0,
