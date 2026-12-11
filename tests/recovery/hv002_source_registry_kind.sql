@@ -167,3 +167,152 @@ end
 $test$;
 rollback;
 \echo HV002_SOURCE_REGISTRY_KIND=PASS
+
+-- Independent next historical task seed regression; fixture names only.
+\set VERBOSITY default
+begin;
+create temp table hv002_country_fixture (iso_alpha2 text primary key);
+create temp table hv002_dimension_fixture (dimension_key text, contract_version text, required_for_regulatory_publication boolean, requires_primary_source boolean, primary key(dimension_key,contract_version));
+create temp table hv002_state_fixture (jurisdiction_key text, dimension_key text, contract_version text, applicability text, status text, primary key(jurisdiction_key,dimension_key,contract_version));
+create temp table hv002_task_fixture (jurisdiction_key text,dimension_key text,jurisdiction_level text not null check(jurisdiction_level in ('national','subnational')),status text not null check(status in ('open','in_progress','verified','blocked','not_applicable')),priority integer,evidence_required boolean,notes text,primary key(jurisdiction_key,dimension_key));
+insert into hv002_country_fixture values ('CA'),('CA-ON'),('GB');
+insert into hv002_dimension_fixture values ('claims','2026-09-22.v1',true,true),('signals','2026-09-22.v1',false,false),('claims','alternate',true,true);
+insert into hv002_state_fixture values ('CA','claims','2026-09-22.v1','unknown','complete'),('CA-ON','claims','2026-09-22.v1','applicable','stale'),('CA-ON','signals','2026-09-22.v1','applicable','complete'),('GB','claims','alternate','applicable','complete');
+do $test$
+begin
+  begin
+    execute $original$insert into hv002_task_fixture
+(jurisdiction_key,dimension_key,jurisdiction_level,status,priority,evidence_required,notes)
+select
+  s.jurisdiction_key,
+  s.dimension_key,
+  c.jurisdiction_level,
+  case
+    when s.applicability='unknown' then 'open'
+    when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
+    else 'verified'
+  end,
+  case when d.required_for_regulatory_publication then 100 else 50 end,
+  d.requires_primary_source,
+  case
+    when s.applicability='unknown' then 'Applicability must be established from authoritative jurisdiction-specific evidence.'
+    when s.status='stale' then 'Existing evidence has exceeded the dimension freshness window.'
+    when s.status='conflict' then 'Conflicting evidence requires documented resolution.'
+    when s.status='blocked' then 'Evidence requirement is blocked and requires research resolution.'
+    when s.status in ('missing','unmeasured') then 'Structured evidence required; no completion inferred.'
+    else 'Existing contract state verified.'
+  end
+from hv002_state_fixture s
+join hv002_country_fixture c on c.iso_alpha2=s.jurisdiction_key
+join hv002_dimension_fixture d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+where s.contract_version='2026-09-22.v1'
+on conflict do nothing;$original$;
+    raise exception 'expected missing country column';
+  exception when undefined_column then null;
+  end;
+  if exists(select 1 from hv002_task_fixture) then raise exception 'failed seed inserted rows'; end if;
+end
+$test$;
+insert into hv002_task_fixture
+(jurisdiction_key,dimension_key,jurisdiction_level,status,priority,evidence_required,notes)
+select
+  s.jurisdiction_key,
+  s.dimension_key,
+  case when c.iso_alpha2 ~ '^[A-Z]{2}
+  case
+    when s.applicability='unknown' then 'open'
+    when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
+    else 'verified'
+  end,
+  case when d.required_for_regulatory_publication then 100 else 50 end,
+  d.requires_primary_source,
+  case
+    when s.applicability='unknown' then 'Applicability must be established from authoritative jurisdiction-specific evidence.'
+    when s.status='stale' then 'Existing evidence has exceeded the dimension freshness window.'
+    when s.status='conflict' then 'Conflicting evidence requires documented resolution.'
+    when s.status='blocked' then 'Evidence requirement is blocked and requires research resolution.'
+    when s.status in ('missing','unmeasured') then 'Structured evidence required; no completion inferred.'
+    else 'Existing contract state verified.'
+  end
+from hv002_state_fixture s
+join hv002_country_fixture c on c.iso_alpha2=s.jurisdiction_key
+join hv002_dimension_fixture d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+where s.contract_version='2026-09-22.v1'
+on conflict do nothing; then 'national' else 'subnational' end,
+  case
+    when s.applicability='unknown' then 'open'
+    when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
+    else 'verified'
+  end,
+  case when d.required_for_regulatory_publication then 100 else 50 end,
+  d.requires_primary_source,
+  case
+    when s.applicability='unknown' then 'Applicability must be established from authoritative jurisdiction-specific evidence.'
+    when s.status='stale' then 'Existing evidence has exceeded the dimension freshness window.'
+    when s.status='conflict' then 'Conflicting evidence requires documented resolution.'
+    when s.status='blocked' then 'Evidence requirement is blocked and requires research resolution.'
+    when s.status in ('missing','unmeasured') then 'Structured evidence required; no completion inferred.'
+    else 'Existing contract state verified.'
+  end
+from hv002_state_fixture s
+join hv002_country_fixture c on c.iso_alpha2=s.jurisdiction_key
+join hv002_dimension_fixture d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+where s.contract_version='2026-09-22.v1'
+on conflict do nothing;
+insert into hv002_task_fixture
+(jurisdiction_key,dimension_key,jurisdiction_level,status,priority,evidence_required,notes)
+select
+  s.jurisdiction_key,
+  s.dimension_key,
+  case when c.iso_alpha2 ~ '^[A-Z]{2}
+  case
+    when s.applicability='unknown' then 'open'
+    when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
+    else 'verified'
+  end,
+  case when d.required_for_regulatory_publication then 100 else 50 end,
+  d.requires_primary_source,
+  case
+    when s.applicability='unknown' then 'Applicability must be established from authoritative jurisdiction-specific evidence.'
+    when s.status='stale' then 'Existing evidence has exceeded the dimension freshness window.'
+    when s.status='conflict' then 'Conflicting evidence requires documented resolution.'
+    when s.status='blocked' then 'Evidence requirement is blocked and requires research resolution.'
+    when s.status in ('missing','unmeasured') then 'Structured evidence required; no completion inferred.'
+    else 'Existing contract state verified.'
+  end
+from hv002_state_fixture s
+join hv002_country_fixture c on c.iso_alpha2=s.jurisdiction_key
+join hv002_dimension_fixture d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+where s.contract_version='2026-09-22.v1'
+on conflict do nothing; then 'national' else 'subnational' end,
+  case
+    when s.applicability='unknown' then 'open'
+    when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
+    else 'verified'
+  end,
+  case when d.required_for_regulatory_publication then 100 else 50 end,
+  d.requires_primary_source,
+  case
+    when s.applicability='unknown' then 'Applicability must be established from authoritative jurisdiction-specific evidence.'
+    when s.status='stale' then 'Existing evidence has exceeded the dimension freshness window.'
+    when s.status='conflict' then 'Conflicting evidence requires documented resolution.'
+    when s.status='blocked' then 'Evidence requirement is blocked and requires research resolution.'
+    when s.status in ('missing','unmeasured') then 'Structured evidence required; no completion inferred.'
+    else 'Existing contract state verified.'
+  end
+from hv002_state_fixture s
+join hv002_country_fixture c on c.iso_alpha2=s.jurisdiction_key
+join hv002_dimension_fixture d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+where s.contract_version='2026-09-22.v1'
+on conflict do nothing;
+do $test$
+begin
+  if (select count(*) from hv002_task_fixture) <> 3 then raise exception 'task count or repeatability mismatch'; end if;
+  if not exists(select 1 from hv002_task_fixture where jurisdiction_key='CA' and dimension_key='claims' and jurisdiction_level='national' and status='open' and priority=100 and evidence_required) then raise exception 'unknown applicability lost fail-closed status'; end if;
+  if not exists(select 1 from hv002_task_fixture where jurisdiction_key='CA-ON' and dimension_key='claims' and jurisdiction_level='subnational' and status='open' and priority=100 and evidence_required) then raise exception 'subnational stale state mismatch'; end if;
+  if not exists(select 1 from hv002_task_fixture where jurisdiction_key='CA-ON' and dimension_key='signals' and jurisdiction_level='subnational' and status='verified' and priority=50 and not evidence_required) then raise exception 'existing contract state mapping mismatch'; end if;
+  if exists(select 1 from hv002_task_fixture where jurisdiction_key='GB') then raise exception 'alternate contract inserted'; end if;
+end
+$test$;
+rollback;
+\echo HV002_STRUCTURED_TASK_LEVEL=PASS
