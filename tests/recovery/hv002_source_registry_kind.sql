@@ -218,27 +218,7 @@ insert into hv002_task_fixture
 select
   s.jurisdiction_key,
   s.dimension_key,
-  case when c.iso_alpha2 ~ '^[A-Z]{2}
-  case
-    when s.applicability='unknown' then 'open'
-    when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
-    else 'verified'
-  end,
-  case when d.required_for_regulatory_publication then 100 else 50 end,
-  d.requires_primary_source,
-  case
-    when s.applicability='unknown' then 'Applicability must be established from authoritative jurisdiction-specific evidence.'
-    when s.status='stale' then 'Existing evidence has exceeded the dimension freshness window.'
-    when s.status='conflict' then 'Conflicting evidence requires documented resolution.'
-    when s.status='blocked' then 'Evidence requirement is blocked and requires research resolution.'
-    when s.status in ('missing','unmeasured') then 'Structured evidence required; no completion inferred.'
-    else 'Existing contract state verified.'
-  end
-from hv002_state_fixture s
-join hv002_country_fixture c on c.iso_alpha2=s.jurisdiction_key
-join hv002_dimension_fixture d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
-where s.contract_version='2026-09-22.v1'
-on conflict do nothing; then 'national' else 'subnational' end,
+  case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end,
   case
     when s.applicability='unknown' then 'open'
     when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
@@ -264,27 +244,7 @@ insert into hv002_task_fixture
 select
   s.jurisdiction_key,
   s.dimension_key,
-  case when c.iso_alpha2 ~ '^[A-Z]{2}
-  case
-    when s.applicability='unknown' then 'open'
-    when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
-    else 'verified'
-  end,
-  case when d.required_for_regulatory_publication then 100 else 50 end,
-  d.requires_primary_source,
-  case
-    when s.applicability='unknown' then 'Applicability must be established from authoritative jurisdiction-specific evidence.'
-    when s.status='stale' then 'Existing evidence has exceeded the dimension freshness window.'
-    when s.status='conflict' then 'Conflicting evidence requires documented resolution.'
-    when s.status='blocked' then 'Evidence requirement is blocked and requires research resolution.'
-    when s.status in ('missing','unmeasured') then 'Structured evidence required; no completion inferred.'
-    else 'Existing contract state verified.'
-  end
-from hv002_state_fixture s
-join hv002_country_fixture c on c.iso_alpha2=s.jurisdiction_key
-join hv002_dimension_fixture d on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
-where s.contract_version='2026-09-22.v1'
-on conflict do nothing; then 'national' else 'subnational' end,
+  case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end,
   case
     when s.applicability='unknown' then 'open'
     when s.status in ('missing','unmeasured','stale','blocked','conflict') then 'open'
