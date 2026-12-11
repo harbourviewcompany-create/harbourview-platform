@@ -110,5 +110,38 @@ begin
     or not exists(select 1 from public.hv_processing_jobs where job_key='fixture:other' and status='pending')
     then raise exception 'failure settlement or queue isolation incorrect'; end if;
 end $$;
+
+-- The monitoring contract must report real persisted outcomes, not job labels.
+reset role;
+do $$ begin
+  if has_function_privilege('anon','api.hv_artifact_embedding_integrity_v2()','execute')
+    or has_function_privilege('authenticated','api.hv_artifact_embedding_integrity_v2()','execute')
+    or not has_function_privilege('service_role','api.hv_artifact_embedding_integrity_v2()','execute')
+    then raise exception 'embedding monitor grant mismatch'; end if;
+end $$;
+set local role service_role;
+do $monitor$
+declare m jsonb; before_count bigint;
+begin
+  m:=api.hv_artifact_embedding_integrity_v2();
+  if m->>'status' is distinct from 'no_missing_current_rows_observed'
+    or (m->>'completed_jobs')::int is distinct from 1
+    or (m->>'completed_without_current_row')::int is distinct from 0
+    then raise exception 'valid completion not observed'; end if;
+  select count(*) into before_count from public.hv_embeddings;
+  insert into public.hv_processing_jobs(id,workspace_id,artifact_id,job_type,job_key,status)
+    values ('30000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001',
+      '20000000-0000-4000-8000-000000000002','embed','fixture:legacy-false-completion','completed');
+  m:=api.hv_artifact_embedding_integrity_v2();
+  if m->>'status' is distinct from 'critical'
+    or (m->>'completed_jobs')::int is distinct from 2
+    or (m->>'completed_without_current_row')::int is distinct from 1
+    or (m->>'distinct_artifacts_missing_current_row')::int is distinct from 1
+    then raise exception 'false completion not detected'; end if;
+  if (select count(*) from public.hv_embeddings) is distinct from before_count
+    or not exists(select 1 from public.hv_processing_jobs where job_key='fixture:legacy-false-completion' and status='completed')
+    then raise exception 'monitor modified data'; end if;
+end
+$monitor$;
 reset role;
 rollback;
