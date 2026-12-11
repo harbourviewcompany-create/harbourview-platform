@@ -11,7 +11,7 @@ type Result = { count: number | null; data: unknown; error: { message: string } 
 const response = (data: unknown = null, count: number | null = null): Result => ({ data, count, error: null })
 const failure = (): Result => ({ data: null, count: null, error: { message: 'private fixture database error' } })
 
-function setup(options: { rows?: Row[]; failedTable?: string; nullCount?: boolean; pageFailure?: boolean; duplicatePage?: boolean; scheduleFailure?: boolean } = {}) {
+function setup(options: { rows?: Row[]; failedTable?: string; nullCount?: boolean; pageFailure?: boolean; duplicatePage?: boolean; scheduleFailure?: boolean; integrity?: unknown; integrityFailure?: boolean } = {}) {
   const rows = options.rows ?? []
   const offsets: number[] = []
   const from = vi.fn((table: string) => {
@@ -49,8 +49,16 @@ function setup(options: { rows?: Row[]; failedTable?: string; nullCount?: boolea
     ok: true, status: 'healthy', checked_at: '2026-12-05T00:00:00Z',
     metrics: { newest_promoted_at: null, feed_age_hours: null, last_digest_date: null, digest_age_days: null, unclassified_14d: 0, reviewed_7d: 0, negative_feedback_7d: 0 }, alerts: [],
   }))
-  mocks.createClient.mockReturnValue({ from, rpc })
-  return { offsets }
+  const integrityRpc = vi.fn().mockResolvedValue(options.integrityFailure ? failure() : response(options.integrity === undefined ? {
+    checked_at: '2026-12-05T00:00:00Z', status: 'unknown', completed_jobs: 0,
+    completed_without_current_row: 0, distinct_artifacts_missing_current_row: 0,
+  } : options.integrity))
+  const schema = vi.fn((name: string) => {
+    expect(name).toBe('api')
+    return { rpc: integrityRpc }
+  })
+  mocks.createClient.mockReturnValue({ from, rpc, schema })
+  return { offsets, integrityRpc, schema }
 }
 
 const request = (authorized = true) => new Request('https://fixture.invalid/api/admin/intelligence-health', {
@@ -116,6 +124,30 @@ describe('intelligence health measurement integrity', () => {
     const res = await GET(request())
     expect(res.status).toBe(503)
     expect((await res.json()).error).toBe('source_coverage_unavailable')
+  })
+  it('reports actual missing embedding rows without leaking private data', async () => {
+    const { integrityRpc } = setup({ integrity: { checked_at: '2026-12-05T00:00:00Z', status: 'critical',
+      completed_jobs: 5, completed_without_current_row: 3, distinct_artifacts_missing_current_row: 2, private_field: 'must-not-leak' } })
+    const res = await GET(request())
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.embedding_integrity).toMatchObject({ status: 'critical', completed_jobs: 5, completed_without_current_row: 3, distinct_artifacts_missing_current_row: 2 })
+    expect(JSON.stringify(body)).not.toContain('must-not-leak')
+    expect(integrityRpc).toHaveBeenCalledWith('hv_artifact_embedding_integrity_v2')
+  })
+  it.each([null, {}, { checked_at: 'invalid', status: 'critical', completed_jobs: 5, completed_without_current_row: 3, distinct_artifacts_missing_current_row: 2 },
+    { checked_at: '2026-12-05T00:00:00Z', status: 'healthy', completed_jobs: 5, completed_without_current_row: 3, distinct_artifacts_missing_current_row: 2 },
+    { checked_at: '2026-12-05T00:00:00Z', status: 'critical', completed_jobs: 1, completed_without_current_row: 2, distinct_artifacts_missing_current_row: 1 }])('rejects invalid embedding observations %j', async (integrity) => {
+    setup({ integrity })
+    const res = await GET(request())
+    expect(res.status).toBe(503)
+    expect((await res.json()).error).toBe('embedding_integrity_unavailable')
+  })
+  it('returns unknown when embedding measurement fails', async () => {
+    setup({ integrityFailure: true })
+    const res = await GET(request())
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ ok: false, status: 'unknown', error: 'embedding_integrity_unavailable' })
   })
   it('rejects unavailable schedule data', async () => {
     setup({ scheduleFailure: true })
