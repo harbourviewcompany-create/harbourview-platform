@@ -27,7 +27,7 @@ async function callFunction(slug: string, caller: string, params: Record<string,
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return json(500, { ok: false, error: "missing_env" });
-  if (!CRON_SECRET) return json(503, { ok: false, error: "service_not_configured" });
+  if (CRON_SECRET.length < 32) return json(503, { ok: false, error: "service_not_configured" });
   if (!matchesRequiredSecret(CRON_SECRET, req.headers.get("x-harbourview-cron-secret"))) {
     return json(403, { ok: false, error: "forbidden" });
   }
