@@ -239,6 +239,8 @@ where not exists (
 // Patch only the temporary replay copy with a type/absence-correct equivalent;
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
+  // Historical evaluator consumes dimension metadata from its base CTE, not state rows.
+  {"file":"20260923001000_full_depth_dynamic_evaluator.sql","anchor":"  select s.*, c.country_name, c.jurisdiction_level,\n         d.required_for_regulatory_publication, d.requires_primary_source, d.freshness_days","replacement":"  select s.*, c.country_name,\n         case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end as jurisdiction_level,\n         d.display_name, d.layer,\n         d.required_for_regulatory_publication, d.requires_primary_source, d.freshness_days"},
   // Use the established historical key classification only for task metadata.
   {"file":"20260922240000_full_depth_structured_backing_models.sql","anchor":"  c.jurisdiction_level,\n  case\n    when s.applicability='unknown' then 'open'","replacement":"  case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end,\n  case\n    when s.applicability='unknown' then 'open'"},
   // Source kind describes the backing relation; partial remains implementation status.
