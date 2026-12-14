@@ -66,6 +66,41 @@ run_replay() {
   }
   # Fail closed rather than permit scheduled work even in the disconnected DB.
   test "$(run_sql -Atc "select current_setting('cron.launch_active_jobs')")" = off
+  # Independently exercise the catalog hash against controlled structural
+  # mutations in a disposable fixture. No historical migrations are applied yet.
+  catalog_fixture() {
+    local before initial modified after category
+    before="$(run_sql -At -f - < "$ROOT/tests/recovery/replay_catalog_fingerprint.sql")"
+    test "$(printf '%s\n' "$before" | wc -l)" = 9
+    run_sql <<'SQL'
+begin;
+create schema hv_replay_catalog_fixture;
+create table hv_replay_catalog_fixture.rows(id integer primary key, value integer not null constraint value_check check(value>=0));
+alter table hv_replay_catalog_fixture.rows enable row level security;
+create policy fixture_read on hv_replay_catalog_fixture.rows for select to anon using(value>=0);
+create view hv_replay_catalog_fixture.readable with(security_invoker=on) as select id,value from hv_replay_catalog_fixture.rows where value>=0;
+create function hv_replay_catalog_fixture.rule() returns integer language sql immutable set search_path=pg_catalog as $$select 1$$;
+commit;
+SQL
+    initial="$(run_sql -At -f - < "$ROOT/tests/recovery/replay_catalog_fingerprint.sql")"
+    run_sql <<'SQL'
+begin;
+alter table hv_replay_catalog_fixture.rows drop constraint value_check, add constraint value_check check(value>0);
+alter policy fixture_read on hv_replay_catalog_fixture.rows using(value>0);
+create or replace view hv_replay_catalog_fixture.readable with(security_invoker=on) as select id,value from hv_replay_catalog_fixture.rows where value>0;
+create or replace function hv_replay_catalog_fixture.rule() returns integer language sql immutable set search_path=pg_catalog as $$select 2$$;
+commit;
+SQL
+    modified="$(run_sql -At -f - < "$ROOT/tests/recovery/replay_catalog_fingerprint.sql")"
+    for category in constraint policy relation routine; do
+      test "$(printf '%s\n' "$initial" | grep "^$category=")" != "$(printf '%s\n' "$modified" | grep "^$category=")"
+    done
+    run_sql -c 'drop schema hv_replay_catalog_fixture cascade'
+    after="$(run_sql -At -f - < "$ROOT/tests/recovery/replay_catalog_fingerprint.sql")"
+    test "$before" = "$after"
+    echo HV002_CATALOG_FINGERPRINT_CONTRACT=PASS
+  }
+  catalog_fixture
   # Validate the matrix UPDATE scope before replaying historical migrations.
   run_sql < "$ROOT/tests/recovery/hv002_matrix_target_scope.sql"
   run_sql < "$ROOT/tests/recovery/hv002_view_contract_transition.sql"
