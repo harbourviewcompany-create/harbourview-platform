@@ -8,10 +8,21 @@ cd "$ROOT"
 image=supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
 storage_image=supabase/storage-api@sha256:4d72e2a446855a8c5e9c91b5772b39a28e9f492ef032bb30f2bb9e9749efca6f
 work="$(mktemp -d)"
-name="hv-schema-replay-${GITHUB_RUN_ID:-$}"
+name="hv-schema-replay-${GITHUB_RUN_ID:-$$}"
+source_name="$name"
 storage_name="$name-storage"
+mode=clean
+archive_dir="$work/verified-checkpoint"
+checkpoint_count=1133
+if [[ "$#" -ne 0 ]]; then
+  [[ "$#" = 2 && ( "$1" = --checkpoint-only || "$1" = --resume-checkpoint ) ]] || { echo 'usage: run_full_schema_replay.sh [--checkpoint-only|--resume-checkpoint /absolute/private/archive-directory]'; exit 2; }
+  [[ "${GITHUB_ACTIONS:-false}" != true ]] || { echo HV002_CHECKPOINT_BLOCKED=development_mode_in_ci; exit 1; }
+  mode="$1"
+  archive_dir="$2"
+  [[ "$archive_dir" = /* ]] || { echo HV002_CHECKPOINT_BLOCKED=absolute_directory_required; exit 2; }
+fi
 cleanup() {
-  docker rm -f -v "$storage_name" "$name" >/dev/null 2>&1 || true
+  docker rm -f -v "$storage_name" "$source_name" "$source_name-restored" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -28,12 +39,14 @@ export LC_ALL=C
 mapfile -t files < <(find "$work/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print | sort)
 test "${#files[@]}" -gt 1000
 echo "FULL_SCHEMA_REPLAY_PLANNED=${#files[@]}"
+test "$(basename "${files[$((checkpoint_count-1))]}")" = 20260923001000_full_depth_dynamic_evaluator.sql
+bash -n tests/recovery/replay_checkpoint_archive.sh
 node tests/recovery/replay_failure_diagnostics.mjs --self-test
 node tests/recovery/replay_checkpoint_identity.mjs --self-test
 run_replay() {
   local attempt="$1" count=0 ready=false file
   docker run --rm -d --name "$name" --network none --no-healthcheck \
-    --security-opt no-new-privileges \
+    --security-opt no-new-privileges --label harbourview.recovery=hv002-isolated \
     -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=postgres \
     -e PGPORT=5432 -e POSTGRES_PORT=5432 -e PGPASSWORD=fixture-only \
     "$image" postgres -c config_file=/etc/postgresql/postgresql.conf \
@@ -143,7 +156,18 @@ SQL
         "$work/checkpoint-environment-$attempt.json" "$ROOT/tests/recovery/run_full_schema_replay.sh" "$work/checkpoint-identity-$attempt.json"
     fi
   }
-  for file in "${files[@]}"; do
+  local checkpoint_failed=false
+  if [[ "$mode" = --resume-checkpoint ]]; then
+    # Identity is recomputed from the actual clean environment before restore.
+    # The prefix is not considered applied until the archive independently verifies.
+    count="$checkpoint_count"
+    checkpoint_identity
+    bash tests/recovery/replay_checkpoint_archive.sh restore "$name" "$work/checkpoint-identity-$attempt.json" "$archive_dir"
+    docker rm -f -v "$name" >/dev/null
+    name="$source_name-restored"
+    echo "HV002_DEVELOPMENT_PREFIX_RESTORED=$count"
+  fi
+  for file in "${files[@]:$count}"; do
     docker cp "$file" "$name:/tmp/hv-replay-step.sql" >/dev/null
     # This historical restoration uses ON COMMIT DROP for a temporary table.
     # Supabase migration execution provides a transaction boundary; plain psql
@@ -176,7 +200,30 @@ insert into supabase_migrations.schema_migrations(version,name)
 values (:'version', :'migration_name') on conflict(version) do nothing;
 SQL
     count=$((count + 1))
+    if [[ "$attempt" = 1 && "$count" = "$checkpoint_count" && "$mode" != --resume-checkpoint ]]; then
+      # Only archive a fully successful boundary, never a partially failed migration.
+      checkpoint_identity
+      if bash tests/recovery/replay_checkpoint_archive.sh create "$name" "$work/checkpoint-identity-$attempt.json" "$archive_dir"; then
+        if [[ "$mode" = --checkpoint-only ]]; then
+          echo HV002_DEVELOPMENT_CHECKPOINT_ONLY=PASS
+          return 0
+        fi
+      else
+        echo HV002_CHECKPOINT_VERIFICATION_FAILED=1
+        if [[ "$mode" = --checkpoint-only ]]; then return 1; fi
+        # Keep collecting migration failure evidence independently of backup tests.
+        checkpoint_failed=true
+      fi
+    fi
   done
+  if [[ "$mode" = --resume-checkpoint ]]; then
+    echo "HV002_DEVELOPMENT_SUFFIX_APPLIED=$count"
+    return 0
+  fi
+  if [[ "$mode" = --checkpoint-only || "$checkpoint_failed" = true ]]; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=checkpoint_verification
+    return 1
+  fi
   echo "FULL_SCHEMA_REPLAY_APPLIED attempt=$attempt count=$count"
   checkpoint_identity
   docker exec "$name" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only \
@@ -193,6 +240,11 @@ SQL
   docker rm -f -v "$name" >/dev/null
 }
 run_replay 1
+if [[ "$mode" != clean ]]; then
+  git diff --exit-code -- supabase/migrations supabase/release-controls
+  echo HV002_DEVELOPMENT_ONLY_NOT_CLEAN_ROOM_CERTIFICATION
+  exit 0
+fi
 run_replay 2
 cmp -s "$work/schema-1.sql" "$work/schema-2.sql"
 git diff --exit-code -- supabase/migrations supabase/release-controls
