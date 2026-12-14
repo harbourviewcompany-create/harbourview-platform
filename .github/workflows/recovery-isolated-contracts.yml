@@ -199,6 +199,10 @@ jobs:
         run: bash -n tests/recovery/run_full_schema_replay.sh
       - name: Independently certify the cold recovery engine on native PostgreSQL fixture
         run: bash tests/recovery/run_native_recovery_engine_contract.sh
+      - name: Execute the remaining migration suffix on an independently restored checkpoint
+        env:
+          HV002_RESTORED_SUFFIX_ONLY: '1'
+        run: bash tests/recovery/run_full_schema_replay.sh
       - name: Replay disconnected Supabase PostgreSQL schema twice
         run: |
           node tests/recovery/replay_certification.mjs --self-test
