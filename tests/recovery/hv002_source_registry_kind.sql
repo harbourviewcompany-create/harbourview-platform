@@ -460,3 +460,111 @@ end
 $test$;
 rollback;
 \echo HV002_RULE_DIMENSION_CONTRACT=PASS
+
+-- Historical hardening 001: PostgreSQL requires ALTER TABLE for constraint DDL.
+-- Verify all six exact syntax corrections and transactional replacement guards.
+begin;
+create schema hv002_provenance_fixture;
+create table hv002_provenance_fixture.jurisdiction_regulatory_rules(id integer primary key,verification_status text not null,source_url text,source_snapshot_id uuid,verified_at timestamptz,effective_at timestamptz,constraint jurisdiction_regulatory_rules_verified_provenance_ck check(verification_status<>'verified' or source_snapshot_id is not null));
+create table hv002_provenance_fixture.jurisdiction_regulators(id integer primary key,verification_status text not null,source_url text,source_snapshot_id uuid,verified_at timestamptz,effective_at timestamptz,constraint jurisdiction_regulators_verified_provenance_ck check(verification_status<>'verified' or source_snapshot_id is not null));
+create table hv002_provenance_fixture.jurisdiction_regulatory_changes(id integer primary key,verification_status text not null,source_url text,source_snapshot_id uuid,verified_at timestamptz,effective_at timestamptz,constraint jurisdiction_regulatory_changes_verified_provenance_ck check(verification_status<>'verified' or source_snapshot_id is not null));
+create table hv002_provenance_fixture.jurisdiction_market_participants(id integer primary key,verification_status text not null,source_url text,source_snapshot_id uuid,verified_at timestamptz,effective_at timestamptz,constraint jurisdiction_market_participants_verified_provenance_ck check(verification_status<>'verified' or source_snapshot_id is not null));
+create table hv002_provenance_fixture.jurisdiction_relationships(id integer primary key,verification_status text not null,source_url text,source_snapshot_id uuid,verified_at timestamptz,effective_at timestamptz,constraint jurisdiction_relationships_verified_provenance_ck check(verification_status<>'verified' or source_snapshot_id is not null));
+create table hv002_provenance_fixture.jurisdiction_opportunities(id integer primary key,verification_status text not null,source_url text,source_snapshot_id uuid,verified_at timestamptz,effective_at timestamptz,constraint jurisdiction_opportunities_verified_provenance_ck check(verification_status<>'verified' or source_snapshot_id is not null));
+do $test$
+begin
+  begin
+    execute 'drop constraint if exists jurisdiction_regulatory_rules_verified_provenance_ck on hv002_provenance_fixture.jurisdiction_regulatory_rules';
+    raise exception 'invalid original syntax unexpectedly accepted';
+  exception when syntax_error then null;
+  end;
+end
+$test$;
+do $$
+begin
+  execute 'alter table hv002_provenance_fixture.jurisdiction_regulatory_rules drop constraint if exists jurisdiction_regulatory_rules_verified_provenance_ck';
+  execute 'alter table hv002_provenance_fixture.jurisdiction_regulators drop constraint if exists jurisdiction_regulators_verified_provenance_ck';
+  execute 'alter table hv002_provenance_fixture.jurisdiction_regulatory_changes drop constraint if exists jurisdiction_regulatory_changes_verified_provenance_ck';
+  execute 'alter table hv002_provenance_fixture.jurisdiction_market_participants drop constraint if exists jurisdiction_market_participants_verified_provenance_ck';
+  execute 'alter table hv002_provenance_fixture.jurisdiction_relationships drop constraint if exists jurisdiction_relationships_verified_provenance_ck';
+  execute 'alter table hv002_provenance_fixture.jurisdiction_opportunities drop constraint if exists jurisdiction_opportunities_verified_provenance_ck';
+end $$;
+create or replace function hv002_provenance_fixture.enforce_verified_evidence_provenance()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, hv002_provenance_fixture
+as $$
+begin
+  if new.verification_status = 'verified' then
+    if new.source_url is null or new.source_url !~ '^https://' then
+      raise exception 'verified evidence requires an HTTPS source_url';
+    end if;
+    if new.source_snapshot_id is null then
+      raise exception 'verified evidence requires source_snapshot_id';
+    end if;
+    if new.verified_at is null then
+      raise exception 'verified evidence requires verified_at';
+    end if;
+    if tg_table_name = 'jurisdiction_regulatory_changes' and new.effective_at is null then
+      raise exception 'verified regulatory changes require effective_at';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function hv002_provenance_fixture.enforce_verified_evidence_provenance() from public, anon, authenticated;
+grant execute on function hv002_provenance_fixture.enforce_verified_evidence_provenance() to service_role;
+
+drop trigger if exists jurisdiction_regulatory_rules_verified_provenance_trg on hv002_provenance_fixture.jurisdiction_regulatory_rules;
+create trigger jurisdiction_regulatory_rules_verified_provenance_trg
+before insert or update on hv002_provenance_fixture.jurisdiction_regulatory_rules
+for each row execute function hv002_provenance_fixture.enforce_verified_evidence_provenance();
+
+drop trigger if exists jurisdiction_regulators_verified_provenance_trg on hv002_provenance_fixture.jurisdiction_regulators;
+create trigger jurisdiction_regulators_verified_provenance_trg
+before insert or update on hv002_provenance_fixture.jurisdiction_regulators
+for each row execute function hv002_provenance_fixture.enforce_verified_evidence_provenance();
+
+drop trigger if exists jurisdiction_market_participants_verified_provenance_trg on hv002_provenance_fixture.jurisdiction_market_participants;
+create trigger jurisdiction_market_participants_verified_provenance_trg
+before insert or update on hv002_provenance_fixture.jurisdiction_market_participants
+for each row execute function hv002_provenance_fixture.enforce_verified_evidence_provenance();
+
+drop trigger if exists jurisdiction_relationships_verified_provenance_trg on hv002_provenance_fixture.jurisdiction_relationships;
+create trigger jurisdiction_relationships_verified_provenance_trg
+before insert or update on hv002_provenance_fixture.jurisdiction_relationships
+for each row execute function hv002_provenance_fixture.enforce_verified_evidence_provenance();
+
+drop trigger if exists jurisdiction_opportunities_verified_provenance_trg on hv002_provenance_fixture.jurisdiction_opportunities;
+create trigger jurisdiction_opportunities_verified_provenance_trg
+before insert or update on hv002_provenance_fixture.jurisdiction_opportunities
+for each row execute function hv002_provenance_fixture.enforce_verified_evidence_provenance();
+
+-- Regulatory changes also require an explicit effective date when verified.
+drop trigger if exists jurisdiction_regulatory_changes_verified_provenance_trg on hv002_provenance_fixture.jurisdiction_regulatory_changes;
+create trigger jurisdiction_regulatory_changes_verified_provenance_trg
+before insert or update on hv002_provenance_fixture.jurisdiction_regulatory_changes
+for each row execute function hv002_provenance_fixture.enforce_verified_evidence_provenance();
+
+
+do $test$
+declare table_name text;
+begin
+  foreach table_name in array array['jurisdiction_regulatory_rules','jurisdiction_regulators','jurisdiction_regulatory_changes','jurisdiction_market_participants','jurisdiction_relationships','jurisdiction_opportunities'] loop
+    if exists(select 1 from pg_constraint c join pg_class t on t.oid=c.conrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname='hv002_provenance_fixture' and t.relname=table_name and c.conname=table_name||'_verified_provenance_ck')
+    then raise exception 'obsolete constraint retained'; end if;
+    if (select count(*) from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='hv002_provenance_fixture' and c.relname=table_name and not t.tgisinternal and t.tgenabled='O')<>1 then raise exception 'replacement trigger missing'; end if;
+    begin
+      execute format('insert into hv002_provenance_fixture.%I(id,verification_status,source_url,verified_at) values(1,''verified'',''https://fixture.invalid'',now())',table_name);
+      raise exception using errcode='HV001',message='missing snapshot unexpectedly accepted';
+    exception when raise_exception then
+      if sqlerrm<>'verified evidence requires source_snapshot_id' then raise; end if;
+    end;
+    execute format('insert into hv002_provenance_fixture.%I(id,verification_status,source_url,source_snapshot_id,verified_at,effective_at) values(2,''verified'',''https://fixture.invalid'',''00000000-0000-4000-8000-000000000001'',now(),now())',table_name);
+  end loop;
+  if has_function_privilege('anon','hv002_provenance_fixture.enforce_verified_evidence_provenance()','execute') or has_function_privilege('authenticated','hv002_provenance_fixture.enforce_verified_evidence_provenance()','execute') then raise exception 'trigger execute exposed'; end if;
+end
+$test$;
+rollback;
+\echo HV002_PROVENANCE_DDL_TRANSITION=PASS
