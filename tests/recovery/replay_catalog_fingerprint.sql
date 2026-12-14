@@ -35,7 +35,7 @@ with ns as (
   union all
   select 'policy',format('%I.%I.%I',r.nspname,r.relname,p.polname),
     jsonb_build_object('command',p.polcmd,'permissive',p.polpermissive,
-      'roles',(select jsonb_agg(case when role=0 then 'PUBLIC' else pg_get_userbyid(role) end order by case when role=0 then 'PUBLIC' else pg_get_userbyid(role) end) from unnest(p.polroles) as role),
+      'roles',(select jsonb_agg(case when role_oid=0 then 'PUBLIC' else pg_get_userbyid(role_oid) end order by case when role_oid=0 then 'PUBLIC' else pg_get_userbyid(role_oid) end) from unnest(p.polroles) as roles(role_oid)),
       'using',pg_get_expr(p.polqual,p.polrelid),'check',pg_get_expr(p.polwithcheck,p.polrelid))
   from pg_policy p join rel r on r.oid=p.polrelid
   union all
