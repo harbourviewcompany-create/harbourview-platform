@@ -393,3 +393,70 @@ end
 $test$;
 rollback;
 \echo HV002_REGULATOR_CONFLICT_ARBITER=PASS
+
+-- Preserve two exact historical rule dimension/type combinations; no blanket
+-- expansion, fabricated source snapshot or relaxed unrelated constraint.
+begin;
+create temp table hv002_rule_dimension(
+  id uuid primary key default gen_random_uuid(),
+  jurisdiction_key text not null,
+  rule_dimension text not null constraint hv002_rule_dimension_check check(rule_dimension in ('access_rules','commercial_activity','import','export','distribution','testing','packaging_labeling','tax_fees')),
+  rule_type text not null,
+  rule_value jsonb not null,
+  source_url text not null,
+  source_snapshot_id uuid,
+  effective_from date,
+  verification_status text not null check(verification_status in ('unverified','verified','superseded','conflict'))
+);
+insert into hv002_rule_dimension(jurisdiction_key,rule_dimension,rule_type,rule_value,source_url,verification_status)
+values ('fixture','import','fixture','{}','https://fixture.invalid','unverified');
+do $test$
+begin
+  begin
+    insert into hv002_rule_dimension(jurisdiction_key,rule_dimension,rule_type,rule_value,source_url,verification_status)
+    values ('fixture','regulator','authority_established','{}','https://fixture.invalid','verified');
+    raise exception 'original rule dimension check unexpectedly accepted';
+  exception when check_violation then null;
+  end;
+end
+$test$;
+alter table hv002_rule_dimension
+  drop constraint hv002_rule_dimension_check,
+  add constraint hv002_rule_dimension_check check (
+    rule_dimension in ('access_rules','commercial_activity','import','export','distribution','testing','packaging_labeling','tax_fees')
+    or (rule_dimension='regulator' and rule_type='authority_established')
+    or (rule_dimension='calendar' and rule_type='current_rules_effective')
+  );
+do $test$
+declare existing_id uuid;
+begin
+  select id into strict existing_id from hv002_rule_dimension;
+  insert into hv002_rule_dimension(jurisdiction_key,rule_dimension,rule_type,rule_value,source_url,effective_from,verification_status)
+  values ('fixture','regulator','authority_established','{"authority":"fixture"}','https://fixture.invalid/authority','2026-01-01','verified'),
+         ('fixture','calendar','current_rules_effective','{"effective_date":"2026-01-02"}','https://fixture.invalid/calendar','2026-01-02','verified');
+  if (select count(*) from hv002_rule_dimension)<>3
+    or not exists(select 1 from hv002_rule_dimension where id=existing_id and rule_dimension='import' and verification_status='unverified')
+    or (select count(*) from hv002_rule_dimension where source_snapshot_id is null)<>3
+  then raise exception 'historical rule preservation or evidence lineage mismatch'; end if;
+  begin
+    insert into hv002_rule_dimension(jurisdiction_key,rule_dimension,rule_type,rule_value,source_url,verification_status)
+    values ('fixture','calendar','unrelated','{}','https://fixture.invalid','verified');
+    raise exception 'arbitrary calendar rule accepted';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into hv002_rule_dimension(jurisdiction_key,rule_dimension,rule_type,rule_value,source_url,verification_status)
+    values ('fixture','regulator','authority_established','{}','https://fixture.invalid','fabricated');
+    raise exception 'invalid verification state accepted';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into hv002_rule_dimension(jurisdiction_key,rule_dimension,rule_type,rule_value,source_url,verification_status)
+    values ('fixture','unknown','authority_established','{}','https://fixture.invalid','verified');
+    raise exception 'unknown dimension accepted';
+  exception when check_violation then null;
+  end;
+end
+$test$;
+rollback;
+\echo HV002_RULE_DIMENSION_CONTRACT=PASS
