@@ -59,12 +59,16 @@ fingerprint(){
   # Compare all dumpable schema/data plus global role definitions, not raw data.
   # Physical backups preserve sequence state and role passwords; global dump
   # intentionally omits passwords. Fail on any mismatch, including unlogged data.
-  local schema data globals ledger
+  local schema data globals ledger catalog_hash
   schema="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only 2>"$work/error" | normalize | hash)" || return 1
   data="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --data-only 2>"$work/error" | normalize | hash)" || return 1
   globals="$(docker exec "$c" pg_dumpall -h 127.0.0.1 -U supabase_admin --globals-only --no-role-passwords 2>"$work/error" | normalize | hash)" || return 1
   ledger="$(sql "$c" -c "select version from supabase_migrations.schema_migrations order by version" 2>"$work/error" | hash)" || return 1
-  printf 'schema=%s\ndata=%s\nglobals=%s\nledger=%s\n' "$schema" "$data" "$globals" "$ledger" > "$out"
+  sql "$c" -f - < "$root/tests/recovery/replay_catalog_fingerprint.sql" > "$work/catalog.txt" 2>"$work/error" || return 1
+  test "$(wc -l < "$work/catalog.txt")" = 9 || return 1
+  test "$(grep -Ec '^[a-z]+=[0-9]+:[a-f0-9]{64}$' "$work/catalog.txt")" = 9 || return 1
+  catalog_hash="$(hash < "$work/catalog.txt")" || return 1
+  printf 'schema=%s\ndata=%s\nglobals=%s\nledger=%s\ncatalog=%s\n' "$schema" "$data" "$globals" "$ledger" "$catalog_hash" > "$out"
 }
 # No hosted URLs, arbitrary images, external tablespaces, or credential inputs.
 running "$source" || fail source_isolation
