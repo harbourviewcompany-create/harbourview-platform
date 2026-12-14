@@ -124,6 +124,7 @@ restore_and_compare(){
   fingerprint "$target" "$work/restored.txt" || fail restored_fingerprint
   cmp -s "$bundle/fingerprints.txt" "$work/restored.txt" || fail restored_state_mismatch
   echo HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS
+  echo HV002_CHECKPOINT_CATALOG_MATCH=PASS
 }
 if [[ "$mode" = create ]]; then
   test ! -e "$directory" && test ! -L "$directory" || fail destination_exists
