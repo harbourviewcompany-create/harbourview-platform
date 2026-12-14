@@ -979,6 +979,70 @@ export function planHV002AdditionalReferenceRepairs({ migrationFiles, readFile }
   })
 }
 
+
+// HV-002: source-pinned dependency overlay for the disposable replay only.
+// Retain both snapshot-level and market-access-level view contracts; never
+// substitute registry URL for captured URL or synthesize evidence.
+export function planHV002EvaluatorDependencies({ migrationFiles, readFile }) {
+  const pins = [
+  [
+    "20260923001000_full_depth_dynamic_evaluator.sql",
+    "e96d0feed388690b77c5afb0b08b9d861210cd80"
+  ],
+  [
+    "20260923033000_evidence_snapshot_gate_002.sql",
+    "2d1650edc344a17b43025beb01cb09123c1590bf"
+  ],
+  [
+    "20260923034000_evidence_architecture_hardening_003.sql",
+    "e6d907e8836bd2a73b94be834f972a3172f43315"
+  ],
+  [
+    "20260923131000_authoritative_full_depth_evidence_store.sql",
+    "b836402c04bb28e18c1e6c9380bc9badda9d0025"
+  ]
+]
+  const present = pins.filter(([name]) => migrationFiles.includes(name))
+  if (!present.length) return []
+  if (present.length !== pins.length) throw new Error('HV002 evaluator dependency source missing')
+  const [evaluator, snapshot, market, store] = pins.map(([name, expected]) => {
+    const bytes = readFile(name)
+    if (gitBlobHash(bytes) !== expected) throw new Error('HV002 evaluator source hash mismatch: ' + name)
+    return Buffer.from(bytes).toString('utf8')
+  })
+  const unique = (src, anchor) => {
+    const at = src.indexOf(anchor)
+    if (at < 0 || at !== src.lastIndexOf(anchor)) throw new Error('HV002 evaluator dependency anchor mismatch')
+    return at
+  }
+  const literal = (src, anchor, replacement) => {
+    const at = unique(src, anchor)
+    return src.slice(0, at) + replacement + src.slice(at + anchor.length)
+  }
+  const gate = 'create or replace view public.v_jurisdiction_verified_snapshot_gate'
+  const snapshotStart = unique(snapshot, gate)
+  const snapshotEnd = unique(snapshot, 'create or replace view public.v_jurisdiction_evidence_snapshot_failures')
+  const originalGate = snapshot.slice(snapshotStart, snapshotEnd).trimEnd()
+  const projected = literal(originalGate, 'end qualifying_snapshot\nfrom public.source_snapshots ss', 'end qualifying_snapshot,\n  ss.captured_url\nfrom public.source_snapshots ss')
+  // SQL CASE does not treat NULL predicates as true: missing hash/status
+  // must fail closed, not fall through to the qualifying branch.
+  const hashSafe = literal(projected, "when lower(ss.raw_html_hash) !~ '^[0-9a-f]{64}$' then false", "when ss.raw_html_hash is null or lower(ss.raw_html_hash) !~ '^[0-9a-f]{64}$' then false")
+  const correctedGate = literal(hashSafe, "when ss.fetch_status <> 'success' then false", "when ss.fetch_status is distinct from 'success' then false")
+  const storeStart = unique(store, 'create table if not exists public.jurisdiction_data_depth_evidence')
+  const storeEnd = unique(store, 'create or replace view public.v_jurisdiction_data_depth_generic_evidence_gate')
+  const table = store.slice(storeStart, storeEnd).trimEnd()
+  const evaluatorAnchor = 'create or replace view public.v_jurisdiction_data_depth_evaluator'
+  unique(evaluator, evaluatorAnchor)
+  const marketName = 'public.v_jurisdiction_verified_snapshot_gate'
+  if (market.split(marketName).length !== 4) throw new Error('HV002 market gate reference count changed')
+  const marketCorrected = market.replaceAll(marketName, () => 'public.v_jurisdiction_market_access_evidence_gate')
+  return [
+    { file: pins[0][0], anchor: evaluatorAnchor, replacement: table + '\n\n' + correctedGate + '\n\ngrant select on public.v_jurisdiction_verified_snapshot_gate to anon, authenticated;\n\n' + evaluatorAnchor },
+    { file: pins[1][0], anchor: originalGate, replacement: correctedGate },
+    { file: pins[2][0], anchor: market, replacement: marketCorrected },
+  ]
+}
+
 export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
   const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
   const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
@@ -993,7 +1057,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   const recoveredDepthSources = planHV002RecoveredDepthSources({ migrationFiles, readFile: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
   // The archived queue DDL supersedes the old approximate synthetic task table.
   const syntheticFoundations = [...planReplaySyntheticFoundations({ migrationFiles }).filter(item => !recoveredDepthSources.length || item.destination !== '20260922104459_replay_jurisdiction_data_depth_tasks.sql'), ...recoveredDepthSources]
-  const contentPatches = planReplayContentPatches({ migrationFiles })
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })

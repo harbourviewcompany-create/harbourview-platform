@@ -8,6 +8,7 @@ import {
   planHV002EvidenceRecovery,
   planHV002TuvaluReferenceRepair,
   planHV002AdditionalReferenceRepairs,
+  planHV002EvaluatorDependencies,
   planReplayContentPatches,
   planReplayExclusions,
   planReplayLiveVersionShadows,
@@ -693,4 +694,26 @@ test('structured task replay patch preserves literal SQL regex and canonical sou
   assert.ok(!corrected.includes('c.jurisdiction_level,'))
   const fixture = fs.readFileSync(path.join(root, 'tests/recovery/hv002_source_registry_kind.sql'), 'utf8')
   assert.equal(fixture.split(patch.replacement).length - 1, 2)
+})
+
+test('HV002 evaluator dependency overlay is hash-pinned, reversible and preserves distinct gate contracts', () => {
+  const readFile = file => fs.readFileSync(path.join(root,'supabase/migrations',file))
+  const patches = planHV002EvaluatorDependencies({migrationFiles,readFile})
+  assert.equal(patches.length,3)
+  for (const p of patches) {
+    const original = readFile(p.file).toString('utf8')
+    const at = original.indexOf(p.anchor)
+    assert.ok(at >= 0)
+    assert.equal(at,original.lastIndexOf(p.anchor))
+    const corrected = original.slice(0,at)+p.replacement+original.slice(at+p.anchor.length)
+    assert.equal(corrected.slice(0,at)+p.anchor+corrected.slice(at+p.replacement.length),original)
+  }
+  assert.match(patches[0].replacement,/enable row level security/)
+  assert.match(patches[0].replacement,/ss\.captured_url/)
+  assert.match(patches[1].replacement,/ss\.raw_html_hash is null/)
+  assert.match(patches[1].replacement,/ss\.fetch_status is distinct from 'success'/)
+  assert.match(patches[2].replacement,/v_jurisdiction_market_access_evidence_gate/)
+  assert.ok(!patches[2].replacement.includes('public.v_jurisdiction_verified_snapshot_gate'))
+  assert.throws(()=>planHV002EvaluatorDependencies({migrationFiles,readFile:file=>Buffer.concat([readFile(file),Buffer.from('tampered')])}),/hash mismatch/)
+  assert.throws(()=>planHV002EvaluatorDependencies({migrationFiles:migrationFiles.filter(f=>f!=="20260923131000_authoritative_full_depth_evidence_store.sql"),readFile}),/source missing/)
 })
