@@ -239,6 +239,8 @@ where not exists (
 // Patch only the temporary replay copy with a type/absence-correct equivalent;
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
+  // Use canonical unique slug identity, reject cross-country collisions before later updates.
+  {"file":"20260923044500_lt_primary_regulatory_depth.sql","anchor":"on conflict (country_id, slug) do update set\n summary=excluded.summary,source_urls=excluded.source_urls,last_verified_at=now(),\n qualifying_conditions=excluded.qualifying_conditions;","replacement":"on conflict (slug) do update set\n summary=excluded.summary,source_urls=excluded.source_urls,last_verified_at=now(),\n qualifying_conditions=excluded.qualifying_conditions\nwhere regulatory_pathways.country_id=excluded.country_id\n  and regulatory_pathways.iso_alpha2=excluded.iso_alpha2;\n\ndo $hv002_pathway$\nbegin\n  if (select count(*) from public.regulatory_pathways p join public.countries c on c.id=p.country_id\n      where p.slug='depth-v1-lt-controlled-medicinal' and p.iso_alpha2='LT' and c.iso_alpha2='LT') <> 1 then\n    raise exception 'HV002 Lithuanian pathway identity mismatch';\n  end if;\nend\n$hv002_pathway$;"},
   // Preserve certification predicates; bind to the existing gated evaluator.
   {"file":"20260923043000_evidence_architecture_hardening_007.sql","anchor":"with x as (select * from public.jurisdiction_data_depth_evaluator)","replacement":"with x as (select * from public.v_jurisdiction_data_depth_evaluator)"},
   // Correct invalid historical DROP CONSTRAINT syntax, atomically with its replacement provenance triggers.
