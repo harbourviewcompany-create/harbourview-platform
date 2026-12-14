@@ -148,7 +148,8 @@ jobs:
           cp scripts/prepare-production-faithful-migration-replay.mjs "$workspace/scripts/"
           (cd "$workspace" && node scripts/prepare-production-faithful-migration-replay.mjs --apply)
           node tests/recovery/migration_dependency_inventory.mjs --self-test
-          node tests/recovery/migration_dependency_inventory.mjs "$workspace/supabase/migrations" "$workspace/dependencies.json" 1145
+          checkpoint="$(node -p "require('./tests/recovery/replay_recovery_profile.json').checkpoint.count")"
+          node tests/recovery/migration_dependency_inventory.mjs "$workspace/supabase/migrations" "$workspace/dependencies.json" "$checkpoint"
           git diff --exit-code -- supabase/migrations supabase/release-controls
           echo MIGRATION_REPLAY_PREPARATION=PASS
 
@@ -197,4 +198,16 @@ jobs:
       - name: Validate full-schema replay runner syntax
         run: bash -n tests/recovery/run_full_schema_replay.sh
       - name: Replay disconnected Supabase PostgreSQL schema twice
-        run: bash tests/recovery/run_full_schema_replay.sh
+        run: |
+          node tests/recovery/replay_certification.mjs --self-test
+          transcript="$(mktemp)"
+          trap 'rm -f "$transcript"' EXIT
+          set +e
+          bash tests/recovery/run_full_schema_replay.sh 2>&1 | tee "$transcript"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          if [[ "${statuses[1]}" != 0 ]]; then
+            echo HV002_CERTIFICATION_BLOCKED=transcript_capture
+            exit 1
+          fi
+          node tests/recovery/replay_certification.mjs "$transcript" tests/recovery/replay_recovery_profile.json "$GITHUB_SHA" "${statuses[0]}"
