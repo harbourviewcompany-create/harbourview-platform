@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "plannedMigrations": 1229,
+  "checkpoint": {
+    "count": 1147,
+    "lastMigration": "20260923043001_kz_pathway_calendar_format_depth.sql",
+    "prefixSha256": "37a1a7c21619bfa18050a7cc0c4bcfb3f79ae52a9ca5aeece0423a86a238193b",
+    "verifiedCommit": "4d3c8ca7954ec4aa2d1e75b60b5349255c636042",
+    "verifiedRun": 49373495824,
+    "verifiedJob": 151952383459
+  }
+}
