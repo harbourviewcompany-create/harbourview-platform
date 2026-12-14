@@ -1,0 +1,67 @@
+// Reusable, fail-closed certification of *isolated replay*, not production.
+// Consume the runner's exact markers, never raw SQL or database contents.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+const sha = v => createHash('sha256').update(v).digest('hex')
+const required = [
+  'HV002_CHECKPOINT_SOURCE_STOPPED=PASS',
+  'HV002_CHECKPOINT_SOURCE_RESTART_MATCH=PASS',
+  'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS',
+  'HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS',
+  'HV002_CHECKPOINT_ARCHIVE_VERIFIED=PASS',
+  'HV002_CHECKPOINT_IDENTITY_REJECTION=PASS',
+  'HV002_CHECKPOINT_REUSE_VERIFIED=PASS',
+  'FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS',
+  'FULL_DATABASE_RESTORE_CRITICAL_DATA_MATCH=PASS',
+  'FULL_DATABASE_RESTORE_SCHEMA_MATCH=PASS',
+  'RECONSTRUCTED_DATABASE_RESTORE=PASS',
+  'FULL_SCHEMA_REPLAY_REPEATABLE=PASS',
+]
+function certify({log,expected,commit,exitCode}){
+  if(!Number.isSafeInteger(expected)||expected<1||!/^[a-f0-9]{40}$/.test(commit)||!Number.isInteger(exitCode)||exitCode<0||exitCode>255)throw Error('invalid certification input')
+  const lines=log.split(/\r?\n/).map(l=>l.trim())
+  const planned=lines.flatMap(l=>{const m=/^FULL_SCHEMA_REPLAY_PLANNED=(\d+)$/.exec(l);return m?[Number(m[1])]:[]})
+  const attempts=lines.flatMap(l=>{const m=/^FULL_SCHEMA_REPLAY_APPLIED attempt=([12]) count=(\d+)$/.exec(l);return m?[{attempt:Number(m[1]),count:Number(m[2])}]:[]})
+  const failures=lines.flatMap(l=>{const m=/^FULL_SCHEMA_REPLAY_FAILED attempt=([12]) applied=(\d+) file=(\d{14}_[a-zA-Z0-9_.-]+\.sql)$/.exec(l);return m?[{attempt:Number(m[1]),applied:Number(m[2]),file:m[3]}]:[]})
+  const missing=required.filter(marker=>!lines.includes(marker))
+  const blocked=lines.some(l=>/^(?:HV002_CHECKPOINT_(?:BLOCKED|VERIFICATION_FAILED|NEGATIVE_TEST_FAILED|REUSE_TEST_FAILED)|FULL_SCHEMA_REPLAY_BLOCKED|FULL_DATABASE_RESTORE_BLOCKED)=/.test(l))
+  const completeAttempts=attempts.length===2&&attempts[0].attempt===1&&attempts[1].attempt===2&&attempts.every(a=>a.count===expected)
+  const checkpointChecks=lines.filter(l=>l==='HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS').length>=2&&lines.filter(l=>l==='HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS').length>=2
+  const ordered=required.every((m,i)=>i===0||lines.indexOf(m)>lines.indexOf(required[i-1]))
+  const planMatch=planned.length===1&&planned[0]===expected
+  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&!blocked&&!failures.length
+  return {format:1,scope:'isolated_recovery_not_production',commit,expectedMigrations:expected,runnerExitCode:exitCode,transcriptSha256:sha(log),
+    status:passed?'passed':'blocked',planMatch,completeAttempts,checkpointChecks,orderedGates:ordered,explicitBlocker:blocked,
+    attempts,failures:failures.filter(f=>f.applied>=0&&f.applied<expected),missingGates:missing}
+}
+function selfTest(){
+  const log=['FULL_SCHEMA_REPLAY_PLANNED=3',...required.slice(0,7),
+    'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS',
+    'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(7)].join('\n')
+  const input={log,expected:3,commit:'a'.repeat(40),exitCode:0}
+  assert.equal(certify(input).status,'passed')
+  for(const variant of [
+    {...input,exitCode:1},
+    {...input,expected:4},
+    {...input,log:log.replace('FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3','FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3')},
+    {...input,log:log.replace('FULL_DATABASE_RESTORE_SCHEMA_MATCH=PASS','')},
+    {...input,log:log+'\nHV002_CHECKPOINT_BLOCKED=example'},
+    {...input,log:log+'\nFULL_SCHEMA_REPLAY_FAILED attempt=1 applied=2 file=20260101000000_test.sql'},
+    {...input,log:log.replace('HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','')},
+    {...input,log:log.replace('HV002_CHECKPOINT_IDENTITY_REJECTION=PASS','').concat('\nHV002_CHECKPOINT_IDENTITY_REJECTION=PASS')},
+  ])assert.equal(certify(variant).status,'blocked')
+  assert.throws(()=>certify({...input,commit:'invalid'}))
+  assert.ok(!JSON.stringify(certify({...input,log:log+'\nprivate row contents'})).includes('private row contents'))
+  console.log('HV002_CERTIFICATION_SELF_TEST=PASS')
+}
+if(process.argv[2]==='--self-test')selfTest()
+else{
+  const [transcript,profilePath,commit,code]=process.argv.slice(2)
+  if(!transcript||!profilePath||!/^\d{1,3}$/.test(code||''))throw Error('expected transcript, profile, commit, exit code')
+  const profile=JSON.parse(readFileSync(profilePath,'utf8'))
+  if(profile.format!==1)throw Error('unsupported profile')
+  const report=certify({log:readFileSync(transcript,'utf8'),expected:profile.plannedMigrations,commit,exitCode:Number(code)})
+  console.log('HV002_CERTIFICATION_RECEIPT='+JSON.stringify(report))
+  if(report.status!=='passed')process.exitCode=1
+}
