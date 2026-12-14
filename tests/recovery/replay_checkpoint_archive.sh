@@ -126,7 +126,23 @@ if [[ "$mode" = create ]]; then
   docker exec -u postgres "$source" test ! -e "$base" || fail base_already_exists
   docker exec -u postgres "$source" mkdir -m 700 "$base" || fail base_directory
   created_base=true
-  docker exec -u postgres "$source" pg_basebackup -h 127.0.0.1 -U supabase_admin -w -D "$base" -Fp -X stream --checkpoint=fast --manifest-checksums=SHA256 >"$work/error" 2>&1 || fail basebackup
+  if ! docker exec -u postgres "$source" pg_basebackup -h 127.0.0.1 -U supabase_admin -w -D "$base" -Fp -X stream --checkpoint=fast --manifest-checksums=SHA256 >"$work/error" 2>&1; then
+    # Classify only fixed known error patterns. Never echo server diagnostics,
+    # credentials, paths, catalog values or raw backup output.
+    reason=unclassified
+    if grep -Eqi 'no pg_hba.conf entry|pg_hba.conf rejects connection' "$work/error"; then reason=replication_hba
+    elif grep -Eqi 'password authentication failed|no password supplied' "$work/error"; then reason=replication_authentication
+    elif grep -Eqi 'must be superuser or replication role|permission denied to start WAL sender' "$work/error"; then reason=replication_privilege
+    elif grep -Eqi 'permission denied|could not create directory' "$work/error"; then reason=filesystem_permission
+    elif grep -Eqi 'directory .* exists but is not empty' "$work/error"; then reason=nonempty_target
+    elif grep -Eqi 'max_wal_senders|replication slots|too many replication connections' "$work/error"; then reason=replication_capacity
+    elif grep -Eqi 'could not connect|connection refused|connection timed out' "$work/error"; then reason=connection
+    elif grep -Eqi 'no space left|disk quota exceeded' "$work/error"; then reason=local_capacity
+    fi
+    echo "HV002_CHECKPOINT_BASEBACKUP_FAILURE_CLASS=$reason"
+    sql "$source" -c "select 'HV002_CHECKPOINT_REPLICATION_ROLE_PRESENT=' || exists(select 1 from pg_roles where rolname='supabase_admin' and (rolsuper or rolreplication))" 2>/dev/null || true
+    fail basebackup
+  fi
   docker exec -u postgres "$source" pg_verifybackup "$base" >"$work/error" 2>&1 || fail source_manifest
   echo HV002_CHECKPOINT_SOURCE_MANIFEST=PASS
   docker exec -u postgres "$source" tar -C "$base" -cf - . > "$stage/cluster.tar" || fail archive_creation
