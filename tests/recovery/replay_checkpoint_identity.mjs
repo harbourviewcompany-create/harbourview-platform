@@ -15,7 +15,10 @@ function identity({prefix,environment,runnerSha256}) {
      !/^\d+(?:\.\d+)*(?:[ -][a-zA-Z0-9 .()+_-]+)?$/.test(environment.postgresVersion)||
      !Array.isArray(environment.extensions)||environment.cronDisabled!==true||!hex.test(environment.bootstrapSchemaSha256))throw Error('invalid checkpoint environment')
   const extensions=environment.extensions.map(e=>{
-    if(!/^[a-zA-Z0-9_]+$/.test(e.name)||!/^[a-zA-Z0-9_.+-]+$/.test(e.version))throw Error('invalid extension identity')
+    // Catalog identifiers and version strings are data, not SQL or shell inputs.
+    // Preserve quoted/hyphenated names and actual installed version text exactly.
+    const safeCatalogText = (v,max) => typeof v==='string' && v.length>0 && v.length<=max && !/[\x00-\x1f\x7f]/.test(v)
+    if(!e||!safeCatalogText(e.name,128)||!safeCatalogText(e.version,256))throw Error('invalid extension identity')
     return {name:e.name,version:e.version}
   }).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)
   if(new Set(extensions.map(e=>e.name)).size!==extensions.length)throw Error('duplicate extension identity')
@@ -37,6 +40,9 @@ function selfTest(){
   assert.notEqual(baseline,key({...input,prefix:[prefix[0],{...prefix[1],sha256:'0'.repeat(64)}]}))
   assert.throws(()=>key({...input,prefix:[...prefix].reverse()}))
   assert.throws(()=>key({...input,environment:{...environment,cronDisabled:false}}))
+  assert.notEqual(baseline,key({...input,environment:{...environment,extensions:[...environment.extensions,{name:'uuid-ossp',version:'1.1'}]}}))
+  assert.throws(()=>key({...input,environment:{...environment,extensions:[{name:'invalid\nname',version:'1'}]}}))
+  assert.throws(()=>key({...input,environment:{...environment,extensions:[{name:'vector',version:''}]}}))
   console.log('HV002_CHECKPOINT_IDENTITY_SELF_TEST=PASS')
 }
 if(process.argv[2]==='--self-test')selfTest()
