@@ -28,6 +28,7 @@ export LC_ALL=C
 mapfile -t files < <(find "$work/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print | sort)
 test "${#files[@]}" -gt 1000
 echo "FULL_SCHEMA_REPLAY_PLANNED=${#files[@]}"
+node tests/recovery/replay_failure_diagnostics.mjs --self-test
 run_replay() {
   local attempt="$1" count=0 ready=false file
   docker run --rm -d --name "$name" --network none --no-healthcheck \
@@ -133,10 +134,16 @@ SQL
         # The matrix replaces two incompatible views atomically; no CASCADE.
         transaction_args=(-1) ;;
     esac
-    if ! run_sql "${transaction_args[@]}" -f /tmp/hv-replay-step.sql > "$work/sql.log" 2>&1; then
+    # Inspect only catalog presence of the evaluator's forward dependencies.
+    if [[ "$(basename "$file")" = 20260923001000_full_depth_dynamic_evaluator.sql ]]; then
+      run_sql -Atc "select 'REPLAY_EVALUATOR_DEPENDENCIES evidence_table=' || (to_regclass('public.jurisdiction_data_depth_evidence') is not null) || ' snapshot_gate=' || (to_regclass('public.v_jurisdiction_verified_snapshot_gate') is not null)"
+    fi
+    # Verbose details stay in the disposable local log; the parser emits only
+    # allowlisted identifiers and error classes from the prepared source.
+    if ! run_sql -v VERBOSITY=verbose "${transaction_args[@]}" -f /tmp/hv-replay-step.sql > "$work/sql.log" 2>&1; then
       # Do not emit raw historical statements or error DETAILs to the runner log.
       echo "FULL_SCHEMA_REPLAY_FAILED attempt=$attempt applied=$count file=$(basename "$file")"
-      grep -Eo 'hv-replay-step\.sql:[0-9]+: (ERROR|FATAL): +[0-9A-Z]{5}|ERROR: +[0-9A-Z]{5}|FATAL: +[0-9A-Z]{5}' "$work/sql.log" | sort -u || true
+      node tests/recovery/replay_failure_diagnostics.mjs "$work/sql.log" "$file"
       return 1
     fi
     local migration_file migration_version migration_name
