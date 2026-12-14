@@ -79,6 +79,21 @@ function analyze(files){
   return {classification:'static_candidates_not_runtime_evidence',counts,ownership,graph,forward,unresolved,cycles,limitations:['qualified relation references only; lexical scan, not PostgreSQL AST','function bodies and dynamic SQL omitted; routine overloads, implicit search paths, columns, grants and complex DDL not resolved','managed bootstrap objects may be external','cycles and forward references may be intentional or false positives; never reorder from this report alone']};
 }
 
+// Rank the entire unverified suffix without inferring that an unresolved
+// lexical reference is a missing database object.
+function suffixCandidates(report,names,count){
+  const suffix=new Set(names.slice(count))
+  const forward=report.forward.filter(x=>suffix.has(x.consumer))
+  const unresolved=report.unresolved.filter(x=>suffix.has(x.consumer))
+  const groups=new Map()
+  for(const x of unresolved){
+    if(!groups.has(x.object))groups.set(x.object,{object:x.object,references:0,firstConsumer:x.consumer})
+    groups.get(x.object).references++
+  }
+  return {remaining:names.length-count,forward,unresolvedReferences:unresolved.length,
+    unresolvedObjects:[...groups.values()].sort((a,b)=>b.references-a.references||a.object.localeCompare(b.object))}
+}
+
 function selfTest(){
   const fixture=[{name:'001.sql',sql:`-- CREATE TABLE public.fake(x int);
     /* nested /* CREATE TABLE public.fake2(x int); */ comment */
@@ -95,7 +110,11 @@ function selfTest(){
   check(report.counts.opaqueBodies===1&&report.counts.unterminated===0,'lexical boundaries');
   check(!/public\.(fake|secret|hidden|dynamic)/.test(JSON.stringify(report)),'ignore non-executable text');
   check(analyze(fixture).counts.events===report.counts.events,'deterministic');
-  return {checks:8,fixtureFiles:fixture.length,forward:report.forward.length,cycles:report.cycles.length};
+  const suffix=suffixCandidates(report,fixture.map(x=>x.name),1)
+  check(suffix.remaining===2&&suffix.forward.length===1&&suffix.forward[0].consumer==='002.sql','suffix forward scope')
+  check(suffix.unresolvedReferences===1&&suffix.unresolvedObjects[0].object==='public.external','suffix unresolved scope')
+  check(suffixCandidates(report,fixture.map(x=>x.name),3).remaining===0,'empty suffix')
+  return {checks:11,fixtureFiles:fixture.length,forward:report.forward.length,cycles:report.cycles.length};
 }
 
 if(process.argv[2]==='--self-test'){
@@ -117,7 +136,13 @@ if(process.argv[2]==='--self-test'){
   report.prefixSha256=sha(JSON.stringify(manifest.slice(0,Number(checkpoint))))
   writeFileSync(output,JSON.stringify(report,null,2)+'\n',{mode:0o600})
   console.log('HV002_DEPENDENCY_INVENTORY='+JSON.stringify({counts:report.counts,forward:report.forward.length,unresolved:report.unresolved.length,cycles:report.cycles.length,planSha256:report.preparedPlanSha256,prefixSha256:report.prefixSha256,classification:report.classification}))
-  // Log only bounded, source-derived identifiers from the next migration.
+  // Emit bounded, source-derived candidates for all remaining files, not just
+  // the next migration. Full report remains local, no raw SQL is uploaded.
+  const suffix=suffixCandidates(report,names,Number(checkpoint))
+  console.log('HV002_SUFFIX_DEPENDENCY_SUMMARY='+JSON.stringify({remaining:suffix.remaining,forward:suffix.forward.length,unresolvedReferences:suffix.unresolvedReferences,distinctUnresolvedObjects:suffix.unresolvedObjects.length,classification:report.classification}))
+  for(const x of suffix.forward.slice(0,30))console.log('HV002_SUFFIX_FORWARD_CANDIDATE='+JSON.stringify(x))
+  for(const x of suffix.unresolvedObjects.slice(0,20))console.log('HV002_SUFFIX_UNRESOLVED_CANDIDATE='+JSON.stringify(x))
+  // Keep next-migration diagnostics for existing consumers.
   const next=names[Number(checkpoint)]
   for(const x of report.forward.filter(x=>x.consumer===next).slice(0,20))console.log('HV002_NEXT_FORWARD_CANDIDATE='+JSON.stringify(x))
 }
