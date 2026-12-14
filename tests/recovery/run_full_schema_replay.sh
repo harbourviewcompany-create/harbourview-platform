@@ -43,6 +43,7 @@ test "${#files[@]}" -eq "$expected_migrations"
 echo "FULL_SCHEMA_REPLAY_PLANNED=${#files[@]}"
 test "$(basename "${files[$((checkpoint_count-1))]}")" = "$checkpoint_last"
 bash -n tests/recovery/replay_checkpoint_archive.sh
+python3 -m unittest discover -s tests/recovery -p test_cold_archive.py
 node tests/recovery/replay_failure_diagnostics.mjs --self-test
 node tests/recovery/replay_checkpoint_identity.mjs --self-test
 run_replay() {

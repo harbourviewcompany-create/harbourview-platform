@@ -30,6 +30,8 @@ restored='/tmp/hv-checkpoint-restored'
 created_target=false
 source_stopped=false
 keep_target=false
+validator="$(dirname "$0")/cold_archive.py"
+test -f "$validator"
 cleanup(){
   if [[ "$created_target" = true && "$keep_target" != true ]]; then docker rm -f -v "$target" >/dev/null 2>&1 || true; fi
   if [[ "$source_stopped" = true ]]; then docker start "$source" >/dev/null 2>&1 || true; fi
@@ -63,7 +65,7 @@ fingerprint(){
   schema="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only 2>"$work/error" | normalize | hash)" || return 1
   data="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --data-only 2>"$work/error" | normalize | hash)" || return 1
   globals="$(docker exec "$c" pg_dumpall -h 127.0.0.1 -U supabase_admin --globals-only --no-role-passwords 2>"$work/error" | normalize | hash)" || return 1
-  ledger="$(sql "$c" -c "select version from supabase_migrations.schema_migrations order by version" 2>"$work/error" | hash)" || return 1
+  ledger="$(sql "$c" -c "select row_to_json(m)::text from supabase_migrations.schema_migrations m order by version" 2>"$work/error" | hash)" || return 1
   sql "$c" -f - < "$root/tests/recovery/replay_catalog_fingerprint.sql" > "$work/catalog.txt" 2>"$work/error" || return 1
   test "$(wc -l < "$work/catalog.txt")" = 9 || return 1
   test "$(grep -Ec '^[a-z]+=[0-9]+:[a-f0-9]{64}$' "$work/catalog.txt")" = 9 || return 1
@@ -85,7 +87,8 @@ verify_bundle(){
   # The receipt is an integrity check, not a signature. Never import third-party archives.
   test "$(realpath "$bundle")" = "$bundle" || fail bundle_path
   test "$(stat -c %s "$bundle/cluster.tar")" -le 2147483648 || fail archive_size_limit
-  node -e 'const fs=require("node:fs");const [d,h,a,i,f]=process.argv.slice(1);const r=JSON.parse(fs.readFileSync(d+"/receipt.json"));if(r.format!==2||r.method!=='cold-cluster'||r.helperSha256!==h||r.archiveSha256!==a||r.identitySha256!==i||r.fingerprintSha256!==f)process.exit(1)' "$bundle" "$(hash < "$0")" "$(hash < "$bundle/cluster.tar")" "$(hash < "$bundle/identity.json")" "$(hash < "$bundle/fingerprints.txt")" || fail receipt_mismatch
+  node -e 'const fs=require("node:fs");const [d,h,a,i,f,v]=process.argv.slice(1);const r=JSON.parse(fs.readFileSync(d+"/receipt.json"));if(r.format!==2||r.method!=="cold-cluster"||r.helperSha256!==h||r.archiveSha256!==a||r.identitySha256!==i||r.fingerprintSha256!==f||r.validatorSha256!==v)process.exit(1)' "$bundle" "$(hash < "$0")" "$(hash < "$bundle/cluster.tar")" "$(hash < "$bundle/identity.json")" "$(hash < "$bundle/fingerprints.txt")" "$(hash < "$validator")" || fail receipt_mismatch
+  python3 "$validator" verify "$bundle/cluster.tar" || fail cold_archive_structure
 }
 restore_and_compare(){
   local bundle="$1"
@@ -145,7 +148,8 @@ if [[ "$mode" = create ]]; then
   test "$(docker inspect --format '{{.State.Running}}' "$source")" = false || fail source_still_running
   test "$(docker inspect --format '{{.State.ExitCode}}' "$source")" = 0 || fail unclean_source_exit
   echo HV002_CHECKPOINT_SOURCE_STOPPED=PASS
-  docker cp "$source:$data_dir/." - >"$stage/cluster.tar" 2>"$work/error" || fail archive_creation
+  docker cp "$source:$data_dir/." - 2>"$work/error" | python3 "$validator" capture "$stage/cluster.tar" || fail archive_creation
+  python3 "$validator" verify "$stage/cluster.tar" || fail cold_archive_structure
   test -s "$stage/cluster.tar" || fail archive_empty
   test "$(stat -c %s "$stage/cluster.tar")" -le 2147483648 || fail archive_size_limit
   docker start "$source" >/dev/null 2>"$work/error" || fail source_restart
@@ -161,7 +165,7 @@ if [[ "$mode" = create ]]; then
   cmp -s "$stage/fingerprints.txt" "$work/source-after.txt" || fail source_changed_during_backup
   echo HV002_CHECKPOINT_SOURCE_RESTART_MATCH=PASS
   chmod 600 "$stage/"*
-  node -e 'const fs=require("node:fs");const [d,helperSha256,archiveSha256,identitySha256,fingerprintSha256]=process.argv.slice(1);fs.writeFileSync(d+"/receipt.json",JSON.stringify({format:2,method:'cold-cluster',helperSha256,archiveSha256,identitySha256,fingerprintSha256})+"\n",{mode:0o600})' "$stage" "$(hash < "$0")" "$(hash < "$stage/cluster.tar")" "$(hash < "$stage/identity.json")" "$(hash < "$stage/fingerprints.txt")"
+  node -e 'const fs=require("node:fs");const [d,helperSha256,archiveSha256,identitySha256,fingerprintSha256,validatorSha256]=process.argv.slice(1);fs.writeFileSync(d+"/receipt.json",JSON.stringify({format:2,method:"cold-cluster",helperSha256,archiveSha256,identitySha256,fingerprintSha256,validatorSha256})+"\n",{mode:0o600})' "$stage" "$(hash < "$0")" "$(hash < "$stage/cluster.tar")" "$(hash < "$stage/identity.json")" "$(hash < "$stage/fingerprints.txt")" "$(hash < "$validator")"
   restore_and_compare "$stage"
   # Publish only after independent restore verification. Never replace an archive.
   mv -T -n "$stage" "$directory"
