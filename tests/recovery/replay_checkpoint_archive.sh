@@ -19,6 +19,7 @@ parent="$(dirname "$directory")"
 test -d "$parent"
 test "$(realpath "$parent")" = "$parent"
 test "$(stat -c %u "$parent")" = "$(id -u)"
+[[ "$(stat -c %a "$parent")" =~ ^[0-7][0145][0145]$ ]]
 # Prevent accidental repository writes or archive placement under the checkout.
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 case "$directory/" in "$root/"*) echo HV002_CHECKPOINT_BLOCKED=repository_destination; exit 1;; esac
@@ -39,17 +40,17 @@ trap cleanup EXIT
 fail(){ echo "HV002_CHECKPOINT_BLOCKED=$1"; exit 1; }
 isolation(){
   local c="$1"
-  test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$c")" = none
-  test "$(docker inspect --format '{{.Config.Image}}' "$c")" = "$image"
-  test "$(docker inspect --format '{{len .HostConfig.Binds}}' "$c")" = 0
-  test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$c")" = 0
-  test "$(docker inspect --format '{{index .Config.Labels "harbourview.recovery"}}' "$c")" = hv002-isolated
+  test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$c")" = none || return 1
+  test "$(docker inspect --format '{{.Config.Image}}' "$c")" = "$image" || return 1
+  test "$(docker inspect --format '{{len .HostConfig.Binds}}' "$c")" = 0 || return 1
+  test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$c")" = 0 || return 1
+  test "$(docker inspect --format '{{index .Config.Labels "harbourview.recovery"}}' "$c")" = hv002-isolated || return 1
 }
 sql(){ local c="$1"; shift; docker exec -i "$c" psql -X -h 127.0.0.1 -U postgres -d postgres -qAt -v ON_ERROR_STOP=1 "$@"; }
 running(){
-  isolation "$1"
-  test "$(sql "$1" -c "select current_setting('cron.launch_active_jobs')='off' and not pg_is_in_recovery()")" = t
-  test "$(sql "$1" -c "select count(*) from pg_tablespace where pg_tablespace_location(oid)<>''")" = 0
+  isolation "$1" || return 1
+  test "$(sql "$1" -c "select current_setting('cron.launch_active_jobs')='off' and not pg_is_in_recovery()")" = t || return 1
+  test "$(sql "$1" -c "select count(*) from pg_tablespace where pg_tablespace_location(oid)<>''")" = 0 || return 1
 }
 normalize(){ sed '/^\\restrict /d; /^\\unrestrict /d'; }
 hash(){ sha256sum | cut -d' ' -f1; }
@@ -59,10 +60,10 @@ fingerprint(){
   # Physical backups preserve sequence state and role passwords; global dump
   # intentionally omits passwords. Fail on any mismatch, including unlogged data.
   local schema data globals ledger
-  schema="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only 2>"$work/error" | normalize | hash)"
-  data="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --data-only 2>"$work/error" | normalize | hash)"
-  globals="$(docker exec "$c" pg_dumpall -h 127.0.0.1 -U supabase_admin --globals-only --no-role-passwords 2>"$work/error" | normalize | hash)"
-  ledger="$(sql "$c" -c "select version from supabase_migrations.schema_migrations order by version" 2>"$work/error" | hash)"
+  schema="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only 2>"$work/error" | normalize | hash)" || return 1
+  data="$(docker exec "$c" pg_dump -h 127.0.0.1 -U postgres -d postgres --data-only 2>"$work/error" | normalize | hash)" || return 1
+  globals="$(docker exec "$c" pg_dumpall -h 127.0.0.1 -U supabase_admin --globals-only --no-role-passwords 2>"$work/error" | normalize | hash)" || return 1
+  ledger="$(sql "$c" -c "select version from supabase_migrations.schema_migrations order by version" 2>"$work/error" | hash)" || return 1
   printf 'schema=%s\ndata=%s\nglobals=%s\nledger=%s\n' "$schema" "$data" "$globals" "$ledger" > "$out"
 }
 # No hosted URLs, arbitrary images, external tablespaces, or credential inputs.
@@ -78,7 +79,9 @@ verify_bundle(){
   done
   cmp -s "$identity" "$bundle/identity.json" || fail checkpoint_identity_mismatch
   # The receipt is an integrity check, not a signature. Never import third-party archives.
-  node -e 'const fs=require("node:fs");const crypto=require("node:crypto");const [dir,helper]=process.argv.slice(1);const r=JSON.parse(fs.readFileSync(dir+"/receipt.json"));const sha=f=>crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");if(r.format!==1||r.helperSha256!==sha(helper)||r.archiveSha256!==sha(dir+"/cluster.tar")||r.identitySha256!==sha(dir+"/identity.json")||r.fingerprintSha256!==sha(dir+"/fingerprints.txt"))process.exit(1)' "$bundle" "$0" || fail receipt_mismatch
+  test "$(realpath "$bundle")" = "$bundle" || fail bundle_path
+  test "$(stat -c %s "$bundle/cluster.tar")" -le 2147483648 || fail archive_size_limit
+  node -e 'const fs=require("node:fs");const [d,h,a,i,f]=process.argv.slice(1);const r=JSON.parse(fs.readFileSync(d+"/receipt.json"));if(r.format!==1||r.helperSha256!==h||r.archiveSha256!==a||r.identitySha256!==i||r.fingerprintSha256!==f)process.exit(1)' "$bundle" "$(hash < "$0")" "$(hash < "$bundle/cluster.tar")" "$(hash < "$bundle/identity.json")" "$(hash < "$bundle/fingerprints.txt")" || fail receipt_mismatch
 }
 restore_and_compare(){
   local bundle="$1"
@@ -91,7 +94,8 @@ restore_and_compare(){
   created_target=true
   isolation "$target" || fail target_isolation
   docker cp "$bundle/cluster.tar" "$target:/tmp/hv-checkpoint.tar" >/dev/null || fail archive_transfer
-  docker exec -u root "$target" chmod 644 /tmp/hv-checkpoint.tar || fail archive_permissions
+  docker exec -u root "$target" chown postgres:postgres /tmp/hv-checkpoint.tar || fail archive_owner
+  docker exec -u root "$target" chmod 600 /tmp/hv-checkpoint.tar || fail archive_permissions
   docker exec -u postgres "$target" mkdir -m 700 "$restored" || fail target_directory
   # Only archives generated by this exact helper, locally, are supported.
   docker exec -u postgres "$target" tar --no-same-owner --no-same-permissions -xf /tmp/hv-checkpoint.tar -C "$restored" >"$work/error" 2>&1 || fail archive_extract
@@ -100,8 +104,13 @@ restore_and_compare(){
   echo HV002_CHECKPOINT_RESTORED_MANIFEST=PASS
   # The pinned image supplies the same external configuration; override the
   # data path, socket, local-only listener and cron/archive activation.
+  local hba data_dir
+  data_dir="$(sql "$source" -c "show data_directory")" || fail source_configuration
+  hba="$(sql "$source" -c "show hba_file")" || fail source_configuration
+  if [[ "$hba" = "$data_dir/pg_hba.conf" ]]; then hba="$restored/pg_hba.conf"; fi
+  [[ "$hba" =~ ^/etc/postgresql/[a-zA-Z0-9_./-]+$ || "$hba" = "$restored/pg_hba.conf" ]] || fail unsupported_hba_path
   docker exec -u postgres "$target" pg_ctl -D "$restored" -l /tmp/hv-checkpoint-server.log \
-    -o "-c config_file=/etc/postgresql/postgresql.conf -c data_directory=$restored -c cron.launch_active_jobs=off -c archive_mode=off -c listen_addresses=127.0.0.1 -c port=5432 -c unix_socket_directories=/tmp" \
+    -o "-c config_file=/etc/postgresql/postgresql.conf -c data_directory=$restored -c hba_file=$hba -c cron.launch_active_jobs=off -c archive_mode=off -c listen_addresses=127.0.0.1 -c port=5432 -c unix_socket_directories=/tmp" \
     -t 120 -w start >"$work/error" 2>&1 || fail restored_startup
   running "$target" || fail restored_isolation
   fingerprint "$target" "$work/restored.txt" || fail restored_fingerprint
@@ -127,7 +136,7 @@ if [[ "$mode" = create ]]; then
   fingerprint "$source" "$work/source-after.txt" || fail source_fingerprint_after_backup
   cmp -s "$stage/fingerprints.txt" "$work/source-after.txt" || fail source_changed_during_backup
   chmod 600 "$stage/"*
-  node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const [d,h]=process.argv.slice(1);const sha=f=>crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");fs.writeFileSync(d+"/receipt.json",JSON.stringify({format:1,helperSha256:sha(h),archiveSha256:sha(d+"/cluster.tar"),identitySha256:sha(d+"/identity.json"),fingerprintSha256:sha(d+"/fingerprints.txt")})+"\n",{mode:0o600})' "$stage" "$0"
+  node -e 'const fs=require("node:fs");const [d,helperSha256,archiveSha256,identitySha256,fingerprintSha256]=process.argv.slice(1);fs.writeFileSync(d+"/receipt.json",JSON.stringify({format:1,helperSha256,archiveSha256,identitySha256,fingerprintSha256})+"\n",{mode:0o600})' "$stage" "$(hash < "$0")" "$(hash < "$stage/cluster.tar")" "$(hash < "$stage/identity.json")" "$(hash < "$stage/fingerprints.txt")"
   restore_and_compare "$stage"
   # Publish only after independent restore verification. Never replace an archive.
   mv -T -n "$stage" "$directory"
