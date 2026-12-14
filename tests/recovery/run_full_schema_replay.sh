@@ -13,7 +13,9 @@ source_name="$name"
 storage_name="$name-storage"
 mode=clean
 archive_dir="$work/verified-checkpoint"
-checkpoint_count=1147
+profile="$ROOT/tests/recovery/replay_recovery_profile.json"
+profile_values="$(node -e 'const p=require(process.argv[1]);const c=p.checkpoint;if(p.format!==1||!Number.isSafeInteger(p.plannedMigrations)||p.plannedMigrations<1||!c||!Number.isSafeInteger(c.count)||c.count<1||c.count>p.plannedMigrations||!/^\d{14}_[a-zA-Z0-9_.-]+\.sql$/.test(c.lastMigration)||!/^[a-f0-9]{64}$/.test(c.prefixSha256))process.exit(1);console.log([p.plannedMigrations,c.count,c.lastMigration,c.prefixSha256].join(" "))' "$profile")"
+read -r expected_migrations checkpoint_count checkpoint_last checkpoint_prefix_hash <<< "$profile_values"
 if [[ "$#" -ne 0 ]]; then
   [[ "$#" = 2 && ( "$1" = --checkpoint-only || "$1" = --resume-checkpoint ) ]] || { echo 'usage: run_full_schema_replay.sh [--checkpoint-only|--resume-checkpoint /absolute/private/archive-directory]'; exit 2; }
   [[ "${GITHUB_ACTIONS:-false}" != true ]] || { echo HV002_CHECKPOINT_BLOCKED=development_mode_in_ci; exit 1; }
@@ -37,9 +39,9 @@ docker image inspect --format 'REPLAY_STORAGE_IMAGE={{index .RepoDigests 0}}' "$
 docker image inspect --format 'REPLAY_IMAGE={{index .RepoDigests 0}}' "$image"
 export LC_ALL=C
 mapfile -t files < <(find "$work/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print | sort)
-test "${#files[@]}" -gt 1000
+test "${#files[@]}" -eq "$expected_migrations"
 echo "FULL_SCHEMA_REPLAY_PLANNED=${#files[@]}"
-test "$(basename "${files[$((checkpoint_count-1))]}")" = 20260923043001_kz_pathway_calendar_format_depth.sql
+test "$(basename "${files[$((checkpoint_count-1))]}")" = "$checkpoint_last"
 bash -n tests/recovery/replay_checkpoint_archive.sh
 node tests/recovery/replay_failure_diagnostics.mjs --self-test
 node tests/recovery/replay_checkpoint_identity.mjs --self-test
@@ -157,12 +159,16 @@ SQL
         "$work/checkpoint-environment-$attempt.json" "$ROOT/tests/recovery/run_full_schema_replay.sh" "$work/checkpoint-identity-$attempt.json"
     fi
   }
+  verify_checkpoint_prefix() {
+    node -e 'const p=require(process.argv[1]);if(p.prefixSha256!==process.argv[2]||p.prefixCount!==Number(process.argv[3]))process.exit(1)' "$work/checkpoint-identity-$attempt.json" "$checkpoint_prefix_hash" "$checkpoint_count"
+  }
   local checkpoint_failed=false
   if [[ "$mode" = --resume-checkpoint ]]; then
     # Identity is recomputed from the actual clean environment before restore.
     # The prefix is not considered applied until the archive independently verifies.
     count="$checkpoint_count"
     checkpoint_identity
+    verify_checkpoint_prefix
     bash tests/recovery/replay_checkpoint_archive.sh restore "$name" "$work/checkpoint-identity-$attempt.json" "$archive_dir"
     docker rm -f -v "$name" >/dev/null
     name="$source_name-restored"
@@ -204,6 +210,12 @@ SQL
     if [[ "$attempt" = 1 && "$count" = "$checkpoint_count" && "$mode" != --resume-checkpoint ]]; then
       # Only archive a fully successful boundary, never a partially failed migration.
       checkpoint_identity
+      if ! verify_checkpoint_prefix; then
+        echo HV002_CHECKPOINT_VERIFICATION_FAILED=prefix_changed
+        if [[ "$mode" = --checkpoint-only ]]; then return 1; fi
+        checkpoint_failed=true
+        continue
+      fi
       if bash tests/recovery/replay_checkpoint_archive.sh create "$name" "$work/checkpoint-identity-$attempt.json" "$archive_dir"; then
         if [[ "$mode" = --checkpoint-only ]]; then
           echo HV002_DEVELOPMENT_CHECKPOINT_ONLY=PASS
