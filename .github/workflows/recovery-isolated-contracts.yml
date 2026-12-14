@@ -197,6 +197,8 @@ jobs:
           node-version: '22'
       - name: Validate full-schema replay runner syntax
         run: bash -n tests/recovery/run_full_schema_replay.sh
+      - name: Independently certify the cold recovery engine on native PostgreSQL fixture
+        run: bash tests/recovery/run_native_recovery_engine_contract.sh
       - name: Replay disconnected Supabase PostgreSQL schema twice
         run: |
           node tests/recovery/replay_certification.mjs --self-test
