@@ -717,3 +717,30 @@ test('HV002 evaluator dependency overlay is hash-pinned, reversible and preserve
   assert.throws(()=>planHV002EvaluatorDependencies({migrationFiles,readFile:file=>Buffer.concat([readFile(file),Buffer.from('tampered')])}),/hash mismatch/)
   assert.throws(()=>planHV002EvaluatorDependencies({migrationFiles:migrationFiles.filter(f=>f!=="20260923131000_authoritative_full_depth_evidence_store.sql"),readFile}),/source missing/)
 })
+
+
+test('HV002 regulator conflict arbiter is a replay-only addition after the verified prefix', () => {
+  const files = [
+    ['20260923003000_authority_evidence_tranche_001.sql','ceda581934510710c1d9785a33ee0d375fbe50c3'],
+    ['20260923010000_authority_evidence_tranche_002.sql','4c74d984acaa936a3c300e7c24ba6fefc5a30ed2'],
+    ['20260923013000_authority_evidence_tranche_003.sql','12414ba7a23f56e6ad7891d6d66ce30bbc43739d'],
+    ['20260923020000_authority_evidence_tranche_004.sql','ec6920c44fb321a91552cc7a8894232b77ed10f2'],
+    ['20260923023000_authority_evidence_tranche_005.sql','90e2801f4575d0876bdd86459b276b981a4f3730'],
+  ]
+  for (const [file,expected] of files) {
+    const bytes = fs.readFileSync(path.join(root,'supabase/migrations',file))
+    assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),expected)
+    assert.match(bytes.toString('utf8'),/on conflict \(jurisdiction_key,regulator_name\) do update set/)
+  }
+  const patch = contentPatches.find(p=>p.file===files[0][0])
+  assert.ok(patch)
+  const original = fs.readFileSync(path.join(root,'supabase/migrations',patch.file),'utf8')
+  const at = original.indexOf(patch.anchor)
+  assert.ok(at>=0)
+  assert.equal(at,original.lastIndexOf(patch.anchor))
+  assert.match(patch.replacement,/create unique index jurisdiction_regulators_replay_identity_idx/)
+  assert.ok(patch.replacement.endsWith(patch.anchor))
+  const corrected=original.slice(0,at)+patch.replacement+original.slice(at+patch.anchor.length)
+  assert.equal(corrected.slice(0,at)+patch.anchor+corrected.slice(at+patch.replacement.length),original)
+  assert.equal(contentPatches.filter(p=>files.some(([name])=>name===p.file)).length,1)
+})
