@@ -5,10 +5,12 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 const sha = v => createHash('sha256').update(v).digest('hex')
 const required = [
+  'HV002_CATALOG_FINGERPRINT_CONTRACT=PASS',
   'HV002_CHECKPOINT_SOURCE_STOPPED=PASS',
   'HV002_CHECKPOINT_SOURCE_RESTART_MATCH=PASS',
   'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS',
   'HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS',
+  'HV002_CHECKPOINT_CATALOG_MATCH=PASS',
   'HV002_CHECKPOINT_ARCHIVE_VERIFIED=PASS',
   'HV002_CHECKPOINT_IDENTITY_REJECTION=PASS',
   'HV002_CHECKPOINT_REUSE_VERIFIED=PASS',
@@ -27,8 +29,13 @@ function certify({log,expected,commit,exitCode}){
   const missing=required.filter(marker=>!lines.includes(marker))
   const blocked=lines.some(l=>/^(?:HV002_CHECKPOINT_(?:BLOCKED|VERIFICATION_FAILED|NEGATIVE_TEST_FAILED|REUSE_TEST_FAILED)|FULL_SCHEMA_REPLAY_BLOCKED|FULL_DATABASE_RESTORE_BLOCKED)=/.test(l))
   const completeAttempts=attempts.length===2&&attempts[0].attempt===1&&attempts[1].attempt===2&&attempts.every(a=>a.count===expected)
-  const checkpointChecks=lines.filter(l=>l==='HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS').length>=2&&lines.filter(l=>l==='HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS').length>=2
-  const ordered=required.every((m,i)=>i===0||lines.indexOf(m)>lines.indexOf(required[i-1]))
+  const checkpointChecks=['HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS','HV002_CHECKPOINT_CATALOG_MATCH=PASS','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS'].every(m=>lines.filter(l=>l===m).length>=2)
+  const attempt1=lines.indexOf('FULL_SCHEMA_REPLAY_APPLIED attempt=1 count='+expected)
+  const attempt2=lines.indexOf('FULL_SCHEMA_REPLAY_APPLIED attempt=2 count='+expected)
+  const ordered=required.every((m,i)=>i===0||lines.indexOf(m)>lines.indexOf(required[i-1]))&&
+    lines.indexOf('FULL_SCHEMA_REPLAY_PLANNED='+expected)<lines.indexOf(required[0])&&
+    lines.indexOf('HV002_CHECKPOINT_REUSE_VERIFIED=PASS')<attempt1&&attempt1<attempt2&&
+    attempt2<lines.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')
   const planMatch=planned.length===1&&planned[0]===expected
   const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&!blocked&&!failures.length
   return {format:1,scope:'isolated_recovery_not_production',commit,expectedMigrations:expected,runnerExitCode:exitCode,transcriptSha256:sha(log),
@@ -36,9 +43,10 @@ function certify({log,expected,commit,exitCode}){
     attempts,failures:failures.filter(f=>f.applied>=0&&f.applied<expected),missingGates:missing}
 }
 function selfTest(){
-  const log=['FULL_SCHEMA_REPLAY_PLANNED=3',...required.slice(0,7),
-    'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS',
-    'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(7)].join('\n')
+  const finalStart=required.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')
+  const log=['FULL_SCHEMA_REPLAY_PLANNED=3',...required.slice(0,finalStart),
+    'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS','HV002_CHECKPOINT_CATALOG_MATCH=PASS',
+    'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart)].join('\n')
   const input={log,expected:3,commit:'a'.repeat(40),exitCode:0}
   assert.equal(certify(input).status,'passed')
   for(const variant of [
@@ -49,6 +57,8 @@ function selfTest(){
     {...input,log:log+'\nHV002_CHECKPOINT_BLOCKED=example'},
     {...input,log:log+'\nFULL_SCHEMA_REPLAY_FAILED attempt=1 applied=2 file=20260101000000_test.sql'},
     {...input,log:log.replace('HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','')},
+    {...input,log:log.replace('HV002_CHECKPOINT_CATALOG_MATCH=PASS','')},
+    {...input,log:log.replace('HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','')},
     {...input,log:log.replace('HV002_CHECKPOINT_IDENTITY_REJECTION=PASS','').concat('\nHV002_CHECKPOINT_IDENTITY_REJECTION=PASS')},
   ])assert.equal(certify(variant).status,'blocked')
   assert.throws(()=>certify({...input,commit:'invalid'}))
