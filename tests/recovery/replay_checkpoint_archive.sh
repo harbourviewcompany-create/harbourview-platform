@@ -126,7 +126,19 @@ if [[ "$mode" = create ]]; then
   docker exec -u postgres "$source" test ! -e "$base" || fail base_already_exists
   docker exec -u postgres "$source" mkdir -m 700 "$base" || fail base_directory
   created_base=true
-  if ! docker exec -u postgres "$source" pg_basebackup -h 127.0.0.1 -U supabase_admin -w -D "$base" -Fp -X stream --checkpoint=fast --manifest-checksums=SHA256 >"$work/error" 2>&1; then
+  # The prior TCP replication attempt was rejected by existing HBA. Try the
+  # existing local Unix-socket authentication path, without editing HBA, roles,
+  # passwords or replication settings. Only known container-local paths allowed.
+  local socket_paths socket_dir=''
+  socket_paths="$(sql "$source" -c "show unix_socket_directories")" || fail socket_configuration
+  if [[ "$socket_paths" = /var/run/postgresql || "$socket_paths" = /tmp ]]; then socket_dir="$socket_paths"; fi
+  if [[ -n "$socket_dir" ]]; then
+    echo HV002_CHECKPOINT_BACKUP_TRANSPORT=existing_local_socket
+  else
+    socket_dir=127.0.0.1
+    echo HV002_CHECKPOINT_BACKUP_TRANSPORT=existing_loopback
+  fi
+  if ! docker exec -u postgres "$source" pg_basebackup -h "$socket_dir" -U supabase_admin -w -D "$base" -Fp -X stream --checkpoint=fast --manifest-checksums=SHA256 >"$work/error" 2>&1; then
     # Classify only fixed known error patterns. Never echo server diagnostics,
     # credentials, paths, catalog values or raw backup output.
     reason=unclassified
