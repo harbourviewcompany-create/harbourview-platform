@@ -208,6 +208,28 @@ SQL
           echo HV002_DEVELOPMENT_CHECKPOINT_ONLY=PASS
           return 0
         fi
+        # Certification runs never use the restored prefix to skip migrations.
+        # Exercise rejection and then a second independent restore of the same
+        # retained local bundle, without changing the source database.
+        cp "$work/checkpoint-identity-$attempt.json" "$work/incorrect-identity.json"
+        printf '\n' >> "$work/incorrect-identity.json"
+        if bash tests/recovery/replay_checkpoint_archive.sh restore "$name" "$work/incorrect-identity.json" "$archive_dir" >"$work/identity-negative.log" 2>&1; then
+          echo HV002_CHECKPOINT_NEGATIVE_TEST_FAILED=identity_mismatch_accepted
+          checkpoint_failed=true
+        elif grep -qx 'HV002_CHECKPOINT_BLOCKED=checkpoint_identity_mismatch' "$work/identity-negative.log" && ! docker inspect "$source_name-restored" >/dev/null 2>&1; then
+          echo HV002_CHECKPOINT_IDENTITY_REJECTION=PASS
+        else
+          echo HV002_CHECKPOINT_NEGATIVE_TEST_FAILED=unexpected_rejection
+          checkpoint_failed=true
+        fi
+        if [[ "$checkpoint_failed" = false ]]; then
+          if bash tests/recovery/replay_checkpoint_archive.sh restore "$name" "$work/checkpoint-identity-$attempt.json" "$archive_dir"; then
+            docker rm -f -v "$source_name-restored" >/dev/null
+          else
+            echo HV002_CHECKPOINT_REUSE_TEST_FAILED=1
+            checkpoint_failed=true
+          fi
+        fi
       else
         echo HV002_CHECKPOINT_VERIFICATION_FAILED=1
         if [[ "$mode" = --checkpoint-only ]]; then return 1; fi
