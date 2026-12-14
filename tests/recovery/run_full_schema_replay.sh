@@ -29,6 +29,7 @@ mapfile -t files < <(find "$work/supabase/migrations" -maxdepth 1 -type f -name 
 test "${#files[@]}" -gt 1000
 echo "FULL_SCHEMA_REPLAY_PLANNED=${#files[@]}"
 node tests/recovery/replay_failure_diagnostics.mjs --self-test
+node tests/recovery/replay_checkpoint_identity.mjs --self-test
 run_replay() {
   local attempt="$1" count=0 ready=false file
   docker run --rm -d --name "$name" --network none --no-healthcheck \
@@ -125,6 +126,23 @@ revoke all on supabase_migrations.schema_migrations from public, anon, authentic
 SQL
   test "$(run_sql -Atc "select count(*) from supabase_migrations.schema_migrations")" = 0
   echo REPLAY_EMPTY_MIGRATION_LEDGER=PASS
+  # Bind a development checkpoint to the actual clean bootstrap environment.
+  # Hash the schema locally; never publish dump contents or configuration values.
+  docker exec "$name" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only \
+    | sed '/^\\restrict /d; /^\\unrestrict /d' > "$work/bootstrap-$attempt.sql"
+  local bootstrap_hash postgres_version extensions_json
+  bootstrap_hash="$(sha256sum "$work/bootstrap-$attempt.sql" | cut -d' ' -f1)"
+  postgres_version="$(run_sql -Atc "show server_version")"
+  extensions_json="$(run_sql -Atc "select coalesce(json_agg(json_build_object('name',extname,'version',extversion) order by extname),'[]'::json) from pg_extension")"
+  node -e 'const fs=require("node:fs");const [out,postgresImage,storageImage,postgresVersion,extensions,bootstrapSchemaSha256]=process.argv.slice(1);fs.writeFileSync(out,JSON.stringify({postgresImage,storageImage,postgresVersion,extensions:JSON.parse(extensions),bootstrapSchemaSha256,cronDisabled:true}),{mode:0o600})' \
+    "$work/checkpoint-environment-$attempt.json" "$image" "$storage_image" "$postgres_version" "$extensions_json" "$bootstrap_hash"
+  rm -f "$work/bootstrap-$attempt.sql"
+  checkpoint_identity() {
+    if [[ "$count" -gt 0 ]]; then
+      node tests/recovery/replay_checkpoint_identity.mjs "$work/supabase/migrations" "$count" \
+        "$work/checkpoint-environment-$attempt.json" "$ROOT/tests/recovery/run_full_schema_replay.sh" "$work/checkpoint-identity-$attempt.json"
+    fi
+  }
   for file in "${files[@]}"; do
     docker cp "$file" "$name:/tmp/hv-replay-step.sql" >/dev/null
     # This historical restoration uses ON COMMIT DROP for a temporary table.
@@ -146,6 +164,7 @@ SQL
       # Do not emit raw historical statements or error DETAILs to the runner log.
       echo "FULL_SCHEMA_REPLAY_FAILED attempt=$attempt applied=$count file=$(basename "$file")"
       node tests/recovery/replay_failure_diagnostics.mjs "$work/sql.log" "$file"
+      checkpoint_identity
       return 1
     fi
     local migration_file migration_version migration_name
@@ -159,6 +178,7 @@ SQL
     count=$((count + 1))
   done
   echo "FULL_SCHEMA_REPLAY_APPLIED attempt=$attempt count=$count"
+  checkpoint_identity
   docker exec "$name" pg_dump -h 127.0.0.1 -U postgres -d postgres --schema-only \
     | sed '/^\\restrict /d; /^\\unrestrict /d' > "$work/schema-$attempt.sql"
   # Only attempt restoration after both independent replays produced equal schemas.
