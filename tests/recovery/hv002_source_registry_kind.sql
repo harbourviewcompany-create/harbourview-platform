@@ -330,3 +330,66 @@ end
 $test$;
 rollback;
 \echo HV002_EVALUATOR_PROJECTION=PASS
+
+-- HV-002 regulator upsert: canonical conflict target requires a unique arbiter.
+begin;
+create temp table hv002_regulator_identity(
+  id uuid primary key default gen_random_uuid(),
+  jurisdiction_key text not null,
+  regulator_name text not null,
+  regulator_type text not null,
+  authority_scope text not null,
+  source_url text not null,
+  source_snapshot_id uuid,
+  effective_from date,
+  effective_to date,
+  verification_status text not null default 'unverified' check(verification_status in ('unverified','verified','superseded','conflict')),
+  verified_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+do $test$
+begin
+  begin
+    insert into hv002_regulator_identity(jurisdiction_key,regulator_name,regulator_type,authority_scope,source_url)
+    values ('fixture','authority','type','scope','https://fixture.invalid')
+    on conflict(jurisdiction_key,regulator_name) do update set authority_scope=excluded.authority_scope;
+    raise exception 'original missing unique arbiter unexpectedly succeeded';
+  exception when invalid_column_reference then null;
+  end;
+  if exists(select 1 from hv002_regulator_identity) then raise exception 'failed upsert persisted rows'; end if;
+end
+$test$;
+create unique index hv002_regulator_fixture_identity_idx on hv002_regulator_identity(jurisdiction_key,regulator_name);
+insert into hv002_regulator_identity(jurisdiction_key,regulator_name,regulator_type,authority_scope,source_url,source_snapshot_id,verification_status)
+values ('fixture','authority','type','original','https://fixture.invalid/original','00000000-0000-4000-8000-000000000001','unverified');
+do $test$
+declare prior_id uuid; prior_created timestamptz;
+begin
+  select id,created_at into strict prior_id,prior_created from hv002_regulator_identity;
+  insert into hv002_regulator_identity(jurisdiction_key,regulator_name,regulator_type,authority_scope,source_url,effective_from,verification_status,verified_at)
+  values ('fixture','authority','type2','updated','https://fixture.invalid/updated','2026-01-01','verified','2026-01-02T00:00:00Z')
+  on conflict (jurisdiction_key,regulator_name) do update set
+    regulator_type=excluded.regulator_type,
+    authority_scope=excluded.authority_scope,
+    source_url=excluded.source_url,
+    effective_from=excluded.effective_from,
+    verification_status=excluded.verification_status,
+    verified_at=excluded.verified_at,
+    updated_at=now();
+  if (select count(*) from hv002_regulator_identity)<>1
+    or not exists(select 1 from hv002_regulator_identity where id=prior_id and created_at=prior_created and source_snapshot_id='00000000-0000-4000-8000-000000000001' and authority_scope='updated' and source_url='https://fixture.invalid/updated' and verification_status='verified')
+  then raise exception 'upsert failed identity or lineage preservation'; end if;
+  insert into hv002_regulator_identity(jurisdiction_key,regulator_name,regulator_type,authority_scope,source_url)
+  values ('fixture-other','authority','type','scope','https://fixture.invalid');
+  if (select count(*) from hv002_regulator_identity)<>2 then raise exception 'cross-jurisdiction identity collision'; end if;
+  begin
+    insert into hv002_regulator_identity(jurisdiction_key,regulator_name,regulator_type,authority_scope,source_url)
+    values ('fixture','authority','type','scope','https://fixture.invalid');
+    raise exception 'duplicate identity unexpectedly accepted';
+  exception when unique_violation then null;
+  end;
+end
+$test$;
+rollback;
+\echo HV002_REGULATOR_CONFLICT_ARBITER=PASS
