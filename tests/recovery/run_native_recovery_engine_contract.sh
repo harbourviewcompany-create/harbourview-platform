@@ -41,7 +41,7 @@ create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations(version text primary key, name text, statements text[]);
 insert into supabase_migrations.schema_migrations(version,name) values('20990101000000','native_checkpoint_fixture');
 create schema hv_native_checkpoint_fixture;
-create role hv_native_reader nologin;
+create role hv_native_reader login password 'fixture-only' nosuperuser nocreatedb nocreaterole nobypassrls;
 create table hv_native_checkpoint_fixture.items(id bigint generated always as identity primary key, amount integer not null check(amount>0), visible boolean not null);
 create index fixture_amount_idx on hv_native_checkpoint_fixture.items(amount);
 alter table hv_native_checkpoint_fixture.items enable row level security;
@@ -55,6 +55,8 @@ create unlogged table hv_native_checkpoint_fixture.unlogged_rows(value text);
 insert into hv_native_checkpoint_fixture.unlogged_rows values('fixture-persisted');
 commit;
 SQL
+reader_sql(){ docker exec -i -e PGPASSWORD=fixture-only "$1" psql -X -h 127.0.0.1 -U hv_native_reader -d postgres -qAt -v ON_ERROR_STOP=1 -c 'select count(*) from hv_native_checkpoint_fixture.items'; }
+test "$(reader_sql "$name")" = 1 || fail source_rls
 # A content-bound synthetic identity, deliberately distinct from historical replay.
 printf '%s\n' '{"format":1,"scope":"native_fixture_only","prefixCount":1,"fixture":"cold-checkpoint"}' > "$work/identity.json"
 helper=tests/recovery/replay_checkpoint_archive.sh
@@ -79,7 +81,7 @@ echo HV002_NATIVE_ENGINE_TAMPER_REJECTED=PASS
 bash "$helper" restore "$name" "$work/identity.json" "$work/archive"
 # Test restored behavior independently of equality hashes.
 test "$(sql "$target" -c "select count(*) from hv_native_checkpoint_fixture.items")" = 2 || fail restored_rows
-test "$(sql "$target" -c "set role hv_native_reader; select count(*) from hv_native_checkpoint_fixture.items")" = 1 || fail restored_rls
+test "$(reader_sql "$target")" = 1 || fail restored_rls
 test "$(sql "$target" -c "select count(*) from hv_native_checkpoint_fixture.unlogged_rows where value='fixture-persisted'")" = 1 || fail restored_unlogged_rows
 test "$(sql "$target" -c "select count(*) from supabase_migrations.schema_migrations where version='20990101000000' and name='native_checkpoint_fixture'")" = 1 || fail restored_ledger
 test "$(sql "$target" -c "insert into hv_native_checkpoint_fixture.items(amount,visible) values(13,true) returning id")" = 3 || fail restored_sequence
