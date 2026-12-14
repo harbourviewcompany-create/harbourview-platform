@@ -53,6 +53,8 @@ run_replay() {
   run_sql < "$ROOT/tests/recovery/hv002_matrix_target_scope.sql"
   run_sql < "$ROOT/tests/recovery/hv002_view_contract_transition.sql"
   run_sql < "$ROOT/tests/recovery/hv002_source_registry_kind.sql"
+  node "$ROOT/tests/recovery/hv002_evaluator_dependency_contract.mjs" "$ROOT" > "$work/evaluator-dependency-fixture.sql"
+  run_sql < "$work/evaluator-dependency-fixture.sql"
   run_sql -Atc "select 'REPLAY_POSTGRES=' || current_setting('server_version')"
   # Official Storage service owns its schema migration chain; do not fabricate buckets/objects.
   # The sidecar shares the DB's network-none namespace (loopback only), is removed
