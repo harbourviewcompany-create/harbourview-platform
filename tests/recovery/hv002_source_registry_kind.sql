@@ -568,3 +568,98 @@ end
 $test$;
 rollback;
 \echo HV002_PROVENANCE_DDL_TRANSITION=PASS
+
+-- Hardening 007 must use the existing governed evaluator, not a new alias
+-- or fabricated production evidence. All rows below are synthetic test data.
+begin;
+create schema hv002_lineage_fixture;
+create table hv002_lineage_fixture.cells(jurisdiction_key text,dimension_key text,applicability text,evaluated_status text,primary key(jurisdiction_key,dimension_key));
+create view hv002_lineage_fixture.v_jurisdiction_data_depth_evaluator with(security_invoker=on) as select * from hv002_lineage_fixture.cells;
+create table hv002_lineage_fixture.jurisdiction_hierarchy(jurisdiction_key text primary key,jurisdiction_level text not null);
+do $test$
+begin
+  begin
+    execute $original$create or replace function hv002_lineage_fixture.assert_full_depth_291x32()
+returns table (
+  jurisdiction_count bigint,
+  dimension_count bigint,
+  matrix_rows bigint,
+  unknown_applicability bigint,
+  unresolved_cells bigint,
+  unknown_hierarchy bigint,
+  gate_pass boolean
+)
+language sql stable security definer set search_path=hv002_lineage_fixture as $$
+  with x as (select * from hv002_lineage_fixture.jurisdiction_data_depth_evaluator)
+  select
+    count(distinct jurisdiction_key)::bigint,
+    count(distinct dimension_key)::bigint,
+    count(*)::bigint,
+    count(*) filter(where applicability='unknown')::bigint,
+    count(*) filter(where evaluated_status in ('missing','blocked','stale','conflict','unmeasured'))::bigint,
+    (select count(*) from hv002_lineage_fixture.jurisdiction_hierarchy where jurisdiction_level='unknown')::bigint,
+    (
+      count(distinct jurisdiction_key)=291
+      and count(distinct dimension_key)=32
+      and count(*)=291*32
+      and count(*) filter(where applicability='unknown')=0
+      and count(*) filter(where evaluated_status in ('missing','blocked','stale','conflict','unmeasured'))=0
+      and (select count(*) from hv002_lineage_fixture.jurisdiction_hierarchy where jurisdiction_level='unknown')=0
+    )
+  from x;
+$$;$original$;
+    raise exception 'original incorrect relation unexpectedly resolved';
+  exception when undefined_table then null;
+  end;
+end
+$test$;
+create or replace function hv002_lineage_fixture.assert_full_depth_291x32()
+returns table (
+  jurisdiction_count bigint,
+  dimension_count bigint,
+  matrix_rows bigint,
+  unknown_applicability bigint,
+  unresolved_cells bigint,
+  unknown_hierarchy bigint,
+  gate_pass boolean
+)
+language sql stable security definer set search_path=hv002_lineage_fixture as $$
+  with x as (select * from hv002_lineage_fixture.v_jurisdiction_data_depth_evaluator)
+  select
+    count(distinct jurisdiction_key)::bigint,
+    count(distinct dimension_key)::bigint,
+    count(*)::bigint,
+    count(*) filter(where applicability='unknown')::bigint,
+    count(*) filter(where evaluated_status in ('missing','blocked','stale','conflict','unmeasured'))::bigint,
+    (select count(*) from hv002_lineage_fixture.jurisdiction_hierarchy where jurisdiction_level='unknown')::bigint,
+    (
+      count(distinct jurisdiction_key)=291
+      and count(distinct dimension_key)=32
+      and count(*)=291*32
+      and count(*) filter(where applicability='unknown')=0
+      and count(*) filter(where evaluated_status in ('missing','blocked','stale','conflict','unmeasured'))=0
+      and (select count(*) from hv002_lineage_fixture.jurisdiction_hierarchy where jurisdiction_level='unknown')=0
+    )
+  from x;
+$$;
+
+revoke all on function hv002_lineage_fixture.assert_full_depth_291x32() from public,anon,authenticated;
+grant execute on function hv002_lineage_fixture.assert_full_depth_291x32() to service_role;
+do $test$
+begin
+  if (select gate_pass from hv002_lineage_fixture.assert_full_depth_291x32()) is distinct from false then raise exception 'empty matrix passed'; end if;
+  insert into hv002_lineage_fixture.cells select 'fixture-'||j,'dimension-'||d,'applicable','complete' from generate_series(1,291) j cross join generate_series(1,32) d;
+  insert into hv002_lineage_fixture.jurisdiction_hierarchy select 'fixture-'||j,'national' from generate_series(1,291) j;
+  if not exists(select 1 from hv002_lineage_fixture.assert_full_depth_291x32() where gate_pass and matrix_rows=9312 and jurisdiction_count=291 and dimension_count=32) then raise exception 'complete synthetic matrix did not pass'; end if;
+  update hv002_lineage_fixture.cells set applicability='unknown' where jurisdiction_key='fixture-1' and dimension_key='dimension-1';
+  if not exists(select 1 from hv002_lineage_fixture.assert_full_depth_291x32() where not gate_pass and unknown_applicability=1) then raise exception 'unknown applicability passed'; end if;
+  update hv002_lineage_fixture.cells set applicability='applicable',evaluated_status='blocked' where jurisdiction_key='fixture-1' and dimension_key='dimension-1';
+  if not exists(select 1 from hv002_lineage_fixture.assert_full_depth_291x32() where not gate_pass and unresolved_cells=1) then raise exception 'blocked evidence passed'; end if;
+  update hv002_lineage_fixture.cells set evaluated_status='complete';
+  update hv002_lineage_fixture.jurisdiction_hierarchy set jurisdiction_level='unknown' where jurisdiction_key='fixture-1';
+  if not exists(select 1 from hv002_lineage_fixture.assert_full_depth_291x32() where not gate_pass and unknown_hierarchy=1) then raise exception 'unknown hierarchy passed'; end if;
+  if has_function_privilege('anon','hv002_lineage_fixture.assert_full_depth_291x32()','execute') or has_function_privilege('authenticated','hv002_lineage_fixture.assert_full_depth_291x32()','execute') or not has_function_privilege('service_role','hv002_lineage_fixture.assert_full_depth_291x32()','execute') then raise exception 'certification function privilege mismatch'; end if;
+end
+$test$;
+rollback;
+\echo HV002_LINEAGE_CERTIFICATION_VIEW=PASS
