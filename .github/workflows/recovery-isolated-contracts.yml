@@ -147,6 +147,8 @@ jobs:
           cp -a supabase/migrations supabase/release-controls "$workspace/supabase/"
           cp scripts/prepare-production-faithful-migration-replay.mjs "$workspace/scripts/"
           (cd "$workspace" && node scripts/prepare-production-faithful-migration-replay.mjs --apply)
+          node tests/recovery/migration_dependency_inventory.mjs --self-test
+          node tests/recovery/migration_dependency_inventory.mjs "$workspace/supabase/migrations" "$workspace/dependencies.json" 1132
           git diff --exit-code -- supabase/migrations supabase/release-controls
           echo MIGRATION_REPLAY_PREPARATION=PASS
 
