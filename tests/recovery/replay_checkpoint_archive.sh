@@ -129,7 +129,8 @@ if [[ "$mode" = create ]]; then
   # The prior TCP replication attempt was rejected by existing HBA. Try the
   # existing local Unix-socket authentication path, without editing HBA, roles,
   # passwords or replication settings. Only known container-local paths allowed.
-  local socket_paths socket_dir=''
+  socket_paths=''
+  socket_dir=''
   socket_paths="$(sql "$source" -c "show unix_socket_directories")" || fail socket_configuration
   if [[ "$socket_paths" = /var/run/postgresql || "$socket_paths" = /tmp ]]; then socket_dir="$socket_paths"; fi
   if [[ -n "$socket_dir" ]]; then
