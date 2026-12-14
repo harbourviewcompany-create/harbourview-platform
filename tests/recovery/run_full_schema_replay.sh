@@ -13,7 +13,7 @@ source_name="$name"
 storage_name="$name-storage"
 mode=clean
 archive_dir="$work/verified-checkpoint"
-checkpoint_count=1133
+checkpoint_count=1147
 if [[ "$#" -ne 0 ]]; then
   [[ "$#" = 2 && ( "$1" = --checkpoint-only || "$1" = --resume-checkpoint ) ]] || { echo 'usage: run_full_schema_replay.sh [--checkpoint-only|--resume-checkpoint /absolute/private/archive-directory]'; exit 2; }
   [[ "${GITHUB_ACTIONS:-false}" != true ]] || { echo HV002_CHECKPOINT_BLOCKED=development_mode_in_ci; exit 1; }
@@ -39,13 +39,14 @@ export LC_ALL=C
 mapfile -t files < <(find "$work/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print | sort)
 test "${#files[@]}" -gt 1000
 echo "FULL_SCHEMA_REPLAY_PLANNED=${#files[@]}"
-test "$(basename "${files[$((checkpoint_count-1))]}")" = 20260923001000_full_depth_dynamic_evaluator.sql
+test "$(basename "${files[$((checkpoint_count-1))]}")" = 20260923043001_kz_pathway_calendar_format_depth.sql
 bash -n tests/recovery/replay_checkpoint_archive.sh
 node tests/recovery/replay_failure_diagnostics.mjs --self-test
 node tests/recovery/replay_checkpoint_identity.mjs --self-test
 run_replay() {
   local attempt="$1" count=0 ready=false file
-  docker run --rm -d --name "$name" --network none --no-healthcheck \
+  # Retain the disposable source across a clean shutdown for cold checkpoints.
+  docker run -d --name "$name" --network none --no-healthcheck \
     --security-opt no-new-privileges --label harbourview.recovery=hv002-isolated \
     -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=postgres \
     -e PGPORT=5432 -e POSTGRES_PORT=5432 -e PGPASSWORD=fixture-only \
