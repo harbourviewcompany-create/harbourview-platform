@@ -663,3 +663,34 @@ end
 $test$;
 rollback;
 \echo HV002_LINEAGE_CERTIFICATION_VIEW=PASS
+
+-- Verify historical unique-slug contract without changing global uniqueness.
+begin;
+create temp table hv002_pathway(id uuid primary key default gen_random_uuid(),country_id uuid not null,iso_alpha2 text not null,slug text not null unique,summary text,source_urls text[],last_verified_at timestamptz,qualifying_conditions text[]);
+do $test$
+begin
+  begin
+    insert into hv002_pathway(country_id,iso_alpha2,slug) values('00000000-0000-4000-8000-000000000001','LT','fixture')
+    on conflict(country_id,slug) do update set summary=excluded.summary;
+    raise exception 'original composite target unexpectedly accepted';
+  exception when invalid_column_reference then null;
+  end;
+end
+$test$;
+insert into hv002_pathway(country_id,iso_alpha2,slug,summary) values('00000000-0000-4000-8000-000000000001','LT','fixture','original');
+do $test$
+declare prior_id uuid;
+begin
+  select id into strict prior_id from hv002_pathway;
+  insert into hv002_pathway(country_id,iso_alpha2,slug,summary) values('00000000-0000-4000-8000-000000000001','LT','fixture','updated')
+  on conflict(slug) do update set summary=excluded.summary
+  where hv002_pathway.country_id=excluded.country_id and hv002_pathway.iso_alpha2=excluded.iso_alpha2;
+  if not exists(select 1 from hv002_pathway where id=prior_id and summary='updated') then raise exception 'identity or upsert failed'; end if;
+  insert into hv002_pathway(country_id,iso_alpha2,slug,summary) values('00000000-0000-4000-8000-000000000002','OTHER','fixture','wrong')
+  on conflict(slug) do update set summary=excluded.summary
+  where hv002_pathway.country_id=excluded.country_id and hv002_pathway.iso_alpha2=excluded.iso_alpha2;
+  if not exists(select 1 from hv002_pathway where id=prior_id and summary='updated' and iso_alpha2='LT') or (select count(*) from hv002_pathway)<>1 then raise exception 'cross-country collision changed identity'; end if;
+end
+$test$;
+rollback;
+\echo HV002_PATHWAY_SLUG_CONTRACT=PASS
