@@ -8,6 +8,8 @@ import { createHash } from 'node:crypto'
 const header = /^psql:\/tmp\/hv-replay-step\.sql:(\d{1,7}): (?:ERROR|FATAL):\s+([0-9A-Z]{5}):?\s*(.*)$/
 const identifier = /^[a-z_][a-z0-9_]{0,62}(?:\.[a-z_][a-z0-9_]{0,62})?$/
 const patterns = [
+  ['23514', /^new row for relation "([^"]+)" violates check constraint "[^"]+"$/, 'check_constraint_violation'],
+  ['42P10', /^there is no unique or exclusion constraint matching the ON CONFLICT specification$/, 'missing_conflict_arbiter'],
   ['42P01', /^relation "([^"]+)" does not exist$/, 'missing_relation'],
   ['42P01', /^missing FROM-clause entry for table "([^"]+)"$/, 'missing_from_scope'],
   ['42P01', /^invalid reference to FROM-clause entry for table "([^"]+)"$/, 'invalid_from_scope'],
@@ -50,6 +52,10 @@ function selfTest() {
     [{ line: 263, sqlstate: '42703', kind: 'missing_column', identifier: 'c.display_name' }])
   assert.deepEqual(diagnose(prefix + '42P01:  missing FROM-clause entry for table "c"', sql),
     [{ line: 263, sqlstate: '42P01', kind: 'missing_from_scope', identifier: 'c' }])
+  assert.deepEqual(diagnose(prefix + '23514:  new row for relation "countries" violates check constraint "internal_constraint"', sql),
+    [{ line: 263, sqlstate: '23514', kind: 'check_constraint_violation', identifier: 'countries' }])
+  assert.deepEqual(diagnose(prefix + '42P10:  there is no unique or exclusion constraint matching the ON CONFLICT specification', sql),
+    [{ line: 263, sqlstate: '42P10', kind: 'missing_conflict_arbiter' }])
   const unsafe = [
     prefix + '42P01:  relation "private_unreferenced_token" does not exist',
     prefix + '42P01:  relation "https://private.invalid/password" does not exist',
