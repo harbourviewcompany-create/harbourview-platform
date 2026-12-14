@@ -12,6 +12,7 @@ name="hv-schema-replay-${GITHUB_RUN_ID:-$$}"
 source_name="$name"
 storage_name="$name-storage"
 mode=clean
+if [[ "${HV002_RESTORED_SUFFIX_ONLY:-0}" = 1 ]]; then mode=restored-suffix; fi
 archive_dir="$work/verified-checkpoint"
 profile="$ROOT/tests/recovery/replay_recovery_profile.json"
 profile_values="$(node -e 'const p=require(process.argv[1]);const c=p.checkpoint;if(p.format!==1||!Number.isSafeInteger(p.plannedMigrations)||p.plannedMigrations<1||!c||!Number.isSafeInteger(c.count)||c.count<1||c.count>p.plannedMigrations||!/^\d{14}_[a-zA-Z0-9_.-]+\.sql$/.test(c.lastMigration)||!/^[a-f0-9]{64}$/.test(c.prefixSha256))process.exit(1);console.log([p.plannedMigrations,c.count,c.lastMigration,c.prefixSha256].join(" "))' "$profile")"
@@ -217,7 +218,7 @@ SQL
     # autocommit would drop it before INSERT. Pin this specific replay contract.
     local -a transaction_args=()
     case "$(basename "$file")" in
-      20260622162300_restore_core_education_modules.sql|20260922233000_full_depth_dimension_state_matrix.sql|20260923001000_full_depth_dynamic_evaluator.sql|20260923033000_evidence_snapshot_gate_002.sql|20260923034000_evidence_architecture_hardening_003.sql|20260923131000_authoritative_full_depth_evidence_store.sql|20260923003000_authority_evidence_tranche_001.sql|20260923030000_evidence_architecture_hardening_001.sql)
+      20260622162300_restore_core_education_modules.sql|20260922233000_full_depth_dimension_state_matrix.sql|20260923001000_full_depth_dynamic_evaluator.sql|20260923033000_evidence_snapshot_gate_002.sql|20260923034000_evidence_architecture_hardening_003.sql|20260923131000_authoritative_full_depth_evidence_store.sql|20260923003000_authority_evidence_tranche_001.sql|20260923030000_evidence_architecture_hardening_001.sql|20260923044500_lt_primary_regulatory_depth.sql)
         # The matrix replaces two incompatible views atomically; no CASCADE.
         transaction_args=(-1) ;;
     esac
@@ -250,6 +251,7 @@ SQL
         echo HV002_CHECKPOINT_VERIFICATION_FAILED=prefix_changed
         if [[ "$mode" = --checkpoint-only ]]; then return 1; fi
         checkpoint_failed=true
+        if [[ "$mode" = restored-suffix ]]; then return 1; fi
         continue
       fi
       if bash tests/recovery/replay_checkpoint_archive.sh create "$name" "$work/checkpoint-identity-$attempt.json" "$archive_dir"; then
@@ -273,7 +275,13 @@ SQL
         fi
         if [[ "$checkpoint_failed" = false ]]; then
           if bash tests/recovery/replay_checkpoint_archive.sh restore "$name" "$work/checkpoint-identity-$attempt.json" "$archive_dir"; then
-            docker rm -f -v "$source_name-restored" >/dev/null
+            if [[ "$mode" = restored-suffix ]]; then
+              docker rm -f -v "$source_name" >/dev/null
+              name="$source_name-restored"
+              echo "HV002_DEVELOPMENT_PREFIX_RESTORED=$count"
+            else
+              docker rm -f -v "$source_name-restored" >/dev/null
+            fi
           else
             echo HV002_CHECKPOINT_REUSE_TEST_FAILED=1
             checkpoint_failed=true
@@ -285,9 +293,11 @@ SQL
         # Keep collecting migration failure evidence independently of backup tests.
         checkpoint_failed=true
       fi
+      if [[ "$mode" = restored-suffix && "$checkpoint_failed" = true ]]; then return 1; fi
     fi
   done
-  if [[ "$mode" = --resume-checkpoint ]]; then
+  if [[ "$mode" = --resume-checkpoint || "$mode" = restored-suffix ]]; then
+    if [[ "$checkpoint_failed" = true ]]; then return 1; fi
     echo "HV002_DEVELOPMENT_SUFFIX_APPLIED=$count"
     return 0
   fi
