@@ -239,6 +239,9 @@ where not exists (
 // Patch only the temporary replay copy with a type/absence-correct equivalent;
 // checked migrations and the production ledger stay unchanged.
 const REPLAY_CONTENT_PATCHES = [
+  // Five canonical evidence tranches explicitly use this conflict target.
+  // Reject duplicate existing identities; never delete or merge history.
+  {"file":"20260923003000_authority_evidence_tranche_001.sql","anchor":"insert into public.jurisdiction_regulators\n","replacement":"create unique index jurisdiction_regulators_replay_identity_idx\n  on public.jurisdiction_regulators(jurisdiction_key,regulator_name);\n\ninsert into public.jurisdiction_regulators\n"},
   // Historical evaluator consumes dimension metadata from its base CTE, not state rows.
   {"file":"20260923001000_full_depth_dynamic_evaluator.sql","anchor":"  select s.*, c.country_name, c.jurisdiction_level,\n         d.required_for_regulatory_publication, d.requires_primary_source, d.freshness_days","replacement":"  select s.*, c.country_name,\n         case when c.iso_alpha2 ~ '^[A-Z]{2}$' then 'national' else 'subnational' end as jurisdiction_level,\n         d.display_name, d.layer,\n         d.required_for_regulatory_publication, d.requires_primary_source, d.freshness_days"},
   // Use the established historical key classification only for task metadata.
