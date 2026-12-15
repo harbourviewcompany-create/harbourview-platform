@@ -9,10 +9,16 @@ async function key(name:string,secret=false){
  const f=await open(path(name),constants.O_RDONLY|constants.O_NOFOLLOW)
  try{const s=await f.stat();if(!s.isFile()||s.size<1||s.size>8192||(secret&&((s.mode&0o077)!==0||(typeof process.getuid==='function'&&s.uid!==process.getuid()))))throw Error('anchor key permissions');const raw=await f.readFile();if(raw.length>8192)throw Error('key bounds');return raw.toString('utf8')}finally{await f.close()}
 }
+function archiveSelection(){
+ const path=process.env.HV_WITNESS_ARCHIVE_SEAL_PATH,digest=process.env.HV_WITNESS_ARCHIVE_SEAL_DIGEST
+ if(!path&&!digest)return undefined
+ if(!path||!isAbsolute(path)||!digest||! /^[0-9a-f]{64}$/.test(digest))throw Error('incomplete archive seal configuration')
+ return {path,digest}
+}
 async function main(){
  const args=process.argv.slice(2)
  if(args.length>1||args.some(x=>x!=='--initialize'&&x!=='--watch'))throw Error('invalid anchor mode')
- const store={journalDir:path('HV_WITNESS_JOURNAL_DIR'),anchorPath:path('HV_WITNESS_ANCHOR_PATH'),receiptDir:path('HV_WITNESS_RECEIPT_DIR')}
+ const store={journalDir:path('HV_WITNESS_JOURNAL_DIR'),anchorPath:path('HV_WITNESS_ANCHOR_PATH'),receiptDir:path('HV_WITNESS_RECEIPT_DIR'),archive:archiveSelection()}
  const keys={checkpointPublicKey:await key('HV_WITNESS_CHECKPOINT_PUBLIC_KEY_PATH'),reviewerPublicKey:await key('HV_WITNESS_REVIEWER_PUBLIC_KEY_PATH'),anchorPublicKey:await key('HV_WITNESS_ANCHOR_PUBLIC_KEY_PATH')}
  const input={store,keys,anchorPrivateKey:await key('HV_ANCHOR_SIGNING_KEY_PATH',true),allowGenesis:args.includes('--initialize')}
  if(!args.includes('--watch')){

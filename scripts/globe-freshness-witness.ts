@@ -11,8 +11,14 @@ async function keyFile(p:string,privateKey:boolean){
  const f=await open(p,constants.O_RDONLY|constants.O_NOFOLLOW)
  try{const s=await f.stat();if(!s.isFile()||s.size<1||s.size>8192||(privateKey&&((s.mode&0o077)!==0||(typeof process.getuid==='function'&&s.uid!==process.getuid()))))throw Error('key permissions');return await f.readFile('utf8')}finally{await f.close()}
 }
+function archiveSelection(){
+ const path=process.env.HV_WITNESS_ARCHIVE_SEAL_PATH,digest=process.env.HV_WITNESS_ARCHIVE_SEAL_DIGEST
+ if(!path&&!digest)return undefined
+ if(!path||!isAbsolute(path)||!digest||! /^[0-9a-f]{64}$/.test(digest))throw Error('incomplete archive seal configuration')
+ return {path,digest}
+}
 async function main(){
- const journal={journalDir:path('HV_WITNESS_JOURNAL_DIR'),anchorPath:path('HV_WITNESS_ANCHOR_PATH'),receiptDir:path('HV_WITNESS_RECEIPT_DIR')}
+ const journal={journalDir:path('HV_WITNESS_JOURNAL_DIR'),anchorPath:path('HV_WITNESS_ANCHOR_PATH'),receiptDir:path('HV_WITNESS_RECEIPT_DIR'),archive:archiveSelection()}
  const checkpointKey=await keyFile(path('HV_WITNESS_CHECKPOINT_PUBLIC_KEY_PATH'),false),witnessKey=createPrivateKey(await keyFile(path('HV_WITNESS_SIGNING_KEY_PATH'),true))
  const w=createPublicKey(witnessKey),c=createPublicKey(checkpointKey)
  if(w.asymmetricKeyType!=='ed25519'||c.asymmetricKeyType!=='ed25519'||w.export({type:'spki',format:'der'}).equals(c.export({type:'spki',format:'der'})))throw Error('distinct witness required')

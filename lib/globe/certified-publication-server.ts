@@ -223,7 +223,7 @@ async function readJournalRecord(j:WitnessJournal,sequence:number,keys:JournalKe
  const raw=await readBounded(journalPath(j,sequence)),entry=JSON.parse(raw) as JournalEntry
  const record=reviewedRecord(entry,keys,now,historyOnly)
  if(record.checkpoint.sequence!==sequence)throw Error('journal filename mismatch')
- return {record,bytes:Buffer.byteLength(raw)}
+ return {record,bytes:Buffer.byteLength(raw),entryDigest:hash(raw)}
 }
 /** Cold start audits every record. A live witness may resume from its own verified
  * in-memory pin, which is rechecked on disk. The external anchor is checked each
@@ -279,7 +279,8 @@ export async function appendWitnessJournal(j:WitnessJournal,keys:JournalKeys,ent
 
 // Independently administered receipt store. The pointer is a compatibility
 // projection, not the authority: immutable receipts are checked before use.
-export type AnchorStore=WitnessJournal & {receiptDir:string}
+export type ArchiveSelection={path:string;digest:string}
+export type AnchorStore=WitnessJournal & {receiptDir:string;archive?:ArchiveSelection}
 type AnchorReceipt={format:1;scope:'harbourview-globe-anchor-v1';epoch:string;sequence:number;digest:string;root:string;previousReceiptDigest:string|null}
 type AnchorKeys=JournalKeys & {anchorPublicKey:string}
 const receiptPath=(store:AnchorStore,sequence:number)=>join(store.receiptDir,String(sequence).padStart(16,'0')+'.json')
@@ -291,11 +292,13 @@ async function checkAnchorStore(store:AnchorStore,keys:AnchorKeys){
  const publicKeys=[keys.checkpointPublicKey,keys.reviewerPublicKey,keys.anchorPublicKey].map(k=>createPublicKey(k))
  if(publicKeys.some(k=>k.asymmetricKeyType!=='ed25519')||new Set(publicKeys.map(k=>k.export({type:'spki',format:'der'}).toString('base64'))).size!==3)throw Error('distinct anchor key required')
 }
-async function auditReceipts(store:AnchorStore,keys:AnchorKeys){
+async function auditReceipts(store:AnchorStore,keys:AnchorKeys,boundary?:VerifiedArchiveBoundary){
  const names=(await readdir(store.receiptDir)).filter(n=>/^\d{16}\.json$/.test(n)).sort()
  if(names.length>JOURNAL_MAX_RECORDS||names.some((n,i)=>n!==String(i+1).padStart(16,'0')+'.json'))throw Error('anchor receipt gap or bounds')
- let last:AnchorReceipt|undefined,digest:string|null=null
- for(let i=0;i<names.length;i++){
+ let last:AnchorReceipt|undefined=boundary?.receipt,digest:string|null=boundary?.seal.receiptDigest??null
+ const start=boundary?.seal.sequence??0
+ if(names.length<start)throw Error('receipt history below archive boundary')
+ for(let i=start;i<names.length;i++){
   const raw=await readBounded(receiptPath(store,i+1))
   if(Buffer.byteLength(raw)>8192)throw Error('receipt bounds')
   const p=signedPayload(JSON.parse(raw),keys.anchorPublicKey) as AnchorReceipt
@@ -313,10 +316,13 @@ async function matchReceipt(store:AnchorStore,keys:AnchorKeys,receipt:AnchorRece
  * pointer. Only the independently signed receipt head is eligible. */
 export async function readAnchoredWitness(store:AnchorStore,keys:AnchorKeys,now=Date.now(),pin?:WitnessPin){
  await checkAnchorStore(store,keys)
- const {last}=await auditReceipts(store,keys),anchor=await readAnchor(store)
+ const boundary=await loadArchiveBoundary(store,keys,now)
+ const {last}=await auditReceipts(store,keys,boundary),anchor=await readAnchor(store)
  if(!last||last.sequence!==anchor.sequence||last.digest!==anchor.digest)throw Error('anchor pointer not acknowledged')
  if(pin&&(last.sequence<pin.sequence||(last.sequence===pin.sequence&&last.digest!==pin.digest)))throw Error('anchor process rollback')
- const head=await readWitnessJournal(store,keys,now,pin,true)
+ const base=boundary?{sequence:boundary.seal.sequence,digest:boundary.seal.publicationDigest}:undefined
+ const effectivePin=pin&&(!base||pin.sequence>=base.sequence)?pin:base
+ const head=await readWitnessJournal(store,keys,now,effectivePin,true)
  if(head.checkpoint.sequence<last.sequence)throw Error('anchor beyond verified journal')
  return matchReceipt(store,keys,last,now,false)
 }
@@ -331,9 +337,10 @@ export async function advanceWitnessAnchor(input:{store:AnchorStore;keys:AnchorK
  const lock=join(store.receiptDir,'.anchor-lock')
  await mkdir(lock,{mode:0o700})
  try{
-  const anchor=await readAnchor(store),{last,digest}=await auditReceipts(store,keys)
+  const boundary=await loadArchiveBoundary(store,keys,now)
+  const anchor=await readAnchor(store),{last,digest}=await auditReceipts(store,keys,boundary)
   // Full journal audit includes original reviewer authorization and predecessor links.
-  const head=await readWitnessJournal(store,keys,now,undefined,true)
+  const head=await readWitnessJournal(store,keys,now,boundary?{sequence:boundary.seal.sequence,digest:boundary.seal.publicationDigest}:undefined,true)
   if(last){
    await matchReceipt(store,keys,last,now,true)
    if(anchor.sequence>last.sequence||(anchor.sequence===last.sequence&&anchor.digest!==last.digest)||anchor.sequence<last.sequence-1)throw Error('anchor pointer divergence')
@@ -357,4 +364,73 @@ export async function advanceWitnessAnchor(input:{store:AnchorStore;keys:AnchorK
   await durableFile(store.anchorPath,JSON.stringify({sequence,digest:next.digest}),true)
   return {sequence,digest:next.digest,recovered:false}
  }finally{await rmdir(lock)}
+}
+
+
+// Audit seals are offline, dual-authorized archive boundaries, not new
+// publication authority. All original records and receipts remain retained.
+type ArchiveSeal={format:1;scope:'harbourview-globe-archive-v1';epoch:string;sequence:number;publicationDigest:string;root:string;receiptDigest:string;historyCommitment:string;previousSealDigest:string|null}
+type VerifiedArchiveBoundary={seal:ArchiveSeal;receipt:AnchorReceipt;record:Certified}
+const ARCHIVE_MAX_ENTRIES=2048
+const ARCHIVE_MAX_BYTES=128*1024*1024
+function validateSeal(p:ArchiveSeal){
+ if(!p||p.format!==1||p.scope!=='harbourview-globe-archive-v1'||!uuid(p.epoch)||!validSeq(p.sequence)||!hex(p.publicationDigest)||!hex(p.root)||!hex(p.receiptDigest)||!hex(p.historyCommitment)||(p.previousSealDigest!==null&&!hex(p.previousSealDigest)))throw Error('invalid archive seal')
+ return p
+}
+function receiptForRecord(raw:string,keys:AnchorKeys,record:Certified,previous:string|null|undefined){
+ if(Buffer.byteLength(raw)>8192)throw Error('receipt bounds')
+ const receipt=signedPayload(JSON.parse(raw),keys.anchorPublicKey) as AnchorReceipt
+ if(receipt.format!==1||receipt.scope!=='harbourview-globe-anchor-v1'||receipt.sequence!==record.checkpoint.sequence||receipt.epoch!==record.checkpoint.epoch||receipt.root!==record.checkpoint.root||receipt.digest!==record.digest||
+ (previous!==undefined&&receipt.previousReceiptDigest!==previous)||(receipt.sequence===1?receipt.previousReceiptDigest!==null:!hex(receipt.previousReceiptDigest)))throw Error('archive receipt continuity or record mismatch')
+ return receipt
+}
+/** Both signatures authorize the same bytes. The exact seal digest is pinned
+ * outside journal and receipt restoration boundaries; never auto-discover it. */
+async function loadArchiveBoundary(store:AnchorStore,keys:AnchorKeys,now:number):Promise<VerifiedArchiveBoundary|undefined>{
+ if(!store.archive)return undefined
+ const {path,digest}=store.archive
+ if(!isAbsolute(path)||!hex(digest))throw Error('invalid archive selection')
+ const archiveDir=await realpath(dirname(path))
+ const dirs=await Promise.all([store.journalDir,store.receiptDir,dirname(store.anchorPath)].map(p=>realpath(p)))
+ if(dirs.some(p=>p===archiveDir||p.startsWith(archiveDir+'/')||archiveDir.startsWith(p+'/')))throw Error('separate archive seal location required')
+ const raw=await readBounded(path)
+ if(Buffer.byteLength(raw)>16384||hash(raw)!==digest)throw Error('archive seal pin mismatch')
+ const e=JSON.parse(raw) as {payload:string;reviewerSignature:string;anchorSignature:string}
+ const seal=validateSeal(signedPayload({payload:e.payload,signature:e.reviewerSignature},keys.reviewerPublicKey) as ArchiveSeal)
+ signedPayload({payload:e.payload,signature:e.anchorSignature},keys.anchorPublicKey)
+ const anchor=await readAnchor(store)
+ if(anchor.sequence<seal.sequence)throw Error('anchor below archive boundary')
+ const item=await readJournalRecord(store,seal.sequence,keys,now,true)
+ const receiptRaw=await readBounded(receiptPath(store,seal.sequence))
+ const receipt=receiptForRecord(receiptRaw,keys,item.record,undefined)
+ if(item.record.digest!==seal.publicationDigest||item.record.checkpoint.root!==seal.root||item.record.checkpoint.epoch!==seal.epoch||hash(receiptRaw)!==seal.receiptDigest)throw Error('archive boundary mismatch')
+ if(anchor.sequence===seal.sequence&&anchor.digest!==seal.publicationDigest)throw Error('archive anchor mismatch')
+ return {seal,receipt,record:item.record}
+}
+/** Produce deterministic unsigned bytes for independent reviewer and anchor
+ * operators to inspect/sign. No keys are accepted and no files are mutated.
+ * Each segment re-verifies exact journal and receipt bytes and all transitions. */
+export async function prepareArchiveSeal(store:AnchorStore,keys:AnchorKeys,now=Date.now()):Promise<string>{
+ await checkAnchorStore(store,keys)
+ const base=await loadArchiveBoundary(store,keys,now)
+ const anchor=await readAnchor(store),count=await journalCount(store)
+ const start=(base?.seal.sequence??0)+1
+ if(anchor.sequence<start||anchor.sequence>count||anchor.sequence-start+1>ARCHIVE_MAX_ENTRIES)throw Error('archive segment bounds or no advancement')
+ let prior=base?.record,receiptDigest=base?.seal.receiptDigest??null,commitment=base?.seal.historyCommitment??hash('harbourview-globe-archive-genesis-v1'),bytes=0
+ for(let sequence=start;sequence<=anchor.sequence;sequence++){
+  const item=await readJournalRecord(store,sequence,keys,now,true)
+  const receiptRaw=await readBounded(receiptPath(store,sequence))
+  bytes+=item.bytes+Buffer.byteLength(receiptRaw)
+  if(bytes>ARCHIVE_MAX_BYTES)throw Error('archive segment byte bounds')
+  witnessSuccessor(prior,item.record)
+  receiptForRecord(receiptRaw,keys,item.record,receiptDigest)
+  receiptDigest=hash(receiptRaw)
+  commitment=hash(JSON.stringify(['harbourview-globe-archive-entry-v1',commitment,sequence,item.entryDigest,receiptDigest]))
+  prior=item.record
+ }
+ if(!prior||prior.digest!==anchor.digest||!receiptDigest)throw Error('archive anchor changed or incomplete')
+ const last=await readAnchor(store)
+ if(last.sequence!==anchor.sequence||last.digest!==anchor.digest)throw Error('archive anchor changed during audit')
+ const seal:ArchiveSeal={format:1,scope:'harbourview-globe-archive-v1',epoch:prior.checkpoint.epoch,sequence:prior.checkpoint.sequence,publicationDigest:prior.digest,root:prior.checkpoint.root,receiptDigest,historyCommitment:commitment,previousSealDigest:store.archive?.digest??null}
+ return JSON.stringify(seal)
 }

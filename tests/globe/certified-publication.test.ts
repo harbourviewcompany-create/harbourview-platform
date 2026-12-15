@@ -3,7 +3,7 @@ import {generateKeyPairSync,sign,createHash} from 'node:crypto'
 import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications,appendWitnessJournal,readWitnessJournal,advanceWitnessAnchor,readAnchoredWitness,readCertifiedPublicationAt} from '@/lib/globe/certified-publication-server'
+import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications,appendWitnessJournal,readWitnessJournal,advanceWitnessAnchor,readAnchoredWitness,readCertifiedPublicationAt,prepareArchiveSeal} from '@/lib/globe/certified-publication-server'
 const now=Date.parse('2026-12-15T00:00:00Z'),epoch='12345678-1234-1234-1234-123456789abc'
 const reviewer=generateKeyPairSync('ed25519'),signer=generateKeyPairSync('ed25519')
 const reviewerPublicKey=reviewer.publicKey.export({type:'spki',format:'pem'}).toString(),signingPrivateKey=signer.privateKey.export({type:'pkcs8',format:'pem'}).toString(),publicKey=signer.publicKey.export({type:'spki',format:'pem'}).toString()
@@ -161,4 +161,51 @@ describe('independent anchor acknowledgments',()=>{
   await writeFile(x.anchorStore.anchorPath,x.old)
   await expect(readAnchoredWitness(x.anchorStore,keys,now,pin)).rejects.toThrow(/rollback/)
  })
+ async function seal(x:Awaited<ReturnType<typeof init>>,archive?:{path:string;digest:string}){
+  const payload=await prepareArchiveSeal({...x.anchorStore,archive},keys,now)
+  const raw=JSON.stringify({payload,reviewerSignature:sign(null,Buffer.from(payload),reviewer.privateKey).toString('base64'),anchorSignature:sign(null,Buffer.from(payload),anchorKey.privateKey).toString('base64')})
+  const dir=join(root,'archive')
+  if(!archive)await mkdir(dir)
+  const path=join(dir,'seal-'+JSON.parse(payload).sequence+'.json')
+  await writeFile(path,raw)
+  return {path,digest:createHash('sha256').update(raw).digest('hex')}
+ }
+ it('verifies a sealed archive boundary and advances a linked successor seal',async()=>{
+  const x=await init();await advanceWitnessAnchor({...x.input,allowGenesis:true},now)
+  const first=await seal(x)
+  await second(x)
+  const anchored={...x.anchorStore,archive:first}
+  expect((await readAnchoredWitness(anchored,keys,now)).checkpoint.sequence).toBe(1)
+  expect((await advanceWitnessAnchor({...x.input,store:anchored},now)).sequence).toBe(2)
+  const next=await seal(x,first)
+  const envelope=JSON.parse(await readFile(next.path,'utf8'))
+  expect(JSON.parse(envelope.payload).previousSealDigest).toBe(first.digest)
+  expect((await readAnchoredWitness({...x.anchorStore,archive:next},keys,now)).checkpoint.sequence).toBe(2)
+  expect(await readFile(join(x.anchorStore.journalDir,name(1)),'utf8')).toBeTruthy()
+  await expect(prepareArchiveSeal({...x.anchorStore,archive:next},keys,now)).rejects.toThrow(/advancement/)
+ })
+ it('rejects incorrect seal pin, missing second signature and restored anchor',async()=>{
+  const x=await init();await advanceWitnessAnchor({...x.input,allowGenesis:true},now)
+  const first=await seal(x);await second(x);await advanceWitnessAnchor(x.input,now)
+  const next=await seal(x,first)
+  await expect(readAnchoredWitness({...x.anchorStore,archive:{...next,digest:'0'.repeat(64)}},keys,now)).rejects.toThrow(/pin/)
+  const envelope=JSON.parse(await readFile(next.path,'utf8'));envelope.anchorSignature='AAAA'
+  const raw=JSON.stringify(envelope);await writeFile(next.path,raw)
+  await expect(readAnchoredWitness({...x.anchorStore,archive:{...next,digest:createHash('sha256').update(raw).digest('hex')}},keys,now)).rejects.toThrow(/signature/)
+  await writeFile(x.anchorStore.anchorPath,x.old)
+  const valid=JSON.stringify({...envelope,anchorSignature:sign(null,Buffer.from(envelope.payload),anchorKey.privateKey).toString('base64')})
+  await writeFile(next.path,valid)
+  await expect(readAnchoredWitness({...x.anchorStore,archive:{...next,digest:createHash('sha256').update(valid).digest('hex')}},keys,now)).rejects.toThrow(/below archive/)
+ })
+ it('refuses to seal a modified historical review or receipt',async()=>{
+  const x=await init();await advanceWitnessAnchor({...x.input,allowGenesis:true},now)
+  const p=join(x.anchorStore.journalDir,name(1)),raw=await readFile(p,'utf8'),entry=JSON.parse(raw)
+  entry.review.signature='AAAA';await writeFile(p,JSON.stringify(entry))
+  await expect(prepareArchiveSeal(x.anchorStore,keys,now)).rejects.toThrow(/signature/)
+  await writeFile(p,raw)
+  const q=join(x.anchorStore.receiptDir,name(1)),receipt=JSON.parse(await readFile(q,'utf8'))
+  receipt.signature='AAAA';await writeFile(q,JSON.stringify(receipt))
+  await expect(prepareArchiveSeal(x.anchorStore,keys,now)).rejects.toThrow(/signature/)
+ })
+
 })
