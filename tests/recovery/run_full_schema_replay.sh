@@ -345,6 +345,47 @@ SQL
       return 1
     fi
     echo FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS
+    # The earlier checkpoint proves only the partial prefix. Require a separate
+    # independently restored full reconstruction, including cluster globals,
+    # full dumpable data, ledger, and catalog, before the logical restore.
+    # The helper verifies a fresh network-none target and removes it after
+    # creation; restore again from the verified bundle for read-only checks.
+    local final_archive="$work/final-reconstruction"
+    local final_identity="$work/checkpoint-identity-$attempt.json"
+    if ! bash tests/recovery/replay_checkpoint_archive.sh create "$name" "$final_identity" "$final_archive"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=final_cold_archive
+      return 1
+    fi
+    if ! bash tests/recovery/replay_checkpoint_archive.sh restore "$name" "$final_identity" "$final_archive"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=final_independent_restore
+      return 1
+    fi
+    local restored_name="$name-restored"
+    if ! docker exec -i "$restored_name" psql -X -h 127.0.0.1 -U postgres -d postgres -qAt -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -f - < "$ROOT/tests/recovery/replay_final_evaluator_integrity.sql" > "$work/final-restored-evaluator.txt" 2>"$work/final-evaluator-error.log"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=restored_evaluator_query
+      return 1
+    fi
+    if ! cmp -s "$work/final-evaluator-$attempt.txt" "$work/final-restored-evaluator.txt"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=restored_evaluator_mismatch
+      return 1
+    fi
+    # Compare exact critical row fingerprints as an independent logical check
+    # of the physically restored database, without exposing rows or credentials.
+    for target in "$name" "$restored_name"; do
+      if ! docker exec -i "$target" psql -X -h 127.0.0.1 -U supabase_admin -d postgres -qAt -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -f - < "$ROOT/tests/recovery/reconstructed_database_fingerprint.sql" > "$work/critical-$target.txt" 2>"$work/final-evaluator-error.log"; then
+        echo FULL_DATABASE_RESTORE_BLOCKED=final_independent_critical_fingerprint
+        return 1
+      fi
+      test "$(wc -l < "$work/critical-$target.txt")" = 19
+    done
+    if ! cmp -s "$work/critical-$name.txt" "$work/critical-$restored_name.txt"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=final_independent_critical_mismatch
+      return 1
+    fi
+    docker rm -f -v "$restored_name" >/dev/null
+    # The archive remains private to this disposable CI run.
+    rm -rf "$final_archive"
+    echo FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS
     bash tests/recovery/verify_reconstructed_database_restore.sh "$name" "$work"
   fi
   docker rm -f -v "$name" >/dev/null

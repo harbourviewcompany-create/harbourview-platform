@@ -15,6 +15,7 @@ const required = [
   'HV002_CHECKPOINT_IDENTITY_REJECTION=PASS',
   'HV002_CHECKPOINT_REUSE_VERIFIED=PASS',
   'FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS',
+  'FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS',
   'FULL_DATABASE_RESTORE_CRITICAL_DATA_MATCH=PASS',
   'FULL_DATABASE_RESTORE_SCHEMA_MATCH=PASS',
   'RECONSTRUCTED_DATABASE_RESTORE=PASS',
@@ -50,11 +51,15 @@ function certify({log,expected,commit,exitCode}){
     ledgerProofs.every(x=>x.value.planSha256===x.value.executionSha256)
   const evaluatorGates=lines.flatMap((l,i)=>l==='HV002_FINAL_EVALUATOR_SEMANTICS=PASS'?[i]:[])
   const evaluatorMatch=evaluatorGates.length===2&&evaluatorGates[0]<attempt1&&evaluatorGates[1]>attempt1&&evaluatorGates[1]<attempt2
+  const finalColdGates=lines.flatMap((l,i)=>l==='FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'?[i]:[])
+  const finalColdMatch=finalColdGates.length===1&&finalColdGates[0]>attempt2&&
+    finalColdGates[0]>lines.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')&&
+    finalColdGates[0]<lines.indexOf('FULL_DATABASE_RESTORE_CRITICAL_DATA_MATCH=PASS')
   const planMatch=planned.length===1&&planned[0]===expected
-  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&evaluatorMatch&&!blocked&&!failures.length
+  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&evaluatorMatch&&finalColdMatch&&!blocked&&!failures.length
   return {format:1,scope:'isolated_recovery_not_production',commit,expectedMigrations:expected,runnerExitCode:exitCode,transcriptSha256:sha(log),
     status:passed?'passed':'blocked',planMatch,completeAttempts,checkpointChecks,orderedGates:ordered,explicitBlocker:blocked,
-    evaluatorMatch,ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
+    finalColdMatch,evaluatorMatch,ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
     attempts,failures:failures.filter(f=>f.applied>=0&&f.applied<expected),missingGates:missing}
 }
 function selfTest(){
@@ -68,6 +73,9 @@ function selfTest(){
   for(const variant of [
     {...input,exitCode:1},
     {...input,expected:4},
+    {...input,log:log.replace('FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS','')},
+    {...input,log:log+'\nFULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'},
+    {...input,log:log.replace('FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS','').replace('FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS\nFULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3')},
     {...input,log:log.replace('HV002_FINAL_EVALUATOR_SEMANTICS=PASS','')},
     {...input,log:log+'\nHV002_FINAL_EVALUATOR_SEMANTICS=PASS'},
     {...input,log:log.replace(proof(2),'')},
