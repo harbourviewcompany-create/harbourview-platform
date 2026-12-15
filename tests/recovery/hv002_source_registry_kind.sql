@@ -1221,3 +1221,62 @@ end
 $test$;
 rollback;
 \echo HV002_GOVERNED_EVALUATOR_VERSION_CONTRACT=PASS
+
+-- Ghana historical pathway UUID is environment-specific; preserve the original
+-- country/slug and all four downstream references.
+begin;
+create temp table hv002_gh_countries(id uuid primary key,iso_alpha2 text unique not null);
+create temp table hv002_gh_pathways(id uuid primary key,country_id uuid not null references hv002_gh_countries,iso_alpha2 text not null,slug text unique not null);
+create temp table hv002_gh_formats(id uuid primary key,slug text unique not null);
+create temp table hv002_gh_rules(id uuid primary key default gen_random_uuid(),pathway_id uuid not null references hv002_gh_pathways,format_id uuid not null references hv002_gh_formats,verification text,unique(pathway_id,format_id));
+create temp table hv002_gh_citations(rule_id uuid references hv002_gh_rules,source_url text,primary key(rule_id,source_url));
+insert into hv002_gh_countries values('00000000-0000-4000-8000-000000000001','GH'),('00000000-0000-4000-8000-000000000002','XX');
+insert into hv002_gh_pathways values('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','GH','gh-hemp'),('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000002','XX','other');
+insert into hv002_gh_formats values('00000000-0000-4000-8000-000000000005','oral_oil'),('00000000-0000-4000-8000-000000000006','extracts_concentrates');
+do $test$
+begin
+  begin
+    insert into hv002_gh_rules(pathway_id,format_id) select '5796e807-c701-4c51-80a5-fdaf74a60ddb',id from hv002_gh_formats;
+    raise exception 'original foreign key unexpectedly passed';
+  exception when foreign_key_violation then null;
+  end;
+end
+$test$;
+do $hv002_ghana$
+begin
+  if (select count(*) from hv002_gh_pathways p join hv002_gh_countries c on c.id=p.country_id where p.slug='gh-hemp' and p.iso_alpha2='GH' and c.iso_alpha2='GH')<>1 then
+    raise exception 'HV002 missing or mismatched Ghana pathway identity';
+  end if;
+  if (select count(*) from hv002_gh_formats where slug in ('oral_oil','extracts_concentrates'))<>2 then
+    raise exception 'HV002 Ghana product format identity mismatch';
+  end if;
+end
+$hv002_ghana$;
+
+
+insert into hv002_gh_rules(pathway_id,format_id,verification)
+select (select p.id from hv002_gh_pathways p join hv002_gh_countries c on c.id=p.country_id where p.slug='gh-hemp' and p.iso_alpha2='GH' and c.iso_alpha2='GH'),id,'needs_review' from hv002_gh_formats;
+insert into hv002_gh_citations select id,'fixture-only' from hv002_gh_rules;
+update hv002_gh_rules set verification='verified' where pathway_id=(select p.id from hv002_gh_pathways p join hv002_gh_countries c on c.id=p.country_id where p.slug='gh-hemp' and p.iso_alpha2='GH' and c.iso_alpha2='GH');
+do $test$
+begin
+  if (select count(*) from hv002_gh_rules r join hv002_gh_pathways p on p.id=r.pathway_id join hv002_gh_citations c on c.rule_id=r.id where p.slug='gh-hemp' and r.verification='verified')<>2 then
+    raise exception 'Ghana rule/citation identity mismatch';
+  end if;
+  begin
+    update hv002_gh_pathways set country_id='00000000-0000-4000-8000-000000000002' where slug='gh-hemp';
+  if (select count(*) from hv002_gh_pathways p join hv002_gh_countries c on c.id=p.country_id where p.slug='gh-hemp' and p.iso_alpha2='GH' and c.iso_alpha2='GH')<>1 then
+    raise exception 'HV002 missing or mismatched Ghana pathway identity';
+  end if;
+  if (select count(*) from hv002_gh_formats where slug in ('oral_oil','extracts_concentrates'))<>2 then
+    raise exception 'HV002 Ghana product format identity mismatch';
+  end if;
+
+    raise exception 'mismatched pathway unexpectedly accepted';
+  exception when raise_exception then
+    if sqlerrm<>'HV002 missing or mismatched Ghana pathway identity' then raise; end if;
+  end;
+end
+$test$;
+rollback;
+\echo HV002_GH_PATHWAY_IDENTITY_CONTRACT=PASS
