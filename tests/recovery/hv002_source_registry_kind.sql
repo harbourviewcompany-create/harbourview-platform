@@ -1112,3 +1112,101 @@ end
 $test$;
 rollback;
 \echo HV002_TN_TO_DIRECT_EVIDENCE_CONTRACT=PASS
+
+-- Native catalog replacement contract. The historical migration also checks
+-- the real evaluator's cardinality, cell coverage and unchanged definition.
+begin;
+create schema hv002_evaluator_version_fixture;
+create table hv002_evaluator_version_fixture.cells(jurisdiction_key text,dimension_key text,contract_version text,applicability text,primary key(jurisdiction_key,dimension_key,contract_version));
+create table hv002_evaluator_version_fixture.dimensions(dimension_key text primary key,contract_version text not null);
+insert into hv002_evaluator_version_fixture.dimensions select 'd'||d,'2026-09-23.v2' from generate_series(1,32) d;
+insert into hv002_evaluator_version_fixture.cells
+select 'j'||j,'d'||d,v,'unknown'
+from generate_series(1,291) j cross join generate_series(1,32) d cross join (values ('2026-09-22.v1'),('2026-09-23.v2')) versions(v);
+create view hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated with(security_invoker=on) as
+select s.*,'complete'::text evaluated_status
+from hv002_evaluator_version_fixture.cells s join hv002_evaluator_version_fixture.dimensions d
+on d.dimension_key=s.dimension_key and d.contract_version=s.contract_version
+where s.contract_version='2026-09-22.v1';
+create view hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator with(security_invoker=on) as
+select jurisdiction_key,dimension_key,contract_version,applicability,
+case when applicability='unknown' then 'unmeasured' else evaluated_status end evaluated_status
+from hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated;
+create view hv002_evaluator_version_fixture.v_jurisdiction_full_depth_291 with(security_invoker=on) as
+select jurisdiction_key,dimension_key from hv002_evaluator_version_fixture.cells where contract_version='2026-09-23.v2';
+do $test$
+begin
+  if exists(select 1 from hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator) then raise exception 'old version defect not reproduced'; end if;
+end
+$test$;
+grant usage on schema hv002_evaluator_version_fixture to anon;
+grant select on hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator to anon;
+-- HV002: keep the historical evaluator and every existing provenance predicate.
+-- Move only its active state/registry version binding to the reconciled v2 matrix.
+do $hv002_evaluator_version$
+declare
+  original text;
+  expected text;
+  governed_before text;
+  prior_options text[];
+  governed_options text[];
+  old_literal text := quote_literal('2026-09-22.v1');
+  new_literal text := quote_literal('2026-09-23.v2');
+  rows_count bigint;
+  distinct_cells bigint;
+  jurisdictions bigint;
+  dimensions bigint;
+  wrong_version bigint;
+  unsafe_unknown bigint;
+begin
+  select reloptions into strict prior_options from pg_class
+    where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass and relkind='v';
+  select reloptions into strict governed_options from pg_class
+    where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass and relkind='v';
+  if not coalesce('security_invoker=true'=any(prior_options),false)
+     or not coalesce('security_invoker=true'=any(governed_options),false) then
+    raise exception 'HV002 evaluator security invoker missing';
+  end if;
+  original := pg_get_viewdef('hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass,false);
+  governed_before := pg_get_viewdef('hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass,false);
+  if (length(original)-length(replace(original,old_literal,''))) <> length(old_literal)
+     or position(new_literal in original)>0 then
+    raise exception 'HV002 evaluator version anchor mismatch';
+  end if;
+  expected := replace(original,old_literal,new_literal);
+  execute 'create or replace view hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated with (security_invoker=on) as ' || expected;
+  if pg_get_viewdef('hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass,false) is distinct from expected
+     or pg_get_viewdef('hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass,false) is distinct from governed_before
+     or (select reloptions from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass) is distinct from prior_options
+     or (select reloptions from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass) is distinct from governed_options then
+    raise exception 'HV002 evaluator definition or security options changed unexpectedly';
+  end if;
+  select count(*),count(distinct (jurisdiction_key,dimension_key)),count(distinct jurisdiction_key),
+         count(distinct dimension_key),count(*) filter(where contract_version is distinct from '2026-09-23.v2'),
+         count(*) filter(where applicability='unknown' and evaluated_status='complete')
+  into rows_count,distinct_cells,jurisdictions,dimensions,wrong_version,unsafe_unknown
+  from hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator;
+  if rows_count<>9312 or distinct_cells<>9312 or jurisdictions<>291 or dimensions<>32
+     or wrong_version<>0 or unsafe_unknown<>0 then
+    raise exception 'HV002 governed evaluator matrix or fail-closed invariant failed';
+  end if;
+  if exists (
+    select jurisdiction_key,dimension_key from hv002_evaluator_version_fixture.v_jurisdiction_full_depth_291
+    except
+    select jurisdiction_key,dimension_key from hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator
+  ) then raise exception 'HV002 governed evaluator cell coverage mismatch'; end if;
+end
+$hv002_evaluator_version$;
+
+
+do $test$
+begin
+  if (select count(*) from hv002_evaluator_version_fixture.cells where contract_version='2026-09-22.v1')<>9312
+     or (select count(*) from hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator where evaluated_status='unmeasured')<>9312
+     or not has_table_privilege('anon','hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator','select')
+     or has_table_privilege('anon','hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated','select')
+  then raise exception 'history, fail-closed status or privilege changed'; end if;
+end
+$test$;
+rollback;
+\echo HV002_GOVERNED_EVALUATOR_VERSION_CONTRACT=PASS
