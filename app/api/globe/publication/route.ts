@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createHash } from 'node:crypto'
+import { verifyPublicationCheckpoint } from '@/lib/globe/publication-trust-server'
 import { createClient } from '@supabase/supabase-js'
 import { getSupabaseUrl,getSupabasePublicClientKey,SUPABASE_DB_SCHEMA } from '@/lib/supabase/env'
 import { parsePublicationVector,parsePublicationFields,PUBLICATION_MAX_KEYS,type PublicationToken,type PublicationFields } from '@/lib/globe/versioned-publication'
@@ -24,10 +25,10 @@ export async function POST(request:Request){
  try{known=parsePublicationVector(await boundedJson(request))}catch{return reply({error:'invalid_version_vector'},400)}
  try{
   const client=createClient(getSupabaseUrl(),getSupabasePublicClientKey(),{auth:{persistSession:false},db:{schema:SUPABASE_DB_SCHEMA}})
-  const {data,error}=await client.rpc('globe_publication_heads').limit(PUBLICATION_MAX_KEYS+1)
-  if(error||!Array.isArray(data)||data.length>PUBLICATION_MAX_KEYS)throw Error('publication unavailable')
+  const {data,error}=await client.rpc('globe_publication_manifest')
+  if(error||!data||!Array.isArray(data.rows)||!Number.isSafeInteger(data.count)||data.count<1||data.count>PUBLICATION_MAX_KEYS||data.rows.length!==data.count)throw Error('publication manifest incomplete')
   const manifest:Record<string,PublicationToken>={},changes:Record<string,PublicationFields>={}
-  for(const row of data){
+  for(const row of data.rows){
    const key=row.jurisdiction
    const fields=parsePublicationFields({tier:row.tier,evidenceKey:row.evidence_key,verifiedAt:row.verified_at,expiresAt:row.expires_at})
    const token={version:row.version,digest:createHash('sha256').update(JSON.stringify(fields)).digest('hex')}
@@ -36,6 +37,7 @@ export async function POST(request:Request){
    manifest[key]=checked[key]
    if(known[key]?.version!==token.version||known[key]?.digest!==token.digest)changes[key]=fields
   }
-  return reply({manifest,changes})
+  const checkpoint=verifyPublicationCheckpoint(process.env.HARBOURVIEW_GLOBE_SIGNED_CHECKPOINT,process.env.HARBOURVIEW_GLOBE_CHECKPOINT_PUBLIC_KEY,data.epoch,manifest,Date.now())
+  return reply({manifest,changes,checkpoint})
  }catch{return reply({error:'publication_unavailable'},503)}
 }

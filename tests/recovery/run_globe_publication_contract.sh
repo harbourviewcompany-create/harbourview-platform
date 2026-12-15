@@ -26,3 +26,6 @@ echo GLOBE_PUBLICATION_CONCURRENT_VERSION=PASS
 
 sql < supabase/migrations_pending_review/recovery_globe_publication_transport.sql
 sql < tests/recovery/globe_publication_transport_contract.sql
+
+sql < supabase/migrations_pending_review/recovery_globe_publication_manifest.sql
+sql < tests/recovery/globe_publication_manifest_contract.sql

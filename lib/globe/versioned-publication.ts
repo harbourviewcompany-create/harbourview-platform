@@ -6,7 +6,7 @@ export const PUBLICATION_MAX_AGE_MS = 180_000
 export type PublicationToken = { version: string; digest: string }
 export type PublicationFields = { tier: RegulatoryTier | null; evidenceKey: string | null; verifiedAt: string | null; expiresAt: string | null }
 export type PublicationDelta = { manifest: Record<string, PublicationToken>; changes: Record<string, PublicationFields> }
-export type PublicationState = { pins: Record<string, PublicationToken>; current: Record<string, PublicationFields>; observedAt: number }
+export type PublicationState = { pins: Record<string, PublicationToken>; current: Record<string, PublicationFields>; observedAt: number; trustedUntil?: number }
 const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const keyOk = (k: string) => /^[A-Z]{2}(-[A-Z0-9]{1,8})?$/.test(k)
 const compareVersion = (a:string,b:string) => a.length===b.length ? (a===b?0:a<b?-1:1) : a.length-b.length
@@ -55,7 +55,7 @@ export function publicationCursor(state:PublicationState):Record<string,Publicat
  return Object.fromEntries(Object.keys(state.current).map(k=>[k,state.pins[k]]))
 }
 export function overlayPublication(data:GlobeLiveData,state:PublicationState|null,now:number,previous?:GlobeLiveData):GlobeLiveData {
- const usable=state!==null&&now>=state.observedAt&&now-state.observedAt<PUBLICATION_MAX_AGE_MS
+ const usable=state!==null&&now>=state.observedAt&&now-state.observedAt<PUBLICATION_MAX_AGE_MS&&(state.trustedUntil===undefined||now<state.trustedUntil)
  const old=new Map(previous?.countries.map(c=>[c.iso2,c]))
  const countries=data.countries.map(c=>{
   const f=usable?state.current[c.iso2]:undefined

@@ -18,7 +18,8 @@ import {
   type ReactNode,
 } from 'react'
 import { useGlobeRealtime, type RealtimeStatus } from './useGlobeRealtime'
-import { applyPublicationDelta, emptyPublication, overlayPublication, publicationCursor } from '@/lib/globe/versioned-publication'
+import { emptyPublication, overlayPublication, publicationCursor } from '@/lib/globe/versioned-publication'
+import { readDurablePublication, commitDurablePublication } from '@/lib/globe/durable-publication'
 import type { GlobeLiveData } from '@/lib/globe/supabaseGlobeData'
 import { expireGlobeSnapshot, reconcileGlobeSnapshot, SNAPSHOT_MIN_INTERVAL_MS, SNAPSHOT_POLL_MS } from '@/lib/globe/snapshot-reconciliation'
 
@@ -91,6 +92,7 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
     const lifetime = new AbortController()
     let publication = emptyPublication()
     let versioned = false
+    let pinsChecked = false
     let publicationHealthy = false
     let inFlight = false
     let pending = false
@@ -111,6 +113,14 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
         void fetchGlobeBootstrapData(lifetime.signal).then(async ({ data, versionedPublication }) => {
           if (lifetime.signal.aborted) return
           versioned ||= versionedPublication
+          if (!pinsChecked) {
+            try {
+              const stored=await readDurablePublication()
+              if(stored){versioned=true;publication=stored.state}
+              pinsChecked=true
+            } catch { if(versioned) { publicationHealthy=false } }
+          }
+          if(lifetime.signal.aborted)return
           if (versioned) {
             const controller=new AbortController()
             const cancel=()=>controller.abort()
@@ -121,7 +131,8 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
               if(!response.ok) throw Error('versioned publication unavailable')
               const delta=await response.json()
               if(lifetime.signal.aborted)return
-              publication=applyPublicationDelta(publication,delta,Date.now())
+              publication=(await commitDurablePublication(delta,Date.now())).state
+              if(lifetime.signal.aborted)return
               publicationHealthy=true
             } catch {
               publicationHealthy=false
