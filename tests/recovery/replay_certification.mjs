@@ -36,22 +36,40 @@ function certify({log,expected,commit,exitCode}){
     lines.indexOf('FULL_SCHEMA_REPLAY_PLANNED='+expected)<lines.indexOf(required[0])&&
     lines.indexOf('HV002_CHECKPOINT_REUSE_VERIFIED=PASS')<attempt1&&attempt1<attempt2&&
     attempt2<lines.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')
+  const ledgerProofs=lines.flatMap((l,index)=>{
+    if(!l.startsWith('HV002_LEDGER_PROOF='))return []
+    try{return [{index,value:JSON.parse(l.slice('HV002_LEDGER_PROOF='.length))}]}catch{return [{index,value:null}]}
+  })
+  const hash=/^[a-f0-9]{64}$/
+  const proofValid=p=>p&&p.format===1&&p.scope==='isolated_replay_ledger_not_historical_equivalence'&&p.mode==='clean'&&p.count===expected&&p.executedCount===expected&&p.offset===0&&
+    Number.isSafeInteger(p.extraLedgerRows)&&p.extraLedgerRows>=0&&['planSha256','executionSha256','ledgerSha256','extraLedgerSha256'].every(k=>hash.test(p[k]||''))
+  const ledgerMatch=ledgerProofs.length===2&&ledgerProofs.every(x=>proofValid(x.value))&&
+    ledgerProofs[0].value.attempt===1&&ledgerProofs[1].value.attempt===2&&
+    ledgerProofs[0].index<attempt1&&ledgerProofs[1].index>attempt1&&ledgerProofs[1].index<attempt2&&
+    ['planSha256','executionSha256','ledgerSha256','extraLedgerSha256','extraLedgerRows'].every(k=>ledgerProofs[0].value[k]===ledgerProofs[1].value[k])&&
+    ledgerProofs.every(x=>x.value.planSha256===x.value.executionSha256)
   const planMatch=planned.length===1&&planned[0]===expected
-  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&!blocked&&!failures.length
+  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&!blocked&&!failures.length
   return {format:1,scope:'isolated_recovery_not_production',commit,expectedMigrations:expected,runnerExitCode:exitCode,transcriptSha256:sha(log),
     status:passed?'passed':'blocked',planMatch,completeAttempts,checkpointChecks,orderedGates:ordered,explicitBlocker:blocked,
+    ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
     attempts,failures:failures.filter(f=>f.applied>=0&&f.applied<expected),missingGates:missing}
 }
 function selfTest(){
   const finalStart=required.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')
+  const proof=attempt=>'HV002_LEDGER_PROOF='+JSON.stringify({format:1,scope:'isolated_replay_ledger_not_historical_equivalence',attempt,mode:'clean',count:3,executedCount:3,offset:0,planSha256:'a'.repeat(64),executionSha256:'a'.repeat(64),ledgerSha256:'b'.repeat(64),extraLedgerRows:0,extraLedgerSha256:'c'.repeat(64)})
   const log=['FULL_SCHEMA_REPLAY_PLANNED=3',...required.slice(0,finalStart),
     'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS','HV002_CHECKPOINT_CATALOG_MATCH=PASS',
-    'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart)].join('\n')
+    proof(1),'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS',proof(2),'FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart)].join('\n')
   const input={log,expected:3,commit:'a'.repeat(40),exitCode:0}
   assert.equal(certify(input).status,'passed')
   for(const variant of [
     {...input,exitCode:1},
     {...input,expected:4},
+    {...input,log:log.replace(proof(2),'')},
+    {...input,log:log.replace(proof(2),proof(2).replace('b'.repeat(64),'d'.repeat(64)))},
+    {...input,log:log.replace(proof(2),proof(2).replace('"mode":"clean"','"mode":"restored"'))},
+    {...input,log:log.replace(proof(2),proof(1))},
     {...input,log:log.replace('FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3','FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3')},
     {...input,log:log.replace('FULL_DATABASE_RESTORE_SCHEMA_MATCH=PASS','')},
     {...input,log:log+'\nHV002_CHECKPOINT_BLOCKED=example'},

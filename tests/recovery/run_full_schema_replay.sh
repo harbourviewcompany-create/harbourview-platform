@@ -47,6 +47,7 @@ bash -n tests/recovery/replay_checkpoint_archive.sh
 python3 -m unittest discover -s tests/recovery -p test_cold_archive.py
 node tests/recovery/replay_failure_diagnostics.mjs --self-test
 node tests/recovery/replay_checkpoint_identity.mjs --self-test
+node tests/recovery/replay_ledger_proof.mjs --self-test
 run_replay() {
   local attempt="$1" count=0 ready=false file
   # Retain the disposable source across a clean shutdown for cold checkpoints.
@@ -211,6 +212,10 @@ SQL
     name="$source_name-restored"
     echo "HV002_DEVELOPMENT_PREFIX_RESTORED=$count"
   fi
+  local receipt_offset="$count" proof_mode=clean
+  if [[ "$mode" != clean ]]; then proof_mode=restored; fi
+  local execution_receipt="$work/execution-$attempt.tsv"
+  : > "$execution_receipt"
   for file in "${files[@]:$count}"; do
     docker cp "$file" "$name:/tmp/hv-replay-step.sql" >/dev/null
     # This historical restoration uses ON COMMIT DROP for a temporary table.
@@ -243,6 +248,7 @@ SQL
 insert into supabase_migrations.schema_migrations(version,name)
 values (:'version', :'migration_name') on conflict(version) do nothing;
 SQL
+    printf '%s\t%s\n' "$migration_file" "$(sha256sum "$file" | cut -d' ' -f1)" >> "$execution_receipt"
     count=$((count + 1))
     if [[ "$attempt" = 1 && "$count" = "$checkpoint_count" && "$mode" != --resume-checkpoint ]]; then
       # Only archive a fully successful boundary, never a partially failed migration.
@@ -296,6 +302,15 @@ SQL
       if [[ "$mode" = restored-suffix && "$checkpoint_failed" = true ]]; then return 1; fi
     fi
   done
+  # Reconcile actual successful execution receipts with exact prepared bytes and
+  # every expected version/name in the resulting ledger. Extra historical guard
+  # rows are separately fingerprinted and never counted as executed migrations.
+  if ! run_sql -Atc "select coalesce(json_agg(json_build_object('version',version,'name',name) order by version),'[]'::json) from supabase_migrations.schema_migrations" > "$work/ledger-$attempt.json" ||
+     ! node tests/recovery/replay_ledger_proof.mjs "$work/supabase/migrations" "$execution_receipt" "$work/ledger-$attempt.json" "$receipt_offset" "$attempt" "$proof_mode"; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=execution_ledger_reconciliation
+    return 1
+  fi
+  rm -f "$work/ledger-$attempt.json" "$execution_receipt"
   if [[ "$mode" = --resume-checkpoint || "$mode" = restored-suffix ]]; then
     if [[ "$checkpoint_failed" = true ]]; then return 1; fi
     echo "HV002_DEVELOPMENT_SUFFIX_APPLIED=$count"
