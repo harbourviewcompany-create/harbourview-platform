@@ -19,6 +19,7 @@ export async function GET() {
     return NextResponse.json(
       {
         ...data,
+        versionedPublication: process.env.HARBOURVIEW_GLOBE_VERSIONED_PUBLICATION === '1',
         degraded: data.signalsUnavailable === true || data.countriesUnavailable === true,
         diagnostics: {
           countrySource: data.countriesUnavailable === true ? 'static' : 'live',

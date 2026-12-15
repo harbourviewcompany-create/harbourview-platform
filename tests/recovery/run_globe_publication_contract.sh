@@ -23,3 +23,6 @@ wait "$a"; wait "$b"
 test "$(sql -c "select version from hv_regulatory_publication.heads where jurisdiction='XA'")" = 8
 test "$(sql -c "select count(*) from hv_regulatory_publication.events where jurisdiction='XA'")" = 8
 echo GLOBE_PUBLICATION_CONCURRENT_VERSION=PASS
+
+sql < supabase/migrations_pending_review/recovery_globe_publication_transport.sql
+sql < tests/recovery/globe_publication_transport_contract.sql

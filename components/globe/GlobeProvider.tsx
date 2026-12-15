@@ -18,13 +18,14 @@ import {
   type ReactNode,
 } from 'react'
 import { useGlobeRealtime, type RealtimeStatus } from './useGlobeRealtime'
+import { applyPublicationDelta, emptyPublication, overlayPublication, publicationCursor } from '@/lib/globe/versioned-publication'
 import type { GlobeLiveData } from '@/lib/globe/supabaseGlobeData'
 import { expireGlobeSnapshot, reconcileGlobeSnapshot, SNAPSHOT_MIN_INTERVAL_MS, SNAPSHOT_POLL_MS } from '@/lib/globe/snapshot-reconciliation'
 
 /** Per-attempt ceiling so a hung /api/globe cannot hold the intro spin forever. */
 const FETCH_TIMEOUT_MS = 8000
 
-export async function fetchGlobeBootstrapData(signal?: AbortSignal): Promise<{ data: GlobeLiveData; degraded: boolean }> {
+export async function fetchGlobeBootstrapData(signal?: AbortSignal): Promise<{ data: GlobeLiveData; degraded: boolean; versionedPublication: boolean }> {
   const controller = new AbortController()
   const cancel = () => controller.abort()
   if (signal?.aborted) cancel()
@@ -33,7 +34,7 @@ export async function fetchGlobeBootstrapData(signal?: AbortSignal): Promise<{ d
   try {
     const res = await fetch('/api/globe', { cache: 'no-store', signal: controller.signal })
     if (!res.ok) throw new Error(`globe fetch failed: ${res.status}`)
-    const data = (await res.json()) as GlobeLiveData & { degraded?: boolean }
+    const data = (await res.json()) as GlobeLiveData & { degraded?: boolean; versionedPublication?: boolean }
     return {
       data: {
         countries: data.countries ?? [],
@@ -44,6 +45,7 @@ export async function fetchGlobeBootstrapData(signal?: AbortSignal): Promise<{ d
         countriesObservedAt: data.countriesObservedAt,
         signalsObservedAt: data.signalsObservedAt,
       },
+      versionedPublication: data.versionedPublication === true,
       degraded:
         data.degraded === true ||
         data.signalsUnavailable === true ||
@@ -87,6 +89,9 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const lifetime = new AbortController()
+    let publication = emptyPublication()
+    let versioned = false
+    let publicationHealthy = false
     let inFlight = false
     let pending = false
     let lastStart = -Infinity
@@ -103,12 +108,40 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
         pending = false
         inFlight = true
         lastStart = performance.now()
-        void fetchGlobeBootstrapData(lifetime.signal).then(({ data }) => {
+        void fetchGlobeBootstrapData(lifetime.signal).then(async ({ data, versionedPublication }) => {
           if (lifetime.signal.aborted) return
-          setLiveData(previous => reconcileGlobeSnapshot(previous, data, Date.now()))
-          setLoadError(null)
+          versioned ||= versionedPublication
+          if (versioned) {
+            const controller=new AbortController()
+            const cancel=()=>controller.abort()
+            lifetime.signal.addEventListener('abort',cancel,{once:true})
+            const timeout=setTimeout(cancel,FETCH_TIMEOUT_MS)
+            try {
+              const response=await fetch('/api/globe/publication',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(publicationCursor(publication)),signal:controller.signal})
+              if(!response.ok) throw Error('versioned publication unavailable')
+              const delta=await response.json()
+              if(lifetime.signal.aborted)return
+              publication=applyPublicationDelta(publication,delta,Date.now())
+              publicationHealthy=true
+            } catch {
+              publicationHealthy=false
+            } finally {
+              clearTimeout(timeout)
+              lifetime.signal.removeEventListener('abort',cancel)
+            }
+          }
+          if(lifetime.signal.aborted)return
+          const now=Date.now(), accepted=publicationHealthy?publication:null, enabled=versioned
+          setLiveData(previous=>{
+            const reconciled=reconcileGlobeSnapshot(previous,data,now)
+            return enabled?overlayPublication(reconciled,accepted,now,previous):reconciled
+          })
+          setLoadError(versioned&&!publicationHealthy?'Versioned publication unavailable or inconsistent':null)
         }).catch(() => {
-          if (!lifetime.signal.aborted) setLoadError('Live intelligence reconciliation failed')
+          if (!lifetime.signal.aborted) {
+            if(versioned){publicationHealthy=false;setLiveData(previous=>overlayPublication(previous,null,Date.now(),previous))}
+            setLoadError('Live intelligence reconciliation failed')
+          }
         }).finally(() => {
           inFlight = false
           if (lifetime.signal.aborted) return
@@ -120,13 +153,13 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
     requestRef.current = request
     const resume = () => {
       if (visible()) {
-        setLiveData(previous => expireGlobeSnapshot(previous, Date.now()))
+        setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,publicationHealthy?publication:null,now,previous):expired })
         request()
       }
     }
     const poll = setInterval(request, SNAPSHOT_POLL_MS)
     const expiry = setInterval(() => {
-      if (visible()) setLiveData(previous => expireGlobeSnapshot(previous, Date.now()))
+      if (visible()) setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,publicationHealthy?publication:null,now,previous):expired })
     }, SNAPSHOT_MIN_INTERVAL_MS)
     document.addEventListener('visibilitychange', resume)
     window.addEventListener('online', resume)

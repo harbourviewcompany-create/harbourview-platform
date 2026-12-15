@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { FrontSide, BackSide, DoubleSide, AdditiveBlending, type MeshPhysicalMaterial } from 'three'
 import { naturalEarthCountriesPayload } from '@/data/globe/natural-earth-countries'
@@ -49,7 +49,7 @@ function bboxArea(bbox: [number, number, number, number]) {
   return Math.abs(bbox[2] - bbox[0]) * Math.abs(bbox[3] - bbox[1])
 }
 
-function HoverPulseMesh({
+const HoverPulseMesh = memo(function HoverPulseMesh({
   iso2,
   geometry,
   hitGeometry,
@@ -90,9 +90,9 @@ function HoverPulseMesh({
   goldMix: number
   registerMat: (iso2: string, mat: MeshPhysicalMaterial | null) => void
   scheduleAnimation: (iso2: string, target: number) => void
-  onPointerEnter: () => void
-  onPointerLeave: () => void
-  onClick: () => void
+  onPointerEnter?: (iso2?: string) => void
+  onPointerLeave?: (iso2?: string) => void
+  onClick?: (iso2: string) => void
 }) {
   const matRef = useRef<MeshPhysicalMaterial>(null)
   const goldMixRef = useRef(goldMix)
@@ -209,20 +209,20 @@ function HoverPulseMesh({
         renderOrder={40}
         onPointerEnter={(e) => {
           e.stopPropagation()
-          onPointerEnter()
+          onPointerEnter?.(iso2)
         }}
         onPointerLeave={(e) => {
           e.stopPropagation()
-          onPointerLeave()
+          onPointerLeave?.(undefined)
         }}
         onClick={(e) => {
           e.stopPropagation()
-          onClick()
+          onClick?.(iso2)
         }}
       />
     </>
   )
-}
+})
 
 export function CountryPolygonMeshLayer({
   selectedCountryIso2,
@@ -417,11 +417,9 @@ export function CountryPolygonMeshLayer({
             goldMix={goldMix}
             registerMat={registerMat}
             scheduleAnimation={scheduleAnimation}
-            onPointerEnter={() => onHoverCountry?.(entry.iso2)}
-            onPointerLeave={() => onHoverCountry?.(undefined)}
-            onClick={() => {
-              onSelectCountry?.(entry.iso2)
-            }}
+            onPointerEnter={onHoverCountry}
+            onPointerLeave={onHoverCountry}
+            onClick={onSelectCountry}
           />
         )
       })}
