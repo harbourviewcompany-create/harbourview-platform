@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { RegulatoryTier } from '@/lib/globe/globe-materials'
+import { getRegulatoryTierSwatch, type RegulatoryTier } from '@/lib/globe/globe-materials'
 
 /**
  * Legend for the regulatory-tier globe colouring.
@@ -43,16 +43,6 @@ const TIER_LABELS: Record<RegulatoryTier, { label: string; hint: string }> = {
   },
 }
 
-// Swatch colours mirror the plate colours (TIER_FILL) in
-// lib/globe/globe-materials.ts. Kept in sync by hand; presentational only.
-const SWATCHES: Record<RegulatoryTier, string> = {
-  legal_commercial_access: '#2fd46f',
-  medical_limited_trade: '#f2c53d',
-  domestic_only: '#f07d2e',
-  cbd_hemp_only: '#2bc2c2',
-  prohibited: '#b23b3b',
-}
-
 export function GlobeRegulatoryLegend() {
   // Collapsed by default: on a small viewport the full panel can eat close to
   // half the visible globe before a user has done anything. The globe itself
@@ -74,7 +64,7 @@ export function GlobeRegulatoryLegend() {
             <span
               key={tier}
               className="h-2.5 w-2.5 shrink-0 rounded-[2px] ring-1 ring-inset ring-white/12"
-              style={{ background: SWATCHES[tier] }}
+              style={{ background: getRegulatoryTierSwatch(tier) }}
             />
           ))}
         </span>
@@ -115,7 +105,7 @@ export function GlobeRegulatoryLegend() {
             <span
               aria-hidden="true"
               className="mt-[3px] h-3 w-3 shrink-0 rounded-[3px] ring-1 ring-inset ring-white/12"
-              style={{ background: SWATCHES[tier] }}
+              style={{ background: getRegulatoryTierSwatch(tier) }}
             />
             <span className="grid gap-0.5">
               <span className="text-[11px] font-medium leading-4 text-[#f5f1e8]/88">
@@ -132,7 +122,7 @@ export function GlobeRegulatoryLegend() {
       {/* Countries with no reviewed tier keep the neutral plate. Say so, rather
           than letting a viewer read "unreviewed" as "prohibited". */}
       <p className="mt-2.5 border-t border-white/8 pt-2 text-[9px] leading-[13px] text-white/34">
-        Unshaded countries have not yet been classified. Absence of colour is not
+        Neutral slate countries lack a displayed classification. Absence of a tier colour is not
         a statement about their law. Colours update when jurisdiction briefings
         or high-confidence access signals change.
       </p>

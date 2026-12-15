@@ -1,18 +1,6 @@
 import type { GlobeLayerId } from '@/types/globe-router'
 import { hvTokens } from '@/lib/harbourview/design-tokens'
 
-function mixHex(from: string, to: string, amount: number): string {
-  const parse = (hex: string) => {
-    const raw = hex.replace('#', '')
-    return [0, 2, 4].map((i) => parseInt(raw.slice(i, i + 2), 16))
-  }
-  const [fr, fg, fb] = parse(from)
-  const [tr, tg, tb] = parse(to)
-  const t = Math.max(0, Math.min(1, amount))
-  const h = (a: number, b: number) => Math.round(a + (b - a) * t).toString(16).padStart(2, '0')
-  return `#${h(fr, tr)}${h(fg, tg)}${h(fb, tb)}`
-}
-
 /**
  * Reviewed regulatory access tier, sourced from `countries.regulatory_tier`.
  *
@@ -66,6 +54,16 @@ const TIER_FILL: Record<RegulatoryTier, TierPlate> = {
   domestic_only:           { plate: '#f07d2e', emissive: '#f07d2e', emissiveIntensity: 0.55, border: '#ffc191' },
   cbd_hemp_only:           { plate: '#2bc2c2', emissive: '#2bc2c2', emissiveIntensity: 0.55, border: '#9ff0f0' },
   prohibited:              { plate: '#b23b3b', emissive: '#b23b3b', emissiveIntensity: 0.32, border: '#e08a8a' },
+}
+
+/** Runtime guard: unrecognized database values cannot become regulatory claims. */
+export function isRegulatoryTier(value: unknown): value is RegulatoryTier {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(TIER_FILL, value)
+}
+
+/** The legend uses the very same colours as the country surfaces. */
+export function getRegulatoryTierSwatch(tier: RegulatoryTier): string {
+  return TIER_FILL[tier].plate
 }
 
 // Back-compat: the palette param still exists at call sites and in the toggle,
@@ -144,29 +142,22 @@ export function resolveCountryMaterialState({
     base.emissive = '#463521'
   }
 
-  // Regulatory tier tints the *idle* plate. Interaction states below
-  // deliberately override it: a country the user has focused or selected must
-  // still read as focused/selected, because that feedback matters more in the
-  // moment than the tier does. The tier is re-readable as soon as focus moves
-  // away, and the legend carries the meaning regardless.
-  if (regulatoryTier) {
+  // Restore the historical legibility contract: jurisdiction hue is semantic,
+  // gold is branding. Hover and selection must not replace a legal classification.
+  if (isRegulatoryTier(regulatoryTier) && visualState !== 'disabled') {
     const tier = TIER_PALETTES[palette][regulatoryTier]
-    // Metallic Market Access: keep Harbourview brushed-gold identity (metalness,
-    // clearcoat, specular) while tinting enough that tiers stay legible under
-    // the env map. Flat full-fill (mix ~0.9, metalness ~0) was readable but
-    // looked like a painted choropleth; mix ~0.3 washed to uniform gold.
-    // Target: polished metal plates with a clear tier hue.
-    const tierMix = regulatoryTier === 'prohibited' ? 0.52 : 0.62
-    base.plateBase = mixHex(base.plateBase, tier.plate, tierMix)
-    base.emissive = mixHex(base.emissive, tier.emissive, 0.55)
-    base.emissiveIntensity = regulatoryTier === 'prohibited' ? 0.28 : 0.36
-    base.borderColor = mixHex(base.borderColor, tier.border, 0.5)
-    base.metalness = 0.82
-    base.roughness = 0.26
-    base.clearcoat = 0.32
-    base.clearcoatRoughness = 0.24
-    if (regulatoryTier === 'prohibited') {
-      base.sidewallColor = hvTokens.globe.sidewallDisabled
+    const emphasized = visualState !== 'idle'
+    return {
+      ...base,
+      plateBase: tier.plate,
+      emissive: tier.emissive,
+      emissiveIntensity: tier.emissiveIntensity + (emphasized ? 0.08 : 0),
+      borderColor: tier.border,
+      metalness: 0.12,
+      roughness: 0.52,
+      clearcoat: 0,
+      clearcoatRoughness: 0.5,
+      sidewallColor: regulatoryTier === 'prohibited' ? hvTokens.globe.sidewallDisabled : base.sidewallColor,
     }
   }
 

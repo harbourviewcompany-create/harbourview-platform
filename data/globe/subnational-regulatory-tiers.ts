@@ -1,4 +1,4 @@
-import type { RegulatoryTier } from '@/lib/globe/globe-materials'
+import { isRegulatoryTier, type RegulatoryTier } from '@/lib/globe/globe-materials'
 
 /**
  * Build the regulatory-tier lookup exclusively from live database rows.
@@ -15,7 +15,7 @@ export function buildRegulatoryTierMap(
   const map: Record<string, RegulatoryTier> = {}
 
   for (const country of liveCountries) {
-    if (country.regulatoryTier) map[country.iso2] = country.regulatoryTier
+    if (isRegulatoryTier(country.regulatoryTier)) map[country.iso2] = country.regulatoryTier
   }
 
   return map

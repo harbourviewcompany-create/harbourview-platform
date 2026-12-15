@@ -141,7 +141,7 @@ export function introEnvMapIntensity({
   tierBlend: number
 }): number {
   const gold = isSelected ? 1.05 : isFocused ? 0.88 : 0.72
-  const tier = isSelected ? 0.95 : isFocused ? 0.76 : 0.6
+  const tier = isSelected ? 0.35 : isFocused ? 0.30 : 0.25
   return lerp(gold, tier, clamp01(tierBlend))
 }
 
@@ -155,7 +155,7 @@ export function introSpecularIntensity({
   tierBlend: number
 }): number {
   const gold = isSelected ? 1.22 : isFocused ? 1.12 : 1.02
-  const tier = isSelected ? 1.15 : isFocused ? 1.05 : 0.94
+  const tier = isSelected ? 0.35 : isFocused ? 0.30 : 0.25
   return lerp(gold, tier, clamp01(tierBlend))
 }
 
@@ -167,7 +167,7 @@ export function introSheen({
   tierBlend: number
 }): number {
   const gold = isSelected ? 0.38 : 0.24
-  const tier = isSelected ? 0.32 : 0.18
+  const tier = isSelected ? 0.04 : 0.02
   return lerp(gold, tier, clamp01(tierBlend))
 }
 
@@ -297,6 +297,13 @@ export function resolveIntroPlateMaterial({
     palette,
   })
 
-  if (t === 1) return tiered
-  return lerpGlobeMaterialState(gold, tiered, t)
+  // Unclassified geography stays clearly neutral after the decorative intro,
+  // rather than resembling the amber medical-access category.
+  const revealed = regulatoryTier == null && visualState !== 'disabled'
+    ? { ...tiered, plateBase: '#566476', emissive: '#344151', emissiveIntensity: 0.24,
+        borderColor: '#8492a3', metalness: 0.12, roughness: 0.58, clearcoat: 0 }
+    : tiered
+
+  if (t === 1) return revealed
+  return lerpGlobeMaterialState(gold, revealed, t)
 }

@@ -9,7 +9,7 @@
 import { createClient } from '@/lib/supabase/client'
 import { naturalEarthCountriesPayload } from '@/data/globe/natural-earth-countries'
 import { supplementaryJurisdictionCentroids } from '@/data/globe/supplementary-jurisdiction-centroids'
-import type { RegulatoryTier } from './globe-materials'
+import { isRegulatoryTier, type RegulatoryTier } from './globe-materials'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type GlobeCountryMarker = {
@@ -78,8 +78,8 @@ export function resolvePublishedRegulatoryTier(
   row: PublishedTierRow,
   nowMs: number = Date.now(),
 ): RegulatoryTier | null {
-  const tier = row.verified_regulatory_tier as RegulatoryTier | null | undefined
-  if (!tier || !row.regulatory_tier_evidence_key || !row.regulatory_tier_verified_at || !row.regulatory_tier_expires_at) {
+  const tier = row.verified_regulatory_tier
+  if (!isRegulatoryTier(tier) || !row.regulatory_tier_evidence_key || !row.regulatory_tier_verified_at || !row.regulatory_tier_expires_at) {
     return null
   }
   const verifiedMs = Date.parse(row.regulatory_tier_verified_at)
@@ -96,12 +96,12 @@ export function resolveGlobeRegulatoryTier(
   const verified = resolvePublishedRegulatoryTier(row, nowMs)
   if (verified) return { tier: verified, provenance: 'verified' }
 
-  const legacy = row.regulatory_tier as RegulatoryTier | null | undefined
+  const legacy = row.regulatory_tier
   const derivedAt = row.regulatory_tier_last_derived_at
     ? Date.parse(row.regulatory_tier_last_derived_at)
     : NaN
   const legacyEligible =
-    !!legacy &&
+    isRegulatoryTier(legacy) &&
     row.regulatory_tier_needs_review !== true &&
     Number.isFinite(derivedAt) &&
     derivedAt <= nowMs &&
