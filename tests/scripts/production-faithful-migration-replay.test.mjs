@@ -842,3 +842,21 @@ test('HV002 adjudication tranche 2 preserves exact historical source and scoped 
   assert.doesNotMatch(patch.replacement,/delete from|drop index|disable row level security/i)
   assert.equal((corrected.match(/select \* from api\.refresh_verified_market_access_tiers/g)||[]).length,3)
 })
+
+
+test('HV002 adjudication tranche 3 pins source and preserves the scoped direct authority transition', () => {
+  const file='20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'
+  const bytes=fs.readFileSync(path.join(root,'supabase/migrations',file))
+  assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'4559c38527b85c9e34280a065ec798f53b4a885c')
+  const patch=contentPatches.find(p=>p.file===file)
+  assert.ok(patch)
+  const original=bytes.toString('utf8')
+  assert.equal(original.split(patch.anchor).length,2)
+  const corrected=original.replace(patch.anchor,()=>patch.replacement)
+  assert.equal(corrected.replace(patch.replacement,()=>patch.anchor),original)
+  for(const iso of ['GH','ZM','VU'])assert.ok(patch.replacement.includes("('"+iso+"','primary-evidence-"+iso.toLowerCase()+"-20260923')"))
+  assert.match(patch.replacement,/e\.active is distinct from true/)
+  assert.match(patch.replacement,/e\.parent_iso2 is null/)
+  assert.doesNotMatch(patch.replacement,/delete from|drop index|disable row level security/i)
+  assert.equal((corrected.match(/select \* from api\.refresh_verified_market_access_tiers/g)||[]).length,3)
+})
