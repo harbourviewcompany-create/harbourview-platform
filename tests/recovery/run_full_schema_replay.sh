@@ -384,6 +384,10 @@ SQL
     fi
     docker rm -f -v "$restored_name" >/dev/null
     # The archive remains private to this disposable CI run.
+    if ! node tests/recovery/final_restore_proof.mjs "$final_archive" "$expected_migrations" "$work/critical-$restored_name.txt" "$work/final-restored-evaluator.txt"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=final_restore_receipt
+      return 1
+    fi
     rm -rf "$final_archive"
     echo FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS
     bash tests/recovery/verify_reconstructed_database_restore.sh "$name" "$work"

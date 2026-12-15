@@ -52,27 +52,39 @@ function certify({log,expected,commit,exitCode}){
   const evaluatorGates=lines.flatMap((l,i)=>l==='HV002_FINAL_EVALUATOR_SEMANTICS=PASS'?[i]:[])
   const evaluatorMatch=evaluatorGates.length===2&&evaluatorGates[0]<attempt1&&evaluatorGates[1]>attempt1&&evaluatorGates[1]<attempt2
   const finalColdGates=lines.flatMap((l,i)=>l==='FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'?[i]:[])
-  const finalColdMatch=finalColdGates.length===1&&finalColdGates[0]>attempt2&&
+  const finalProofs=lines.flatMap((l,index)=>{
+    if(!l.startsWith('HV002_FINAL_RESTORE_PROOF='))return []
+    try{return [{index,value:JSON.parse(l.slice('HV002_FINAL_RESTORE_PROOF='.length))}]}catch{return [{index,value:null}]}
+  })
+  const finalProof=finalProofs[0]?.value
+  const finalProofMatch=finalProofs.length===1&&finalProof&&finalProof.format===1&&finalProof.scope==='complete_isolated_cold_restore_not_hosted_recovery'&&finalProof.prefixCount===expected&&
+    ['prefixSha256','checkpointIdentitySha256','archiveSha256','clusterFingerprintSha256','criticalSha256','evaluatorSha256'].every(k=>hash.test(finalProof[k]||''))&&
+    finalProofs[0].index>attempt2&&finalProofs[0].index>lines.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')&&finalProofs[0].index<finalColdGates[0]
+  const finalColdMatch=!!finalProofMatch&&finalColdGates.length===1&&finalColdGates[0]>attempt2&&
     finalColdGates[0]>lines.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')&&
     finalColdGates[0]<lines.indexOf('FULL_DATABASE_RESTORE_CRITICAL_DATA_MATCH=PASS')
   const planMatch=planned.length===1&&planned[0]===expected
   const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&evaluatorMatch&&finalColdMatch&&!blocked&&!failures.length
   return {format:1,scope:'isolated_recovery_not_production',commit,expectedMigrations:expected,runnerExitCode:exitCode,transcriptSha256:sha(log),
     status:passed?'passed':'blocked',planMatch,completeAttempts,checkpointChecks,orderedGates:ordered,explicitBlocker:blocked,
-    finalColdMatch,evaluatorMatch,ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
+    finalColdMatch,finalRestoreProof:finalColdMatch?finalProof:null,evaluatorMatch,ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
     attempts,failures:failures.filter(f=>f.applied>=0&&f.applied<expected),missingGates:missing}
 }
 function selfTest(){
   const finalStart=required.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')
   const proof=attempt=>'HV002_LEDGER_PROOF='+JSON.stringify({format:1,scope:'isolated_replay_ledger_not_historical_equivalence',attempt,mode:'clean',count:3,executedCount:3,offset:0,planSha256:'a'.repeat(64),executionSha256:'a'.repeat(64),ledgerSha256:'b'.repeat(64),extraLedgerRows:0,extraLedgerSha256:'c'.repeat(64)})
+  const restoreProof='HV002_FINAL_RESTORE_PROOF='+JSON.stringify({format:1,scope:'complete_isolated_cold_restore_not_hosted_recovery',prefixCount:3,prefixSha256:'a'.repeat(64),checkpointIdentitySha256:'b'.repeat(64),archiveSha256:'c'.repeat(64),clusterFingerprintSha256:'d'.repeat(64),criticalSha256:'e'.repeat(64),evaluatorSha256:'f'.repeat(64)})
   const log=['FULL_SCHEMA_REPLAY_PLANNED=3',...required.slice(0,finalStart),
     'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS','HV002_CHECKPOINT_CATALOG_MATCH=PASS',
-    'HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(1),'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(2),'FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart)].join('\n')
+    'HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(1),'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(2),'FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart).flatMap(m=>m==='FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'?[restoreProof,m]:[m])].join('\n')
   const input={log,expected:3,commit:'a'.repeat(40),exitCode:0}
   assert.equal(certify(input).status,'passed')
   for(const variant of [
     {...input,exitCode:1},
     {...input,expected:4},
+    {...input,log:log.replace(restoreProof,'')},
+    {...input,log:log+'\n'+restoreProof},
+    {...input,log:log.replace(restoreProof,restoreProof.replace('"prefixCount":3','"prefixCount":2'))},
     {...input,log:log.replace('FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS','')},
     {...input,log:log+'\nFULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'},
     {...input,log:log.replace('FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS','').replace('FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS\nFULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3')},
