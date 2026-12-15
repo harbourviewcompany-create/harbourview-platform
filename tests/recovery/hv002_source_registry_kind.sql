@@ -694,3 +694,30 @@ end
 $test$;
 rollback;
 \echo HV002_PATHWAY_SLUG_CONTRACT=PASS
+
+-- Verify canonical country identity under reconstructed UUIDs.
+begin;
+create temp table hv002_country_identity(id uuid primary key,iso_alpha2 text not null unique);
+create temp table hv002_country_pathways(id uuid primary key default gen_random_uuid(),country_id uuid not null references hv002_country_identity(id),iso_alpha2 text not null,slug text not null unique);
+insert into hv002_country_identity values ('00000000-0000-4000-8000-000000000001','LV'),('00000000-0000-4000-8000-000000000002','MC');
+do $test$
+begin
+  begin
+    insert into hv002_country_pathways(country_id,iso_alpha2,slug) values ('a4e3067f-de8f-40a8-9633-24271c893c51','LV','fixture-lv');
+    raise exception 'original foreign key unexpectedly succeeded';
+  exception when foreign_key_violation then null;
+  end;
+  insert into hv002_country_pathways(country_id,iso_alpha2,slug) select (select id from hv002_country_identity where iso_alpha2='LV'),'LV','fixture-lv';
+  insert into hv002_country_pathways(country_id,iso_alpha2,slug) select (select id from hv002_country_identity where iso_alpha2='MC'),'MC','fixture-mc';
+  if (select count(*) from hv002_country_pathways p join hv002_country_identity c on c.id=p.country_id and c.iso_alpha2=p.iso_alpha2)<>2 then raise exception 'country identity mismatch'; end if;
+  begin
+    insert into hv002_country_pathways(country_id,iso_alpha2,slug) select (select id from hv002_country_identity where iso_alpha2='ZZ'),'ZZ','fixture-missing';
+    raise exception 'missing country accepted';
+  exception when not_null_violation then null;
+  end;
+  if not exists(select 1 from hv002_country_pathways p where p.slug='fixture-lv' and (p.country_id is distinct from (select id from hv002_country_identity where iso_alpha2='MC') or p.iso_alpha2 is distinct from 'MC')) then raise exception 'cross-country guard failed'; end if;
+  if (select count(*) from hv002_country_pathways)<>2 then raise exception 'failed operation changed fixture'; end if;
+end
+$test$;
+rollback;
+\echo HV002_COUNTRY_IDENTITY_CONTRACT=PASS
