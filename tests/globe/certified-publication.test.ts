@@ -3,7 +3,7 @@ import {generateKeyPairSync,sign,createHash} from 'node:crypto'
 import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {certifyReviewedPublication,readCertifiedPublication} from '@/lib/globe/certified-publication-server'
+import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications} from '@/lib/globe/certified-publication-server'
 const now=Date.parse('2026-12-15T00:00:00Z'),epoch='12345678-1234-1234-1234-123456789abc'
 const reviewer=generateKeyPairSync('ed25519'),signer=generateKeyPairSync('ed25519')
 const reviewerPublicKey=reviewer.publicKey.export({type:'spki',format:'pem'}).toString(),signingPrivateKey=signer.privateKey.export({type:'pkcs8',format:'pem'}).toString(),publicKey=signer.publicKey.export({type:'spki',format:'pem'}).toString()
@@ -25,4 +25,19 @@ describe('independent certified publication store',()=>{
  it('rejects expired evidence and detects writer collision',async()=>{await expect(certify(review(1,null,{XA:{version:'1',fields:{...fields,expiresAt:'2026-01-02'}}}))).rejects.toThrow(/current/);await mkdir(join(store.historyDir,'.writer-lock'));await expect(certify()).rejects.toThrow()})
  it('recovers deterministic record committed before certified floor',async()=>{const r=review();await certify(r);const old=await readFile(store.floorPath,'utf8');await rm(store.floorPath);await certify(r);expect(await readFile(store.floorPath,'utf8')).toBe(old)})
  it('rejects conflicting orphan instead of overwriting it',async()=>{await certify();await rm(store.floorPath);await expect(certify(review(1,null,undefined,{evidenceRoot:'b'.repeat(64)}))).rejects.toThrow(/immutable/);expect(createHash('sha256').update(await readFile(join(store.historyDir,'0000000000000001.json'))).digest('hex')).toHaveLength(64)})
+ it('never reinitializes lost floor when later history exists',async()=>{await certify();const first=await readCertifiedPublication(store,publicKey,now);await certify(review(2,first.digest));await rm(store.floorPath);await expect(certify()).rejects.toThrow(/successor history/)})
+ it('drains signed queue in order, retains processed reviews and stops at gaps',async()=>{
+  const queueDir=join(root,'queue');await mkdir(queueDir)
+  const input={store,queueDir,reviewerPublicKey,signingPrivateKey,allowGenesis:true}
+  await writeFile(join(queueDir,'0000000000000001.json'),JSON.stringify(review()))
+  expect(await drainReviewedPublications(input,now)).toEqual({processed:1,sequence:1})
+  const first=await readCertifiedPublication(store,publicKey,now)
+  await writeFile(join(queueDir,'0000000000000003.json'),JSON.stringify(review(3,first.digest)))
+  await expect(drainReviewedPublications(input,now)).rejects.toThrow(/missing review sequence/)
+  expect((await readCertifiedPublication(store,publicKey,now)).digest).toBe(first.digest)
+  await rm(join(queueDir,'0000000000000003.json'))
+  await writeFile(join(queueDir,'0000000000000002.json'),JSON.stringify(review(2,first.digest)))
+  expect(await drainReviewedPublications(input,now)).toEqual({processed:1,sequence:2})
+  expect(await drainReviewedPublications(input,now)).toEqual({processed:0,sequence:2})
+ })
 })

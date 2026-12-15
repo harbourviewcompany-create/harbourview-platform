@@ -1,6 +1,6 @@
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto'
 import { constants } from 'node:fs'
-import { open, mkdir, rmdir, link, rename, unlink } from 'node:fs/promises'
+import { open, mkdir, rmdir, link, rename, unlink, readdir } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { parsePublicationFields, parsePublicationVector, PUBLICATION_MAX_KEYS, type PublicationFields, type PublicationToken } from './versioned-publication'
@@ -76,7 +76,7 @@ async function readAt(store:Store,floor:Floor,publicKey:string,now:number,histor
  if(bundle.format!==1)throw Error('bundle format')
  const rows=normalizedRows(bundle.rows),{manifest,fields}=projection(rows)
  const p=signedPayload(bundle.checkpoint,publicKey) as TrustedCheckpoint & {previousDigest:string|null;reviewDigest:string;evidenceRoot:string;keyId:string}
- if(!hex(p.reviewDigest)||!hex(p.evidenceRoot)||!hex(p.keyId)||(p.sequence===1?p.previousDigest!==null:!hex(p.previousDigest))||p.sequence!==floor.sequence)throw Error('checkpoint continuity fields')
+ if(!hex(p.reviewDigest)||!hex(p.evidenceRoot)||p.keyId!==hash(createPublicKey(publicKey).export({type:'spki',format:'der'}).toString('base64'))||(p.sequence===1?p.previousDigest!==null:!hex(p.previousDigest))||p.sequence!==floor.sequence)throw Error('checkpoint continuity fields')
  const checkpoint=verifyPublicationCheckpoint(JSON.stringify(bundle.checkpoint),publicKey,p.epoch,manifest,historyOnly?p.issuedAt:now)
  return {manifest,fields,checkpoint,bundle:{...bundle,rows},digest:floor.digest}
 }
@@ -105,7 +105,12 @@ export async function certifyReviewedPublication(input:{store:Store;review:Envel
  await mkdir(lock,{mode:0o700})
  try{
   let prior:Certified|undefined
-  try{prior=await readAt(store,await readFloor(store),publicKey,now,true)}catch(e){if(!missing(e)||!input.allowGenesis)throw e;try{await readFloor(store);throw Error('floor exists but record missing')}catch(inner){if(!missing(inner))throw inner}}
+  try{prior=await readAt(store,await readFloor(store),publicKey,now,true)}catch(e){if(!missing(e)||!input.allowGenesis)throw e;try{await readFloor(store);throw Error('floor exists but record missing')}catch(inner){if(!missing(inner))throw inner}
+   // Explicit genesis may recover only an exact sequence-1 orphan; never reset
+   // a missing trusted pointer when a successor already exists.
+   const records=(await readdir(store.historyDir)).filter(n=>/^\d{16}\.json$/.test(n))
+   if(records.some(n=>n!=='0000000000000001.json'))throw Error('missing floor with successor history')
+  }
   const reviewDigest=hash(JSON.stringify(input.review))
   if(prior){
    const old=signedPayload(prior.bundle.checkpoint,publicKey) as {reviewDigest:string}
@@ -126,4 +131,28 @@ export async function certifyReviewedPublication(input:{store:Store;review:Envel
   await durableFile(store.floorPath,JSON.stringify({sequence:review.sequence,digest:hash(record)}),true)
   return verifyPublicationCheckpoint(JSON.stringify(checkpoint),publicKey,review.epoch,manifest,now)
  }finally{await rmdir(lock)}
+}
+
+/** Drain independently signed review packages in sequence. No candidate database
+ * access, no implicit approval, no skipped sequence, and no queue deletion.
+ * A failed review remains quarantined by stopping advancement at that sequence.
+ */
+export async function drainReviewedPublications(input:{store:Store;queueDir:string;reviewerPublicKey:string;signingPrivateKey:string;allowGenesis?:boolean},now=Date.now()){
+ checkStore(input.store)
+ if(!isAbsolute(input.queueDir)||resolve(input.queueDir)===resolve(input.store.historyDir))throw Error('separate absolute review queue required')
+ let floor:Floor|undefined
+ try{floor=await readFloor(input.store)}catch(e){if(!missing(e)||!input.allowGenesis)throw e}
+ const names=(await readdir(input.queueDir)).filter(n=>/^\d{16}\.json$/.test(n)).sort()
+ if(names.length>100000)throw Error('review queue capacity')
+ const next=(floor?.sequence??0)+1
+ const expected=String(next).padStart(16,'0')+'.json'
+ if(!names.includes(expected)){
+  if(names.some(n=>n>expected))throw Error('missing review sequence')
+  return {processed:0,sequence:floor?.sequence??0}
+ }
+ // One checkpoint per cycle: bounded work; callers reconcile again while
+ // progress exists. No private key or raw evidence goes to the public API.
+ const review=JSON.parse(await readBounded(join(input.queueDir,expected))) as Envelope
+ const checkpoint=await certifyReviewedPublication({...input,review},now)
+ return {processed:1,sequence:checkpoint.sequence}
 }
