@@ -721,3 +721,122 @@ end
 $test$;
 rollback;
 \echo HV002_COUNTRY_IDENTITY_CONTRACT=PASS
+
+-- Native reproduction of historical partial uniqueness with scoped evidence
+-- supersession. Every prior row and linked claim remains present.
+begin;
+create temp table hv002_direct_evidence(evidence_key text primary key,jurisdiction_iso2 text not null,parent_iso2 text,active boolean not null,rationale text not null);
+create unique index hv002_one_active_direct on hv002_direct_evidence(jurisdiction_iso2) where active=true and parent_iso2 is null;
+create temp table hv002_direct_claim(claim_key text primary key,evidence_key text references hv002_direct_evidence(evidence_key));
+insert into hv002_direct_evidence values
+ ('old-ne','NE',null,true,'old NE'),('old-pw','PW',null,true,'old PW'),('old-sb','SB',null,true,'old SB'),('old-st','ST',null,true,'old ST'),
+ ('unrelated','ZZ',null,true,'unrelated'),('inherited','NE','ZZ',true,'inherited');
+insert into hv002_direct_claim values ('old-claim','old-ne');
+do $test$
+begin
+  begin
+    insert into hv002_direct_evidence values('primary-evidence-ne-cannabis-law','NE',null,true,'new NE');
+    raise exception 'original competing active authority unexpectedly accepted';
+  exception when unique_violation then null;
+  end;
+  if (select count(*) from hv002_direct_evidence)<>6 then raise exception 'failed insert altered fixture'; end if;
+end
+$test$;
+-- HV002 replay-only: retain all historical evidence rows and the one-active-direct
+-- unique index. The new primary tranche supersedes only prior direct authority
+-- for its four explicitly named jurisdictions, in the same transaction.
+do $hv002_direct$
+begin
+  if exists (
+    select 1 from hv002_direct_evidence e
+    join (values
+      ('NE','primary-evidence-ne-cannabis-law'),
+      ('PW','primary-evidence-pw-marijuana-enforcement'),
+      ('SB','primary-evidence-sb-dangerous-drugs-act'),
+      ('ST','primary-evidence-st-cannabis-schedule')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null
+  ) then
+    raise exception 'HV002 existing primary evidence key has mismatched identity';
+  end if;
+end
+$hv002_direct$;
+
+update hv002_direct_evidence e
+set active=false
+from (values
+  ('NE','primary-evidence-ne-cannabis-law'),
+  ('PW','primary-evidence-pw-marijuana-enforcement'),
+  ('SB','primary-evidence-sb-dangerous-drugs-act'),
+  ('ST','primary-evidence-st-cannabis-schedule')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+
+insert into hv002_direct_evidence values
+ ('primary-evidence-ne-cannabis-law','NE',null,true,'new NE'),
+ ('primary-evidence-pw-marijuana-enforcement','PW',null,true,'new PW'),
+ ('primary-evidence-sb-dangerous-drugs-act','SB',null,true,'new SB'),
+ ('primary-evidence-st-cannabis-schedule','ST',null,true,'new ST')
+on conflict(evidence_key) do update set active=true,rationale=excluded.rationale;
+-- Idempotency: the exact same transition must not deactivate its own new keys.
+-- HV002 replay-only: retain all historical evidence rows and the one-active-direct
+-- unique index. The new primary tranche supersedes only prior direct authority
+-- for its four explicitly named jurisdictions, in the same transaction.
+do $hv002_direct$
+begin
+  if exists (
+    select 1 from hv002_direct_evidence e
+    join (values
+      ('NE','primary-evidence-ne-cannabis-law'),
+      ('PW','primary-evidence-pw-marijuana-enforcement'),
+      ('SB','primary-evidence-sb-dangerous-drugs-act'),
+      ('ST','primary-evidence-st-cannabis-schedule')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null
+  ) then
+    raise exception 'HV002 existing primary evidence key has mismatched identity';
+  end if;
+end
+$hv002_direct$;
+
+update hv002_direct_evidence e
+set active=false
+from (values
+  ('NE','primary-evidence-ne-cannabis-law'),
+  ('PW','primary-evidence-pw-marijuana-enforcement'),
+  ('SB','primary-evidence-sb-dangerous-drugs-act'),
+  ('ST','primary-evidence-st-cannabis-schedule')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+
+do $test$
+begin
+  if (select count(*) from hv002_direct_evidence)<>10
+     or (select count(*) from hv002_direct_evidence where evidence_key like 'old-%' and not active)<>4
+     or (select count(*) from hv002_direct_evidence where evidence_key like 'primary-evidence-%' and active)<>4
+     or (select count(*) from hv002_direct_evidence where evidence_key in ('unrelated','inherited') and active)<>2
+     or not exists(select 1 from hv002_direct_claim c join hv002_direct_evidence e using(evidence_key) where c.claim_key='old-claim' and e.rationale='old NE')
+  then raise exception 'scoped supersession failed to preserve authority history'; end if;
+  begin
+    insert into hv002_direct_evidence values('other-ne','NE',null,true,'other');
+    raise exception 'unique direct-authority protection weakened';
+  exception when unique_violation then null;
+  end;
+  begin
+    update hv002_direct_evidence set active=false where evidence_key='primary-evidence-ne-cannabis-law';
+    insert into hv002_direct_evidence values('rollback-probe','NE',null,true,'probe');
+    raise exception 'intentional rollback probe';
+  exception when raise_exception then
+    if sqlerrm<>'intentional rollback probe' then raise; end if;
+  end;
+  if not exists(select 1 from hv002_direct_evidence where evidence_key='primary-evidence-ne-cannabis-law' and active)
+     or exists(select 1 from hv002_direct_evidence where evidence_key='rollback-probe')
+  then raise exception 'atomic supersession rollback failed'; end if;
+end
+$test$;
+rollback;
+\echo HV002_DIRECT_EVIDENCE_SUPERSESSION=PASS
