@@ -19,7 +19,7 @@ import {
 } from 'react'
 import { useGlobeRealtime, type RealtimeStatus } from './useGlobeRealtime'
 import { emptyPublication, overlayPublication, publicationCursor } from '@/lib/globe/versioned-publication'
-import { acceptCertified,displayCertified,initialAvailability,interruptCertified,isTemporaryPublicationResponse } from '@/lib/globe/certified-availability'
+import { acceptCertified,advanceAvailabilityClock,displayCertified,initialAvailability,interruptCertified,isTemporaryPublicationResponse,nextCertifiedDelay } from '@/lib/globe/certified-availability'
 import { readDurablePublication, commitDurablePublication } from '@/lib/globe/durable-publication'
 import type { GlobeLiveData } from '@/lib/globe/supabaseGlobeData'
 import { expireGlobeSnapshot, reconcileGlobeSnapshot, SNAPSHOT_MIN_INTERVAL_MS, SNAPSHOT_POLL_MS } from '@/lib/globe/snapshot-reconciliation'
@@ -101,6 +101,7 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
     let pending = false
     let lastStart = -Infinity
     let timer: ReturnType<typeof setTimeout> | undefined
+    let deadlineTimer: ReturnType<typeof setTimeout> | undefined
     const visible = () => document.visibilityState !== 'hidden'
     const request = () => {
       if (lifetime.signal.aborted) return
@@ -151,7 +152,8 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
             }
           }
           if(lifetime.signal.aborted)return
-          const now=Date.now(), accepted=displayCertified(availability,now,performance.now()), enabled=versioned
+          const now=Date.now(), accepted=evaluateCertification(now), enabled=versioned
+          scheduleDeadline()
           setLiveData(previous=>{
             const reconciled=reconcileGlobeSnapshot(previous,data,now)
             return enabled?overlayPublication(reconciled,accepted,now,previous):reconciled
@@ -159,7 +161,7 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
           setLoadError(versioned&&!publicationHealthy?(accepted?'Showing last certified intelligence; live verification interrupted.':'Certified intelligence unavailable or rejected.'):null)
         }).catch(() => {
           if (!lifetime.signal.aborted) {
-            if(versioned){publicationHealthy=false;availability=interruptCertified(availability,false);setLiveData(previous=>overlayPublication(previous,null,Date.now(),previous))}
+            if(versioned){publicationHealthy=false;availability=interruptCertified(availability,false);scheduleDeadline();setLiveData(previous=>overlayPublication(previous,null,Date.now(),previous))}
             setLoadError('Live intelligence reconciliation failed')
           }
         }).finally(() => {
@@ -171,22 +173,44 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
       }, delay)
     }
     requestRef.current = request
+    function evaluateCertification(now:number) {
+      const monotonic=performance.now()
+      availability=advanceAvailabilityClock(availability,now,monotonic)
+      const accepted=displayCertified(availability,now,monotonic)
+      if(versioned&&!accepted)publicationHealthy=false
+      return accepted
+    }
+    function refreshExpiry() {
+      const now=Date.now(),accepted=evaluateCertification(now),enabled=versioned
+      if(enabled&&!accepted)setLoadError('Certified intelligence unavailable or rejected.')
+      setLiveData(previous=>{
+        const expired=expireGlobeSnapshot(previous,now)
+        return enabled?overlayPublication(expired,accepted,now,previous):expired
+      })
+      scheduleDeadline()
+    }
+    function scheduleDeadline() {
+      if(deadlineTimer!==undefined)clearTimeout(deadlineTimer)
+      deadlineTimer=undefined
+      if(lifetime.signal.aborted||!visible()||!versioned)return
+      const delay=nextCertifiedDelay(availability,Date.now(),performance.now())
+      if(delay===null)return
+      deadlineTimer=setTimeout(()=>{
+        deadlineTimer=undefined
+        if(!lifetime.signal.aborted&&visible())refreshExpiry()
+      },delay)
+    }
     const resume = () => {
       if (visible()) {
-        setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,displayCertified(availability,now,performance.now()),now,previous):expired })
+        refreshExpiry()
         request()
+      } else if(deadlineTimer!==undefined){
+        clearTimeout(deadlineTimer)
+        deadlineTimer=undefined
       }
     }
     const poll = setInterval(request, SNAPSHOT_POLL_MS)
-    const refreshAvailabilityNotice=()=>{
-      if(versioned&&!publicationHealthy&&!displayCertified(availability,Date.now(),performance.now()))setLoadError('Certified intelligence unavailable or rejected.')
-    }
-    const expiry = setInterval(() => {
-      if (visible()) {
-        refreshAvailabilityNotice()
-        setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,displayCertified(availability,now,performance.now()),now,previous):expired })
-      }
-    }, SNAPSHOT_MIN_INTERVAL_MS)
+    const expiry = setInterval(() => {if(visible())refreshExpiry()}, SNAPSHOT_MIN_INTERVAL_MS)
     document.addEventListener('visibilitychange', resume)
     window.addEventListener('online', resume)
     request()
@@ -194,6 +218,7 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
       lifetime.abort()
       requestRef.current = () => {}
       if (timer !== undefined) clearTimeout(timer)
+      if (deadlineTimer !== undefined) clearTimeout(deadlineTimer)
       clearInterval(poll)
       clearInterval(expiry)
       document.removeEventListener('visibilitychange', resume)
