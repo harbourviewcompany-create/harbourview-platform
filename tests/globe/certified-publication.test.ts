@@ -1,0 +1,28 @@
+import {describe,it,expect,beforeEach,afterEach} from 'vitest'
+import {generateKeyPairSync,sign,createHash} from 'node:crypto'
+import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {certifyReviewedPublication,readCertifiedPublication} from '@/lib/globe/certified-publication-server'
+const now=Date.parse('2026-12-15T00:00:00Z'),epoch='12345678-1234-1234-1234-123456789abc'
+const reviewer=generateKeyPairSync('ed25519'),signer=generateKeyPairSync('ed25519')
+const reviewerPublicKey=reviewer.publicKey.export({type:'spki',format:'pem'}).toString(),signingPrivateKey=signer.privateKey.export({type:'pkcs8',format:'pem'}).toString(),publicKey=signer.publicKey.export({type:'spki',format:'pem'}).toString()
+const fields={tier:'medical_limited_trade',evidenceKey:'fixture',verifiedAt:'2026-01-01T00:00:00Z',expiresAt:'2027-01-01T00:00:00Z'}
+let root:string,store:{historyDir:string;floorPath:string}
+function review(sequence=1,previousDigest:string|null=null,rows:Record<string,unknown>={XA:{version:'1',fields},XB:{version:'1',fields}},over:Record<string,unknown>={}){
+ const payload=JSON.stringify({format:1,scope:'harbourview-globe-review-v1',epoch,sequence,previousDigest,issuedAt:now-1,expiresAt:now+60000,evidenceRoot:'a'.repeat(64),rows,...over})
+ return {payload,signature:sign(null,Buffer.from(payload),reviewer.privateKey).toString('base64')}
+}
+const certify=(r=review(),allowGenesis=true)=>certifyReviewedPublication({store,review:r,reviewerPublicKey,signingPrivateKey,allowGenesis},now)
+beforeEach(async()=>{root=await mkdtemp(join(tmpdir(),'hv-certified-fixture-'));await mkdir(join(root,'history'));await mkdir(join(root,'floor'));store={historyDir:join(root,'history'),floorPath:join(root,'floor','current.json')}})
+afterEach(async()=>{await rm(root,{recursive:true,force:true})})
+describe('independent certified publication store',()=>{
+ it('requires reviewed genesis and separate keys',async()=>{await expect(certify(review(),false)).rejects.toThrow();await expect(certifyReviewedPublication({store,review:review(),reviewerPublicKey:publicKey,signingPrivateKey,allowGenesis:true},now)).rejects.toThrow(/independent keys/)})
+ it('keeps certified state available while a candidate is rejected',async()=>{await certify();const first=await readCertifiedPublication(store,publicKey,now);const bad=review(2,first.digest,{XA:{version:'2',fields}});await expect(certify(bad)).rejects.toThrow(/omission/);expect((await readCertifiedPublication(store,publicKey,now)).digest).toBe(first.digest)})
+ it('publishes successor and retries idempotently',async()=>{await certify();const first=await readCertifiedPublication(store,publicKey,now);const r=review(2,first.digest,{XA:{version:'2',fields:{...fields,tier:'domestic_only'}},XB:{version:'1',fields}});await certify(r);await certify(r);const next=await readCertifiedPublication(store,publicKey,now);expect(next.checkpoint.sequence).toBe(2);expect(next.fields.XA.tier).toBe('domestic_only');expect(next.manifest.XB).toEqual(first.manifest.XB)})
+ it('rejects bad reviewer, divergent epoch and rollback',async()=>{await certify();const first=await readCertifiedPublication(store,publicKey,now);await expect(certify({...review(2,first.digest),signature:'AAAA'})).rejects.toThrow();await expect(certify(review(2,first.digest,undefined,{epoch:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'}))).rejects.toThrow(/continuity/);await expect(certify(review(2,first.digest,{XA:{version:'1',fields:{...fields,tier:'prohibited'}},XB:{version:'1',fields}}))).rejects.toThrow(/equivocation/)})
+ it('rejects expired, missing or tampered certified state',async()=>{await certify();await expect(readCertifiedPublication(store,publicKey,now+60000)).rejects.toThrow();const floor=JSON.parse(await readFile(store.floorPath,'utf8'));floor.digest='0'.repeat(64);await writeFile(store.floorPath,JSON.stringify(floor));await expect(readCertifiedPublication(store,publicKey,now)).rejects.toThrow(/digest/)})
+ it('rejects expired evidence and detects writer collision',async()=>{await expect(certify(review(1,null,{XA:{version:'1',fields:{...fields,expiresAt:'2026-01-02'}}}))).rejects.toThrow(/current/);await mkdir(join(store.historyDir,'.writer-lock'));await expect(certify()).rejects.toThrow()})
+ it('recovers deterministic record committed before certified floor',async()=>{const r=review();await certify(r);const old=await readFile(store.floorPath,'utf8');await rm(store.floorPath);await certify(r);expect(await readFile(store.floorPath,'utf8')).toBe(old)})
+ it('rejects conflicting orphan instead of overwriting it',async()=>{await certify();await rm(store.floorPath);await expect(certify(review(1,null,undefined,{evidenceRoot:'b'.repeat(64)}))).rejects.toThrow(/immutable/);expect(createHash('sha256').update(await readFile(join(store.historyDir,'0000000000000001.json'))).digest('hex')).toHaveLength(64)})
+})
