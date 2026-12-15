@@ -1280,3 +1280,184 @@ end
 $test$;
 rollback;
 \echo HV002_GH_PATHWAY_IDENTITY_CONTRACT=PASS
+
+-- Execute exact canonical tranche 2 with isolated synthetic evidence and a
+-- refresh call-capture stub. No live publication or fabricated historical facts.
+begin;
+create temp table hv002_tranche2_evidence(evidence_key text primary key,jurisdiction_iso2 text not null,parent_iso2 text,tier text,rationale text,authority_name text,authority_url text,source_effective_date date,verified_at timestamptz,expires_at timestamptz,active boolean not null);
+create unique index hv002_tranche2_one_active on hv002_tranche2_evidence(jurisdiction_iso2) where active and parent_iso2 is null;
+create temp table hv002_tranche2_calls(evidence_key text);
+create function pg_temp.hv002_tranche2_refresh(p text) returns text language plpgsql as $$begin insert into hv002_tranche2_calls values(p); return p; end$$;
+insert into hv002_tranche2_evidence(evidence_key,jurisdiction_iso2,parent_iso2,active,rationale) values
+ ('old-ae','AE',null,true,'prior AE'),('old-pk','PK',null,true,'prior PK'),('old-bt','BT',null,true,'prior BT'),
+ ('unrelated','ZZ',null,true,'unrelated'),('inherited','AE','ZZ',true,'inherited');
+do $test$
+begin
+  begin
+insert into hv002_tranche2_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-ae-20260923','AE','cbd_hemp_only',
+ 'The UAE enacted a 2025 federal decree-law regulating industrial and medical uses of industrial hemp while expressly prohibiting recreational/personal use and requiring licensing. Separately, the federal narcotics law restricts cannabis/narcotics except authorized medical/scientific cases. The cited current framework therefore supports controlled industrial/medical hemp activity, not a general commercial adult-use cannabis market.',
+ 'UAE Government — UAE Legislation',
+ 'https://uaelegislation.gov.ae/en/legislations/3886/download',
+ '2025-12-18',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-ae-20260923');
+    raise exception 'original duplicate authority unexpectedly accepted';
+  exception when unique_violation then null;
+  end;
+end
+$test$;
+-- Authoritative adjudication tranche 2: first-party sources researched 2026-09-23.
+
+-- HV002 replay-only: preserve the historical one-active-direct authority contract.
+do $hv002_tranche2$
+begin
+  if exists (
+    select 1 from hv002_tranche2_evidence e
+    join (values
+      ('AE','primary-evidence-ae-20260923'),
+      ('PK','primary-evidence-pk-20260923'),
+      ('BT','primary-evidence-bt-20260923')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso
+       or e.parent_iso2 is not null or e.active is distinct from true
+  ) then
+    raise exception 'HV002 incoming tranche 2 evidence key has incompatible identity or state';
+  end if;
+end
+$hv002_tranche2$;
+
+update hv002_tranche2_evidence e
+set active=false
+from (values
+      ('AE','primary-evidence-ae-20260923'),
+      ('PK','primary-evidence-pk-20260923'),
+      ('BT','primary-evidence-bt-20260923')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+insert into hv002_tranche2_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-ae-20260923','AE','cbd_hemp_only',
+ 'The UAE enacted a 2025 federal decree-law regulating industrial and medical uses of industrial hemp while expressly prohibiting recreational/personal use and requiring licensing. Separately, the federal narcotics law restricts cannabis/narcotics except authorized medical/scientific cases. The cited current framework therefore supports controlled industrial/medical hemp activity, not a general commercial adult-use cannabis market.',
+ 'UAE Government — UAE Legislation',
+ 'https://uaelegislation.gov.ae/en/legislations/3886/download',
+ '2025-12-18',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-ae-20260923');
+
+insert into hv002_tranche2_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-pk-20260923','PK','medical_limited_trade',
+ 'Pakistan has an enacted Cannabis Control and Regulatory Authority framework and a current national cannabis policy covering cultivation, extraction, manufacturing and a regulated marketplace for industrial and medicinal purposes. The official policy states medicinal cannabis and derivatives are distributed through regulated outlets on prescription and that industrial CBD products below the stated THC threshold may enter specified markets. Entertainment use remains illegal.',
+ 'Government of Pakistan — Cannabis Control & Regulatory Authority',
+ 'https://www.ccra.gov.pk/storage/gallery/Cannabis_Policy%202025.pdf',
+ '2025-01-01',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-pk-20260923');
+
+insert into hv002_tranche2_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-bt-20260923','BT','prohibited',
+ 'Bhutan’s Attorney General publishes the Narcotic Drugs, Psychotropic Substances and Substance Abuse Act and its 2018 amendment. The amendment expressly criminalizes illicit trafficking in cannabis and derivatives, including possession, import, export, sale, purchase, transport, distribution and supply above prescribed quantities. No lawful general commercial cannabis pathway is established by the cited current legal framework.',
+ 'Office of the Attorney General of Bhutan',
+ 'https://oag.gov.bt/wp-content/uploads/2024/07/Narcotic-Drugs-Psychotropic-Substance-and-Substance-Abuse-Amendment-Act-2018.pdf',
+ '2018-07-01',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-bt-20260923');
+
+select * from pg_temp.hv002_tranche2_refresh('primary-evidence-ae-20260923');
+select * from pg_temp.hv002_tranche2_refresh('primary-evidence-pk-20260923');
+select * from pg_temp.hv002_tranche2_refresh('primary-evidence-bt-20260923');
+
+-- Authoritative adjudication tranche 2: first-party sources researched 2026-09-23.
+
+-- HV002 replay-only: preserve the historical one-active-direct authority contract.
+do $hv002_tranche2$
+begin
+  if exists (
+    select 1 from hv002_tranche2_evidence e
+    join (values
+      ('AE','primary-evidence-ae-20260923'),
+      ('PK','primary-evidence-pk-20260923'),
+      ('BT','primary-evidence-bt-20260923')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso
+       or e.parent_iso2 is not null or e.active is distinct from true
+  ) then
+    raise exception 'HV002 incoming tranche 2 evidence key has incompatible identity or state';
+  end if;
+end
+$hv002_tranche2$;
+
+update hv002_tranche2_evidence e
+set active=false
+from (values
+      ('AE','primary-evidence-ae-20260923'),
+      ('PK','primary-evidence-pk-20260923'),
+      ('BT','primary-evidence-bt-20260923')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+insert into hv002_tranche2_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-ae-20260923','AE','cbd_hemp_only',
+ 'The UAE enacted a 2025 federal decree-law regulating industrial and medical uses of industrial hemp while expressly prohibiting recreational/personal use and requiring licensing. Separately, the federal narcotics law restricts cannabis/narcotics except authorized medical/scientific cases. The cited current framework therefore supports controlled industrial/medical hemp activity, not a general commercial adult-use cannabis market.',
+ 'UAE Government — UAE Legislation',
+ 'https://uaelegislation.gov.ae/en/legislations/3886/download',
+ '2025-12-18',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-ae-20260923');
+
+insert into hv002_tranche2_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-pk-20260923','PK','medical_limited_trade',
+ 'Pakistan has an enacted Cannabis Control and Regulatory Authority framework and a current national cannabis policy covering cultivation, extraction, manufacturing and a regulated marketplace for industrial and medicinal purposes. The official policy states medicinal cannabis and derivatives are distributed through regulated outlets on prescription and that industrial CBD products below the stated THC threshold may enter specified markets. Entertainment use remains illegal.',
+ 'Government of Pakistan — Cannabis Control & Regulatory Authority',
+ 'https://www.ccra.gov.pk/storage/gallery/Cannabis_Policy%202025.pdf',
+ '2025-01-01',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-pk-20260923');
+
+insert into hv002_tranche2_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-bt-20260923','BT','prohibited',
+ 'Bhutan’s Attorney General publishes the Narcotic Drugs, Psychotropic Substances and Substance Abuse Act and its 2018 amendment. The amendment expressly criminalizes illicit trafficking in cannabis and derivatives, including possession, import, export, sale, purchase, transport, distribution and supply above prescribed quantities. No lawful general commercial cannabis pathway is established by the cited current legal framework.',
+ 'Office of the Attorney General of Bhutan',
+ 'https://oag.gov.bt/wp-content/uploads/2024/07/Narcotic-Drugs-Psychotropic-Substance-and-Substance-Abuse-Amendment-Act-2018.pdf',
+ '2018-07-01',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-bt-20260923');
+
+select * from pg_temp.hv002_tranche2_refresh('primary-evidence-ae-20260923');
+select * from pg_temp.hv002_tranche2_refresh('primary-evidence-pk-20260923');
+select * from pg_temp.hv002_tranche2_refresh('primary-evidence-bt-20260923');
+
+do $test$
+begin
+  if (select count(*) from hv002_tranche2_evidence)<>8
+     or (select count(*) from hv002_tranche2_evidence where evidence_key like 'old-%' and not active)<>3
+     or (select count(*) from hv002_tranche2_evidence where evidence_key like 'primary-evidence-%' and active)<>3
+     or (select count(*) from hv002_tranche2_evidence where evidence_key in ('unrelated','inherited') and active)<>2
+     or (select count(*) from hv002_tranche2_calls)<>6
+     or (select count(distinct evidence_key) from hv002_tranche2_calls)<>3
+  then raise exception 'tranche 2 authority preservation or refresh call mismatch'; end if;
+  begin
+    update hv002_tranche2_evidence set active=false where evidence_key='primary-evidence-ae-20260923';
+  if exists (
+    select 1 from hv002_tranche2_evidence e
+    join (values
+      ('AE','primary-evidence-ae-20260923'),
+      ('PK','primary-evidence-pk-20260923'),
+      ('BT','primary-evidence-bt-20260923')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso
+       or e.parent_iso2 is not null or e.active is distinct from true
+  ) then
+    raise exception 'HV002 incoming tranche 2 evidence key has incompatible identity or state';
+  end if;
+    raise exception 'inactive incoming evidence unexpectedly accepted';
+  exception when raise_exception then
+    if sqlerrm<>'HV002 incoming tranche 2 evidence key has incompatible identity or state' then raise; end if;
+  end;
+  if not exists(select 1 from hv002_tranche2_evidence where evidence_key='primary-evidence-ae-20260923' and active) then raise exception 'negative test rollback failed'; end if;
+end
+$test$;
+rollback;
+\echo HV002_ADJUDICATION_TRANCHE2_CONTRACT=PASS
