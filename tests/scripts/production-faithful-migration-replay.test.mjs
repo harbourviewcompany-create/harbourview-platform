@@ -789,3 +789,21 @@ test('HV002 v2 evaluator transition preserves historical publication predicates 
   assert.doesNotMatch(patch.replacement,/drop view|delete from|disable row level security/i)
   assert.ok(source.includes('if v_j<>291 or v_m<>9312 then'))
 })
+
+
+test('HV002 Ghana format and citation references preserve the canonical seeded pathway identity', () => {
+  const file='20260923070000_primary_gh_format_calendar_enrichment.sql'
+  const bytes=fs.readFileSync(path.join(root,'supabase/migrations',file))
+  assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'df467feb5d6db3078bfefbd80ada6b0acc09d0cb')
+  const seed=fs.readFileSync(path.join(root,'supabase/migrations/20260702033716_seed_pathway_stubs_long_tail.sql'))
+  assert.equal(createHash('sha1').update('blob '+seed.length+'\0').update(seed).digest('hex'),'88c10d562354d46e4b21cbfa540ff63e60c196cb')
+  assert.match(seed.toString(),/\('GH','gh-hemp',/)
+  const p=contentPatches.find(x=>x.file===file)
+  assert.ok(p)
+  assert.equal(bytes.toString().split(p.anchor).length,2)
+  assert.equal((p.anchor.match(/5796e807-c701-4c51-80a5-fdaf74a60ddb/g)||[]).length,4)
+  assert.doesNotMatch(p.replacement,/5796e807-c701-4c51-80a5-fdaf74a60ddb/)
+  assert.equal((p.replacement.match(/p.slug='gh-hemp' and p.iso_alpha2='GH' and c.iso_alpha2='GH'/g)||[]).length,5)
+  assert.match(p.replacement,/insert into public.regulatory_citations/)
+  assert.match(p.replacement,/update public.pathway_format_rules/)
+})
