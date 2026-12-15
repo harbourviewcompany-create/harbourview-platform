@@ -218,7 +218,7 @@ SQL
     # autocommit would drop it before INSERT. Pin this specific replay contract.
     local -a transaction_args=()
     case "$(basename "$file")" in
-      20260622162300_restore_core_education_modules.sql|20260922233000_full_depth_dimension_state_matrix.sql|20260923001000_full_depth_dynamic_evaluator.sql|20260923033000_evidence_snapshot_gate_002.sql|20260923034000_evidence_architecture_hardening_003.sql|20260923131000_authoritative_full_depth_evidence_store.sql|20260923003000_authority_evidence_tranche_001.sql|20260923030000_evidence_architecture_hardening_001.sql|20260923044500_lt_primary_regulatory_depth.sql|20260923061000_primary_lv_law_2026_enrichment.sql|20260923072000_primary_mc_cannabis_control_enrichment.sql|20260923064000_full_depth_ne_pw_sb_st.sql)
+      20260622162300_restore_core_education_modules.sql|20260922233000_full_depth_dimension_state_matrix.sql|20260923001000_full_depth_dynamic_evaluator.sql|20260923033000_evidence_snapshot_gate_002.sql|20260923034000_evidence_architecture_hardening_003.sql|20260923131000_authoritative_full_depth_evidence_store.sql|20260923003000_authority_evidence_tranche_001.sql|20260923030000_evidence_architecture_hardening_001.sql|20260923044500_lt_primary_regulatory_depth.sql|20260923061000_primary_lv_law_2026_enrichment.sql|20260923072000_primary_mc_cannabis_control_enrichment.sql|20260923064000_full_depth_ne_pw_sb_st.sql|20260923065000_full_291x32_depth_control_plane.sql|20260923130000_authoritative_full_depth_capture_queue.sql)
         # The matrix replaces two incompatible views atomically; no CASCADE.
         transaction_args=(-1) ;;
     esac
