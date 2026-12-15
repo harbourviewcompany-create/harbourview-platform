@@ -2,11 +2,11 @@
   "format": 1,
   "plannedMigrations": 1229,
   "checkpoint": {
-    "count": 1165,
-    "lastMigration": "20260923072000_primary_mc_cannabis_control_enrichment.sql",
-    "prefixSha256": "693f7fc0bb68200f96395ab5fa6fb3957d5b84b664dedfd6a0e348fb10793e5a",
-    "verifiedCommit": "ace08fdf08f64bf5450c146110efaee12e738625",
-    "verifiedRun": 49588383758,
-    "verifiedJob": 152698569566
+    "count": 1166,
+    "lastMigration": "20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql",
+    "prefixSha256": "a4ae0fb8aac4a52581c1daf239ac709ae9e7a4953d498d0d522d9ee501c880eb",
+    "verifiedCommit": "a585e01acd3944151dbedd9ba891d141f895c067",
+    "verifiedRun": 49596787730,
+    "verifiedJob": 152728855665
   }
 }
