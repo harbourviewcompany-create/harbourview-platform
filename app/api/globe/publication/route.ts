@@ -32,7 +32,7 @@ export async function POST(request:Request){
    const fields=parsePublicationFields({tier:row.tier,evidenceKey:row.evidence_key,verifiedAt:row.verified_at,expiresAt:row.expires_at})
    const token={version:row.version,digest:createHash('sha256').update(JSON.stringify(fields)).digest('hex')}
    const checked=parsePublicationVector({[key]:token})
-   if(Object.hasOwn(manifest,key))throw Error('duplicate jurisdiction')
+   if(Object.prototype.hasOwnProperty.call(manifest,key))throw Error('duplicate jurisdiction')
    manifest[key]=checked[key]
    if(known[key]?.version!==token.version||known[key]?.digest!==token.digest)changes[key]=fields
   }

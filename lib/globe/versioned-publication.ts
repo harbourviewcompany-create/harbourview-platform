@@ -1,7 +1,7 @@
 import { isRegulatoryTier, type RegulatoryTier } from './globe-materials'
 import type { GlobeCountryMarker, GlobeLiveData } from './supabaseGlobeData'
 
-export const PUBLICATION_MAX_KEYS = 1024
+export const PUBLICATION_MAX_KEYS = 512
 export const PUBLICATION_MAX_AGE_MS = 180_000
 export type PublicationToken = { version: string; digest: string }
 export type PublicationFields = { tier: RegulatoryTier | null; evidenceKey: string | null; verifiedAt: string | null; expiresAt: string | null }
@@ -9,7 +9,8 @@ export type PublicationDelta = { manifest: Record<string, PublicationToken>; cha
 export type PublicationState = { pins: Record<string, PublicationToken>; current: Record<string, PublicationFields>; observedAt: number }
 const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const keyOk = (k: string) => /^[A-Z]{2}(-[A-Z0-9]{1,8})?$/.test(k)
-const versionOk = (v: unknown): v is string => typeof v==='string' && /^[1-9][0-9]{0,18}$/.test(v) && BigInt(v)<=9223372036854775807n
+const compareVersion = (a:string,b:string) => a.length===b.length ? (a===b?0:a<b?-1:1) : a.length-b.length
+const versionOk = (v: unknown): v is string => typeof v==='string' && /^[1-9][0-9]{0,18}$/.test(v) && compareVersion(v,'9223372036854775807')<=0
 export function parsePublicationVector(value: unknown): Record<string, PublicationToken> {
  if (!object(value) || Object.keys(value).length>PUBLICATION_MAX_KEYS) throw Error('invalid publication vector')
  const out: Record<string, PublicationToken> = {}
@@ -31,13 +32,13 @@ export function applyPublicationDelta(previous:PublicationState, raw:unknown, no
  if (!object(raw)||!object(raw.changes)) throw Error('invalid delta')
  const manifest=parsePublicationVector(raw.manifest)
  const changes=raw.changes
- if (Object.keys(changes).length>PUBLICATION_MAX_KEYS||Object.keys(changes).some(k=>!Object.hasOwn(manifest,k))) throw Error('unexpected change')
+ if (Object.keys(changes).length>PUBLICATION_MAX_KEYS||Object.keys(changes).some(k=>!Object.prototype.hasOwnProperty.call(manifest,k))) throw Error('unexpected change')
  const pins={...previous.pins},current:Record<string,PublicationFields>={}
  for (const [key,token] of Object.entries(manifest)) {
   const old=previous.pins[key]
-  if(old&&(BigInt(token.version)<BigInt(old.version)||(token.version===old.version&&token.digest!==old.digest))) throw Error('publication rollback or equivocation')
+  if(old&&(compareVersion(token.version,old.version)<0||(token.version===old.version&&token.digest!==old.digest))) throw Error('publication rollback or equivocation')
   if(old&&!previous.current[key]&&same(old,token)) throw Error('removed publication reappeared without a new version')
-  if(Object.hasOwn(changes,key)) {
+  if(Object.prototype.hasOwnProperty.call(changes,key)) {
    const next=parsePublicationFields(changes[key])
    if(same(old,token)&&previous.current[key]&&JSON.stringify(next)!==JSON.stringify(previous.current[key])) throw Error('publication content conflict')
    current[key]=same(old,token)&&previous.current[key]?previous.current[key]:next
