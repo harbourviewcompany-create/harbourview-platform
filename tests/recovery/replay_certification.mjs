@@ -48,11 +48,13 @@ function certify({log,expected,commit,exitCode}){
     ledgerProofs[0].index<attempt1&&ledgerProofs[1].index>attempt1&&ledgerProofs[1].index<attempt2&&
     ['planSha256','executionSha256','ledgerSha256','extraLedgerSha256','extraLedgerRows'].every(k=>ledgerProofs[0].value[k]===ledgerProofs[1].value[k])&&
     ledgerProofs.every(x=>x.value.planSha256===x.value.executionSha256)
+  const evaluatorGates=lines.flatMap((l,i)=>l==='HV002_FINAL_EVALUATOR_SEMANTICS=PASS'?[i]:[])
+  const evaluatorMatch=evaluatorGates.length===2&&evaluatorGates[0]<attempt1&&evaluatorGates[1]>attempt1&&evaluatorGates[1]<attempt2
   const planMatch=planned.length===1&&planned[0]===expected
-  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&!blocked&&!failures.length
+  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&evaluatorMatch&&!blocked&&!failures.length
   return {format:1,scope:'isolated_recovery_not_production',commit,expectedMigrations:expected,runnerExitCode:exitCode,transcriptSha256:sha(log),
     status:passed?'passed':'blocked',planMatch,completeAttempts,checkpointChecks,orderedGates:ordered,explicitBlocker:blocked,
-    ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
+    evaluatorMatch,ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
     attempts,failures:failures.filter(f=>f.applied>=0&&f.applied<expected),missingGates:missing}
 }
 function selfTest(){
@@ -60,12 +62,14 @@ function selfTest(){
   const proof=attempt=>'HV002_LEDGER_PROOF='+JSON.stringify({format:1,scope:'isolated_replay_ledger_not_historical_equivalence',attempt,mode:'clean',count:3,executedCount:3,offset:0,planSha256:'a'.repeat(64),executionSha256:'a'.repeat(64),ledgerSha256:'b'.repeat(64),extraLedgerRows:0,extraLedgerSha256:'c'.repeat(64)})
   const log=['FULL_SCHEMA_REPLAY_PLANNED=3',...required.slice(0,finalStart),
     'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS','HV002_CHECKPOINT_CATALOG_MATCH=PASS',
-    proof(1),'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS',proof(2),'FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart)].join('\n')
+    'HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(1),'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(2),'FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart)].join('\n')
   const input={log,expected:3,commit:'a'.repeat(40),exitCode:0}
   assert.equal(certify(input).status,'passed')
   for(const variant of [
     {...input,exitCode:1},
     {...input,expected:4},
+    {...input,log:log.replace('HV002_FINAL_EVALUATOR_SEMANTICS=PASS','')},
+    {...input,log:log+'\nHV002_FINAL_EVALUATOR_SEMANTICS=PASS'},
     {...input,log:log.replace(proof(2),'')},
     {...input,log:log.replace(proof(2),proof(2).replace('b'.repeat(64),'d'.repeat(64)))},
     {...input,log:log.replace(proof(2),proof(2).replace('"mode":"clean"','"mode":"restored"'))},

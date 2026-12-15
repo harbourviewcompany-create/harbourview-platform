@@ -302,6 +302,18 @@ SQL
       if [[ "$mode" = restored-suffix && "$checkpoint_failed" = true ]]; then return 1; fi
     fi
   done
+  # Recheck the final governed matrix after all historical transitions.
+  if ! run_sql -At -f - < "$ROOT/tests/recovery/replay_final_evaluator_integrity.sql" > "$work/final-evaluator-$attempt.txt" 2>"$work/final-evaluator-error.log"; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=final_evaluator_query
+    grep -Eo 'ERROR: +[0-9A-Z]{5}' "$work/final-evaluator-error.log" | sort -u || true
+    return 1
+  fi
+  grep '^HV002_FINAL_EVALUATOR_COUNTS=' "$work/final-evaluator-$attempt.txt"
+  if ! node -e 'const fs=require("node:fs");const lines=fs.readFileSync(process.argv[1],"utf8").split(/\r?\n/).filter(l=>l.startsWith("HV002_FINAL_EVALUATOR_COUNTS="));if(lines.length!==1||JSON.parse(lines[0].slice("HV002_FINAL_EVALUATOR_COUNTS=".length)).passed!==true)process.exit(1)' "$work/final-evaluator-$attempt.txt"; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=final_evaluator_semantics
+    return 1
+  fi
+  echo HV002_FINAL_EVALUATOR_SEMANTICS=PASS
   # Reconcile actual successful execution receipts with exact prepared bytes and
   # every expected version/name in the resulting ledger. Extra historical guard
   # rows are separately fingerprinted and never counted as executed migrations.
