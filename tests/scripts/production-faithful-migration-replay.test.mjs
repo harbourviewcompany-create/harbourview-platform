@@ -772,3 +772,20 @@ test('HV002 source-bound overlays follow duplicate-version relocations without a
   const corrected=original.slice(0,at)+patch.replacement+original.slice(at+patch.anchor.length)
   assert.equal(corrected.slice(0,at)+patch.anchor+corrected.slice(at+patch.replacement.length),original)
 })
+
+
+test('HV002 v2 evaluator transition preserves historical publication predicates and exact matrix assertions', () => {
+  const file='20260923065000_full_291x32_depth_control_plane.sql'
+  const original=fs.readFileSync(path.join(root,'supabase/migrations',file))
+  assert.equal(createHash('sha1').update('blob '+original.length+'\0').update(original).digest('hex'),'7451f04ace90a5ccb2ba4cb6c7fadfabe1f22bf3')
+  const source=original.toString('utf8')
+  const patch=contentPatches.find(p=>p.file===file&&p.anchor==='-- CI contract marker: snapshotted_evidence_rows')
+  assert.ok(patch)
+  assert.equal(source.split(patch.anchor).length,2)
+  assert.match(patch.replacement,/expected := replace\(original,old_literal,new_literal\)/)
+  assert.match(patch.replacement,/governed_before/)
+  assert.match(patch.replacement,/rows_count<>9312 or distinct_cells<>9312/)
+  assert.match(patch.replacement,/unsafe_unknown<>0/)
+  assert.doesNotMatch(patch.replacement,/drop view|delete from|disable row level security/i)
+  assert.ok(source.includes('if v_j<>291 or v_m<>9312 then'))
+})
