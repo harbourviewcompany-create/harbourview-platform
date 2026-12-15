@@ -233,6 +233,335 @@
         "production_statement_chars": 10541,
         "production_apply_evidence": "Read-only verification on 2026-09-25 confirmed production live version 20260924123109 is byte-identical to canonical repository migration 20260924130000. No production history row was changed."
       }
+    },
+    {
+      "live_version": "20260920023351",
+      "repository_version": "20260919190000",
+      "file": "20260919190000_optimize_talent_candidate_rls_and_function_search_path.sql",
+      "git_blob_sha": "883a2c848d914c65e372a73eba0ada78aa0f9dcc",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_talent_candidate_rls_and_function_search_path",
+        "production_statement_md5": "276c9a952a219df51bbcaf4a4d2db44f",
+        "comparison_method": "byte_exact_md5",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920102919",
+      "repository_version": "20260920063000",
+      "file": "20260920063000_add_missing_digest_foreign_key_indexes.sql",
+      "git_blob_sha": "10a0a57d9b65003ac748bde08dba3122ceaabb12",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "add_missing_digest_foreign_key_indexes",
+        "production_statement_md5": "65d63b96d41d8af29ade511b10d309f6",
+        "comparison_method": "byte_exact_md5",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920103012",
+      "repository_version": "20260920064000",
+      "file": "20260920064000_optimize_signals_search_and_reviewed_feed.sql",
+      "git_blob_sha": "3333d3aebcc112ce6feeb35689ab6708eb5c0377",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_signals_search_and_reviewed_feed",
+        "production_statement_md5": "67f6786399fa94155cddb51489ca497c",
+        "comparison_method": "byte_exact_md5",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920103108",
+      "repository_version": "20260920065000",
+      "file": "20260920065000_optimize_source_registry_and_entity_job_queues.sql",
+      "git_blob_sha": "6535337233790df08de9eca0622b261815e4344b",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_source_registry_and_entity_job_queues",
+        "production_statement_md5": "4328b52cf2f5766a58cc3db7537b90ae",
+        "comparison_method": "byte_exact_md5",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920110321",
+      "repository_version": "20260920190000",
+      "file": "20260920190000_optimize_source_snapshot_and_import_lookup.sql",
+      "git_blob_sha": "6f4e5ee10421d2d7eacd5af9b06036195bb3efbf",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_source_snapshot_and_import_lookup",
+        "production_statement_md5": "d573c5a999f4cfb789915e6ce6ac66d2",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920111137",
+      "repository_version": "20260920193000",
+      "file": "20260920193000_optimize_pipeline_pending_work_indexes.sql",
+      "git_blob_sha": "f4ae96d400e9e7330f9cac01260c01bc48d6b36b",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_pipeline_pending_work_indexes",
+        "production_statement_md5": "ff758a6790388b7139c64cb8ed17b2c5",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920114307",
+      "repository_version": "20260920195000",
+      "file": "20260920195000_optimize_source_failure_quarantine_lookup.sql",
+      "git_blob_sha": "06d2f6fec281fe4c545d20a27741b66e8cfc01be",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_source_failure_quarantine_lookup",
+        "production_statement_md5": "f1eb5ae242af5510bdf70b7208b1179b",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920115632",
+      "repository_version": "20260920200000",
+      "file": "20260920200000_optimize_import_promotion_queue.sql",
+      "git_blob_sha": "aa40984a5eabc30ac450327fab8e86088bb67c6e",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_import_promotion_queue",
+        "production_statement_md5": "a792bb665f1251003f62a0bda997af9c",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920121528",
+      "repository_version": "20260920201000",
+      "file": "20260920201000_optimize_digest_alert_and_snapshot_queue_indexes.sql",
+      "git_blob_sha": "f7e53994696211d07a68d7713bcb2422dd7f7746",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_digest_alert_and_snapshot_queue_indexes",
+        "production_statement_md5": "0ba4dda63546b36ddd9bf9d23789e930",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920125853",
+      "repository_version": "20260920202000",
+      "file": "20260920202000_optimize_signal_promotion_and_digest_candidate_scans.sql",
+      "git_blob_sha": "4b02bdc50b45bed26b0ddf644474f0db168d46ab",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_signal_promotion_and_digest_candidate_scans",
+        "production_statement_md5": "34f39d522d97e952cdb7e6ebf81d6024",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920131840",
+      "repository_version": "20260920203000",
+      "file": "20260920203000_optimize_dedup_pending_target_scan.sql",
+      "git_blob_sha": "a7fb7aa649e4881ed540610aba2a50d75f4d94cd",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_dedup_pending_target_scan",
+        "production_statement_md5": "e16f8ff28e82ac9d35238558881f1095",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920132048",
+      "repository_version": "20260920204000",
+      "file": "20260920204000_optimize_entity_label_lookup.sql",
+      "git_blob_sha": "673f5e814ce4c854e576726f6802e00a39612faf",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_entity_label_lookup",
+        "production_statement_md5": "ea1240d024614d7c9ab919f86cf6c98e",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920133006",
+      "repository_version": "20260920205000",
+      "file": "20260920205000_optimize_gemini_embedding_queue_scan.sql",
+      "git_blob_sha": "98c9a12abe87b8c621dc0a3729ee1feb1f8e3f64",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "optimize_gemini_embedding_queue_scan",
+        "production_statement_md5": "004702bf575d6f146c0528b12638ee38",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920140938",
+      "repository_version": "20260920210000",
+      "file": "20260920210000_recover_orphaned_gemini_embedding_jobs.sql",
+      "git_blob_sha": "92e2301b0348e03eb669cb60c69eeff5d5f85cfb",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "recover_orphaned_gemini_embedding_jobs",
+        "production_statement_md5": "2de2b2b85fd3226e97cc89bdad8078e3",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920155245",
+      "repository_version": "20260920213000",
+      "file": "20260920213000_fix_pipeline_alert_false_positives.sql",
+      "git_blob_sha": "bcd198d8b1febd62deae0708468b1c80167c76cb",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "fix_pipeline_alert_false_positives",
+        "production_statement_md5": "d1381a3239bb674a5da3d960062af879",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260920155419",
+      "repository_version": "20260920214000",
+      "file": "20260920214000_exclude_reviewed_reference_rows_from_classification_alert.sql",
+      "git_blob_sha": "9327817ae78c108c0c5e79a5655bdf6958202ae6",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "exclude_reviewed_reference_rows_from_classification_alert",
+        "production_statement_md5": "89584b0b7391e8b1c097207fa60c71df",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260922110659",
+      "repository_version": "20260922113000",
+      "file": "20260922113000_jurisdiction_depth_integrity_view.sql",
+      "git_blob_sha": "5c3e2170b1973bef00d56ba7baaa750652759265",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "jurisdiction_depth_integrity_view",
+        "production_statement_md5": "f6555d75d95a2b835e7c1d44852a0211",
+        "comparison_method": "byte_exact_md5",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260924112808",
+      "repository_version": "20260922230000",
+      "file": "20260922230000_full_depth_intelligence_contract.sql",
+      "git_blob_sha": "8e3a5d1307bc4a8b56a4d837064190c82d674665",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "full_depth_intelligence_contract",
+        "production_statement_md5": "153e8e778c4cc68b2da879b991ce4098",
+        "comparison_method": "byte_exact_md5",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260924113301",
+      "repository_version": "20260924133000",
+      "file": "20260924133000_reconcile_291x32_coverage_states.sql",
+      "git_blob_sha": "81c3f5637d11ecb1a8c79a02b2880fd2907c2f5a",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "reconcile_291x32_coverage_states",
+        "production_statement_md5": "2579138beeb44b91d4ca961dceb929b2",
+        "comparison_method": "byte_exact_md5",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260925183217",
+      "repository_version": "20260925190000",
+      "file": "20260925190000_progressive_depth_cycle_batch_tuning.sql",
+      "git_blob_sha": "57e1df737db878f832a067d7496e3017872403f8",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "progressive_depth_cycle_batch_tuning",
+        "production_statement_md5": "172f6bf6d5b60c310e71dc10150893c8",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260925145633",
+      "repository_version": "20260925200000",
+      "file": "20260925200000_publish_heatmap_au_de_subnational.sql",
+      "git_blob_sha": "49fbc5990346c5af956832295e1f6d8e4553b333",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "production_name": "publish_heatmap_au_de_subnational",
+        "production_statement_md5": "ecf170cb720399f34927598e6e3bf8e6",
+        "comparison_method": "postgresql18_token_equivalence",
+        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
+        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+      }
+    },
+    {
+      "live_version": "20260924123109",
+      "repository_version": "20260924130001",
+      "file": "20260924130001_full_depth_v2_capture_control_plane.sql",
+      "git_blob_sha": "67dbc24528c40f68f4793938cbc6c4258a61be4c",
+      "provenance": {
+        "type": "apply_time_alias_read_only_verified",
+        "verified_at": "2026-12-14",
+        "comparison_method": "byte_exact_md5",
+        "production_name": "full_depth_v2_capture_control_plane",
+        "production_statement_md5": "37fe6be789ce9b0f76d3f2655d2617e1",
+        "production_apply_evidence": "Exact SQL bytes match live source and identical pinned Git blob of repository alias20260924130500; no production history change."
+      }
     }
   ]
 }

@@ -1,5 +1,6 @@
 import 'server-only'
 import Stripe from 'stripe'
+import { SUPABASE_DB_SCHEMA } from '@/lib/supabase/env'
 export { TIER_DISPLAY } from './tierDisplay'
 
 let _stripe: Stripe | null = null
@@ -8,7 +9,7 @@ export function getStripe(): Stripe {
   if (!_stripe) {
     const key = process.env.STRIPE_SECRET_KEY
     if (!key) throw new Error('STRIPE_SECRET_KEY is not set — add it in Vercel project settings.')
-    _stripe = new Stripe(key, { apiVersion: '2026-08-26.dahlia' })
+    _stripe = new Stripe(key, { apiVersion: '2026-08-26.dahlia', timeout: 30_000, maxNetworkRetries: 1 })
   }
   return _stripe
 }
@@ -35,6 +36,7 @@ export async function getOrCreateStripeCustomer(
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: SUPABASE_DB_SCHEMA } },
   )
 
   const { data: profile, error: profileError } = await supabase
@@ -61,13 +63,18 @@ export async function getOrCreateStripeCustomer(
 
   const { error: persistError } = await supabase
     .from('user_profiles')
-    .upsert({ id: userId, email, stripe_customer_id: customer.id })
+    .update({ stripe_customer_id: customer.id })
+    .eq('id', userId)
+    .is('stripe_customer_id', null)
 
   if (persistError) {
     throw new Error(`Unable to persist Stripe customer mapping: ${persistError.message}`)
   }
 
-  return customer.id
+  const { data: mapped, error: mappedError } = await supabase.from('user_profiles')
+    .select('stripe_customer_id').eq('id', userId).maybeSingle()
+  if (mappedError || !mapped?.stripe_customer_id) throw new Error('Unable to confirm Stripe customer mapping')
+  return mapped.stripe_customer_id
 }
 
 export function tierFromPriceId(priceId: string): 'intel' | 'operator' | null {

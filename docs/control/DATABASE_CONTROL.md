@@ -398,3 +398,45 @@ Database work is complete only when environment, SQL/migrations, RLS impact, pub
 ## Remaining historical control entries
 
 Historical database-control entries below this line are preserved in git history from prior DATABASE_CONTROL commits and in `docs/control/EVIDENCE_LOG.md`. New Decision Intel Stage 0 work is governed by the Stage 0 product boundary section above plus `INTEL_DECISION_OS_RLS_MIGRATION.md`.
+
+## December 2026 audit repair: profile and billing authority
+
+Canonical project: `zvxdgdkukjrrwamdpqrg`. Read-only catalog inspection on
+2026-12-14 confirmed that authenticated users could INSERT and UPDATE their own
+`user_profiles` rows, including billing tier/customer fields. RLS ownership did
+not constrain columns. No customer payloads were read for this verification.
+
+- `20261214204004_protect_profile_entitlements.sql` revokes table and independent
+  column write grants from public/anon/authenticated, then grants authenticated
+  UPDATE only on existing `full_name`/`company` columns. Signup/service paths
+  create profiles. Tier, role, customer mapping, IDs and timestamps are service
+  controlled. Existing own-row SELECT and UPDATE RLS remain enforced.
+- `20261214204012_atomic_billing_snapshot.sql` creates service-only customer leases
+  and fenced snapshot RPCs. Acquire before reading Stripe; exhaust pagination;
+  submit the complete authoritative subscription list. Snapshot application
+  locks the lease/profile and transactionally updates subscription records and
+  aggregate tier. Missing snapshot subscriptions become canceled without
+  deleting history. An expired or replaced owner cannot apply a snapshot.
+- Auth metadata cache is merged into `auth.users.raw_app_meta_data` in the same
+  fenced transaction. The snapshot RPC is SECURITY DEFINER with a fixed search
+  path, service-role-only EXECUTE and an explicit `auth.role()` check; no external
+  Auth API write can race the transaction. Unrelated metadata is preserved.
+  Existing JWTs still require refresh; current-request profile checks are preferred.
+- Standalone synthetic PostgreSQL17 tests are in `tests/sql/billing-security-*`.
+  They verify privilege denial, safe display edits, competing lease owners,
+  snapshot upgrade/downgrade, and expired-owner rejection. They do not establish
+  complete Supabase migration replay or production deployment success.
+
+Production execution remains serialized by the release coordinator after review,
+merge and isolated rehearsal. Never apply every historical ledger gap blindly:
+remote timestamp/name aliases and superseded definitions require individual
+reconciliation evidence. Do not mark versions applied unless actual effects and
+provenance have been verified.
+
+Rollback: prefer a forward fix. Retain the profile privilege restriction;
+restoring prior broad grants reopens a confirmed vulnerability. Before reverting
+billing application callers, disable checkout/webhook processing or roll them
+back together; retain the lease table and subscription history. Removing the
+new functions/table is only safe once no deployed caller depends on them. The
+additive subscription columns need not be dropped. No production rollback or
+mutation was performed during the audit repair rehearsal.

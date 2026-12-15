@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { countryIso2FromCommandHref } from '@/components/dashboard/mobile-command/clinicalCommandContract'
 import {
   deriveClinicalEvidenceState,
   synthesizeClinicalEvidence,
@@ -96,11 +97,12 @@ describe('Clinical evidence operating system contracts', () => {
   })
 
   it('never silently substitutes Canada when Clinical has no jurisdiction', () => {
-    expect(explorerSource).toContain('const iso = countryIso2FromCommandHref(commandHref)')
-    expect(explorerSource).toContain('if (iso) return clinicalJurisdictionLabel(iso)')
-    expect(explorerSource).toContain("const raw = commandParams(commandHref).get('country')?.trim() ?? ''")
-    expect(explorerSource).toContain('return raw')
-    expect(explorerSource).not.toContain("return raw || 'Canada'")
+    expect(countryIso2FromCommandHref('/dashboard')).toBeNull()
+    expect(countryIso2FromCommandHref('/dashboard?country=')).toBeNull()
+    expect(countryIso2FromCommandHref('/dashboard?country=DE')).toBe('DE')
+    expect(countryIso2FromCommandHref('/dashboard?country=US-KS')).toBe('US')
+    expect(explorerSource).toContain('if (!jurisdiction)')
+    expect(explorerSource).toContain('Clinical will not substitute another country')
   })
 
   it('counts normalized independent studies once across multiple publications and preserves claim anchors', () => {

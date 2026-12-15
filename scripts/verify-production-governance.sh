@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-: "${SUPABASE_DB_URL:?SUPABASE_DB_URL is required for the production governance audit}"
+if [ -z "${SUPABASE_DB_URL:-}" ] && [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+  echo "SUPABASE_DB_URL or SUPABASE_ACCESS_TOKEN is required" >&2; exit 1
+fi
 : "${GITHUB_TOKEN:?GITHUB_TOKEN is required for the GitHub governance audit}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -59,8 +61,13 @@ if rulesets="$(curl --fail --silent --show-error --retry 3 --retry-delay 1 \
   -H 'X-GitHub-Api-Version: 2022-11-28' \
   "https://api.github.com/repos/harbourviewcompany-create/harbourview-platform/rulesets")"; then
   if RULESETS="$rulesets" python3 <<'PY'
-import json, os, sys
-rulesets = json.loads(os.environ["RULESETS"])
+import json, os, sys, urllib.request
+collection = json.loads(os.environ["RULESETS"])
+rulesets = []
+for entry in collection:
+    request = urllib.request.Request(f"https://api.github.com/repos/harbourviewcompany-create/harbourview-platform/rulesets/{entry['id']}", headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        rulesets.append(json.load(response))
 main_rulesets = []
 for rule in rulesets:
     if rule.get("enforcement") != "active":
@@ -135,12 +142,10 @@ fi
 #    a repository artifact with the same version/name or an explicit reconciliation
 #    record with an existing artifact and matching SHA-256. Repository migrations
 #    not yet applied are reported as pending rather than treated as drift.
-if ! command -v psql >/dev/null 2>&1; then
-  fail_check "psql is required for the production migration audit"
+if ! command -v node >/dev/null 2>&1; then
+  fail_check "node is required for the production migration audit"
 else
-  if migration_rows="$(psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -At -F $'\t' \
-    -c 'select version, name from supabase_migrations.schema_migrations order by version;' \
-    2>/dev/null)"; then
+  if migration_rows="$(node scripts/read-production-migration-ledger.mjs)"; then
     if MIGRATION_ROWS="$migration_rows" python3 <<'PY'
 import hashlib, json, os, re, sys
 from pathlib import Path

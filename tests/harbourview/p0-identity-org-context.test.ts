@@ -72,7 +72,7 @@ describe('Harbourview P0 identity, organization, membership and operating contex
   it('removes the one-organization API assumption and returns deterministic memberships', () => {
     expect(orgCreate).not.toContain('USER_ALREADY_HAS_ORG')
     expect(orgCreate).toContain('create_workspace_for_user')
-    expect(orgCreate).toContain('active_workspace_id')
+    expect(migration).toContain('active_workspace_id')
     expect(orgCreate).not.toContain('MEMBERSHIP_FAILED')
     expect(orgMe).toContain('memberships')
     expect(orgMe).toContain('.sort((a, b) =>')
@@ -143,11 +143,11 @@ describe('Harbourview P0 identity, organization, membership and operating contex
     expect(orgCreateForm).toContain("fetch('/api/org/create'")
   })
 
-  it('routes the Command organization attention state into explicit create and join onboarding choices', () => {
+  it('preserves organization creation context and points existing members to invitation-based joining', () => {
     expect(mobileCommandModel).toContain("id: 'organization-create'")
-    expect(mobileCommandModel).toContain("id: 'organization-join'")
+    expect(mobileCommandModel).toContain('Join via invitation from org settings')
     expect(mobileCommandModel).toContain("href: `/organization/new?country=${encodeURIComponent(countryParam)}&returnTo=${returnParam}`")
-    expect(mobileCommandModel).toContain("href: `/organization/join?returnTo=${returnParam}`")
+    expect(orgContext).toContain('/organization/join?returnTo=')
     expect(mobileCommandModel).toContain("if (!params.has('section')) params.set('section', model.activeSection)")
   })
 
@@ -172,7 +172,7 @@ describe('Harbourview P0 identity, organization, membership and operating contex
     expect(orgJoinForm).toContain('INVITATION_EMAIL_MISMATCH')
     expect(orgJoinForm).toContain('INVITATION_EXPIRED')
     expect(orgJoinForm).toContain("safeInternalPath(searchParams.get('returnTo'))")
-    expect(orgJoinForm).toContain('router.replace(returnTo)')
+    expect(orgJoinForm).toContain('window.location.replace(returnTo)')
     expect(orgJoinForm).toContain('<Link href={returnTo}')
   })
 })

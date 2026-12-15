@@ -15,7 +15,7 @@ const manualPreviewWorkflow = fs.readFileSync('.github/workflows/deploy-preview.
 
 const expectedRules: Record<string, boolean> = {
   '**': false,
-  main: true,
+  main: false,
   'preview/*': true,
 }
 
@@ -40,12 +40,12 @@ function deploymentEnabledFor(branch: string): boolean {
 }
 
 describe('Vercel deployment admission policy', () => {
-  it('is fail-closed and allows only main plus one-level preview/* branches', () => {
+  it('is fail-closed and allows only one-level preview/* Git deployments; production is controlled', () => {
     expect(config.git?.deploymentEnabled).toEqual(expectedRules)
   })
 
   it.each([
-    ['main', true],
+    ['main', false],
     ['preview/manual-release-candidate', true],
     ['sync/intel-main-3', false],
     ['dependabot/npm_and_yarn/next-16.3.3', false],
@@ -67,5 +67,18 @@ describe('Vercel deployment admission policy', () => {
 
   it('keeps ignoreCommand only as a second-layer build control', () => {
     expect(config.ignoreCommand).toBe('bash scripts/vercel-ignore-wbcc-only.sh')
+  })
+})
+
+// Native Git deployment must not race the exact-SHA production workflow.
+describe('controlled production authority', () => {
+  it('requires exact SHA and production gates before the API deployment', () => {
+    const workflow = fs.readFileSync('.github/workflows/promote-production.yml', 'utf8')
+    const deployment = workflow.indexOf('name: Trigger exact-SHA Vercel production deployment')
+    expect(workflow.indexOf('name: Wait for protected required checks on exact SHA')).toBeLessThan(deployment)
+    expect(workflow).toContain('"Compare repository and live migration ledgers"')
+    expect(workflow).toContain('"Critical Env Secrets"')
+    expect(workflow).toContain('ref "$TARGET_SHA"')
+    expect(deployment).toBeGreaterThan(0)
   })
 })
