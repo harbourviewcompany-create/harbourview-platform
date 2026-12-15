@@ -807,3 +807,20 @@ test('HV002 Ghana format and citation references preserve the canonical seeded p
   assert.match(p.replacement,/insert into public.regulatory_citations/)
   assert.match(p.replacement,/update public.pathway_format_rules/)
 })
+
+test('HV002 adjudication tranche preserves scoped direct authority and canonical source', () => {
+  const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
+  const bytes=fs.readFileSync(path.join(root,'supabase/migrations',file))
+  assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'24f4759c52b2f4173c77aa36d51cd8791f292e9b')
+  const patch=contentPatches.find(p=>p.file===file)
+  assert.ok(patch)
+  const original=bytes.toString('utf8')
+  assert.equal(original.split(patch.anchor).length,2)
+  const corrected=original.replace(patch.anchor,()=>patch.replacement)
+  assert.equal(corrected.replace(patch.replacement,()=>patch.anchor),original)
+  for(const iso of ['PR','BA','LA','BE','LC'])assert.ok(patch.replacement.includes("('"+iso+"','primary-evidence-"+iso.toLowerCase()+"-20260923')"))
+  assert.match(patch.replacement,/e\.parent_iso2 is null/)
+  assert.match(patch.replacement,/e\.active is distinct from true/)
+  assert.doesNotMatch(patch.replacement,/delete from|drop index|disable row level security/i)
+  assert.equal((corrected.match(/select \* from api\.refresh_verified_market_access_tiers/g)||[]).length,5)
+})
