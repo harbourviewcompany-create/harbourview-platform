@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { readCertifiedPublication } from '@/lib/globe/certified-publication-server'
-import { requireIndependentFreshness } from '@/lib/globe/publication-freshness-server'
+import { requireIndependentFreshness,WitnessTemporarilyUnavailable } from '@/lib/globe/publication-freshness-server'
+import { TEMPORARY_PUBLICATION_ERROR } from '@/lib/globe/certified-availability'
 import { parsePublicationVector,type PublicationToken,type PublicationFields } from '@/lib/globe/versioned-publication'
 export const dynamic='force-dynamic'
 export const runtime='nodejs'
@@ -36,5 +37,5 @@ export async function POST(request:Request){
    if(known[k]?.version!==t.version||known[k]?.digest!==t.digest)changes[k]=fields[k]
   }
   return reply({manifest,changes,checkpoint})
- }catch{return reply({error:'publication_unavailable'},503)}
+ }catch(error){return reply({error:error instanceof WitnessTemporarilyUnavailable?TEMPORARY_PUBLICATION_ERROR:'publication_unavailable'},503)}
 }

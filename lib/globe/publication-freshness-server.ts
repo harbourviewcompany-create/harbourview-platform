@@ -2,6 +2,9 @@ import {createPublicKey,randomBytes,verify} from 'node:crypto'
 import type {TrustedCheckpoint} from './publication-trust-server'
 const SCOPE='harbourview-globe-freshness-v1'
 const LIMIT=16384
+export class WitnessTemporarilyUnavailable extends Error {}
+const transportCodes=new Set(['ECONNREFUSED','ECONNRESET','ETIMEDOUT','EHOSTUNREACH','ENETUNREACH','EAI_AGAIN','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT'])
+function temporaryTransport(error:unknown){const cause=(error as {cause?:{code?:string}})?.cause;return typeof cause?.code==='string'&&transportCodes.has(cause.code)}
 const hex=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v)
 export type WitnessHead={checkpoint:TrustedCheckpoint;digest:string}
 export function freshnessStatement(head:WitnessHead,nonce:string,now:number){
@@ -24,8 +27,11 @@ export async function requireIndependentFreshness(head:WitnessHead,config:{url:s
  const nonce=randomBytes(32).toString('hex')
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000)
  try{
-  const response=await fetcher(url,{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({nonce}),signal:controller.signal})
-  if(!response.ok||!response.body)throw Error('witness unavailable')
+  let response:Response
+  try{response=await fetcher(url,{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({nonce}),signal:controller.signal})}
+  catch(error){if(controller.signal.aborted||temporaryTransport(error))throw new WitnessTemporarilyUnavailable('witness transport interrupted');throw error}
+  if(response.status===429)throw new WitnessTemporarilyUnavailable('witness overloaded')
+  if(!response.ok||!response.body)throw Error('witness integrity or availability unclassified')
   const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true})
   let size=0,body=''
   try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>LIMIT)throw Error('witness response bounds');body+=decoder.decode(value,{stream:true})}body+=decoder.decode()}

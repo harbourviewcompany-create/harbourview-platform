@@ -15,7 +15,11 @@ export function GlobeDataNotice() {
   const noCountries = liveData.countries.length === 0
   if (!degraded && !loadError && !noCountries && status === 'connected') return null
 
-  const message = liveData.countriesUnavailable
+  const message = loadError?.startsWith('Showing last certified intelligence')
+    ? 'Live verification interrupted. Showing previously certified intelligence until its validity deadline.'
+    : loadError?.startsWith('Certified intelligence unavailable')
+      ? 'Certified regulatory intelligence is unavailable or inconsistent. Unverified colours are withheld.'
+      : liveData.countriesUnavailable
     ? 'Live regulatory data is temporarily unavailable. Country routing remains available on the static globe.'
     : noCountries
       ? 'Live market data could not be loaded. You can still choose a country.'

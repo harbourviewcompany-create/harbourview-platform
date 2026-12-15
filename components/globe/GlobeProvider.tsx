@@ -19,6 +19,7 @@ import {
 } from 'react'
 import { useGlobeRealtime, type RealtimeStatus } from './useGlobeRealtime'
 import { emptyPublication, overlayPublication, publicationCursor } from '@/lib/globe/versioned-publication'
+import { acceptCertified,displayCertified,initialAvailability,interruptCertified,isTemporaryPublicationResponse } from '@/lib/globe/certified-availability'
 import { readDurablePublication, commitDurablePublication } from '@/lib/globe/durable-publication'
 import type { GlobeLiveData } from '@/lib/globe/supabaseGlobeData'
 import { expireGlobeSnapshot, reconcileGlobeSnapshot, SNAPSHOT_MIN_INTERVAL_MS, SNAPSHOT_POLL_MS } from '@/lib/globe/snapshot-reconciliation'
@@ -94,6 +95,8 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
     let versioned = false
     let pinsChecked = false
     let publicationHealthy = false
+    let availability=initialAvailability()
+    const transient=Symbol('temporary publication transport')
     let inFlight = false
     let pending = false
     let lastStart = -Infinity
@@ -127,30 +130,36 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
             lifetime.signal.addEventListener('abort',cancel,{once:true})
             const timeout=setTimeout(cancel,FETCH_TIMEOUT_MS)
             try {
-              const response=await fetch('/api/globe/publication',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(publicationCursor(publication)),signal:controller.signal})
-              if(!response.ok) throw Error('versioned publication unavailable')
+              const response=await fetch('/api/globe/publication',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(publicationCursor(publication)),signal:controller.signal}).catch(()=>{throw transient})
+              if(!response.ok){
+                const failure=await response.json().catch(()=>null)
+                if(isTemporaryPublicationResponse(response.status,failure))throw transient
+                throw Error('versioned publication rejected')
+              }
               const delta=await response.json()
               if(lifetime.signal.aborted)return
               publication=(await commitDurablePublication(delta,Date.now())).state
               if(lifetime.signal.aborted)return
+              availability=acceptCertified(publication,Date.now(),performance.now())
               publicationHealthy=true
-            } catch {
+            } catch(error) {
               publicationHealthy=false
+              availability=interruptCertified(availability,error===transient)
             } finally {
               clearTimeout(timeout)
               lifetime.signal.removeEventListener('abort',cancel)
             }
           }
           if(lifetime.signal.aborted)return
-          const now=Date.now(), accepted=publicationHealthy?publication:null, enabled=versioned
+          const now=Date.now(), accepted=displayCertified(availability,now,performance.now()), enabled=versioned
           setLiveData(previous=>{
             const reconciled=reconcileGlobeSnapshot(previous,data,now)
             return enabled?overlayPublication(reconciled,accepted,now,previous):reconciled
           })
-          setLoadError(versioned&&!publicationHealthy?'Versioned publication unavailable or inconsistent':null)
+          setLoadError(versioned&&!publicationHealthy?(accepted?'Showing last certified intelligence; live verification interrupted.':'Certified intelligence unavailable or rejected.'):null)
         }).catch(() => {
           if (!lifetime.signal.aborted) {
-            if(versioned){publicationHealthy=false;setLiveData(previous=>overlayPublication(previous,null,Date.now(),previous))}
+            if(versioned){publicationHealthy=false;availability=interruptCertified(availability,false);setLiveData(previous=>overlayPublication(previous,null,Date.now(),previous))}
             setLoadError('Live intelligence reconciliation failed')
           }
         }).finally(() => {
@@ -164,13 +173,19 @@ export function GlobeProvider({ children }: { children: ReactNode }) {
     requestRef.current = request
     const resume = () => {
       if (visible()) {
-        setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,publicationHealthy?publication:null,now,previous):expired })
+        setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,displayCertified(availability,now,performance.now()),now,previous):expired })
         request()
       }
     }
     const poll = setInterval(request, SNAPSHOT_POLL_MS)
+    const refreshAvailabilityNotice=()=>{
+      if(versioned&&!publicationHealthy&&!displayCertified(availability,Date.now(),performance.now()))setLoadError('Certified intelligence unavailable or rejected.')
+    }
     const expiry = setInterval(() => {
-      if (visible()) setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,publicationHealthy?publication:null,now,previous):expired })
+      if (visible()) {
+        refreshAvailabilityNotice()
+        setLiveData(previous => { const now=Date.now(); const expired=expireGlobeSnapshot(previous,now); return versioned?overlayPublication(expired,displayCertified(availability,now,performance.now()),now,previous):expired })
+      }
     }, SNAPSHOT_MIN_INTERVAL_MS)
     document.addEventListener('visibilitychange', resume)
     window.addEventListener('online', resume)

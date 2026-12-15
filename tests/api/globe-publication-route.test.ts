@@ -1,6 +1,6 @@
 import {describe,it,expect,vi,beforeEach,afterEach} from 'vitest'
-const {read,witness}=vi.hoisted(()=>({read:vi.fn(),witness:vi.fn()}))
-vi.mock('@/lib/globe/publication-freshness-server',()=>({requireIndependentFreshness:witness}))
+const {read,witness,Temporary}=vi.hoisted(()=>({read:vi.fn(),witness:vi.fn(),Temporary:class extends Error{}}))
+vi.mock('@/lib/globe/publication-freshness-server',()=>({requireIndependentFreshness:witness,WitnessTemporarilyUnavailable:Temporary}))
 vi.mock('@/lib/globe/certified-publication-server',()=>({readCertifiedPublication:read}))
 import {POST} from '@/app/api/globe/publication/route'
 const token={version:'2',digest:'a'.repeat(64)}
@@ -14,5 +14,6 @@ describe('certified globe API',()=>{
  it('serves only certified delta without caching',async()=>{const r=await post({});expect(r.status).toBe(200);expect(r.headers.get('Cache-Control')).toBe('no-store');expect((await r.json()).changes.XA).toEqual(fields);expect((await (await post({XA:token})).json()).changes).toEqual({})})
  it('fails closed without trusted floor',async()=>{vi.stubEnv('HARBOURVIEW_GLOBE_CERTIFIED_FLOOR_PATH','');expect((await post({})).status).toBe(503);expect(read).not.toHaveBeenCalled()})
  it('fails closed on missing witness or inconsistent witness head',async()=>{vi.stubEnv('HARBOURVIEW_GLOBE_WITNESS_URL','');expect((await post({})).status).toBe(503);expect(read).not.toHaveBeenCalled();vi.stubEnv('HARBOURVIEW_GLOBE_WITNESS_URL','https://fixture.invalid/v1/freshness');witness.mockRejectedValueOnce(Error('rollback'));expect((await post({})).status).toBe(503)})
+ it('distinguishes explicit witness interruption without sending data',async()=>{witness.mockRejectedValueOnce(new Temporary('busy'));const res=await post({});expect(res.status).toBe(503);expect(await res.json()).toEqual({error:'publication_temporarily_unavailable'})})
  it('sanitizes trust read failures',async()=>{read.mockRejectedValue(Error('private'));const r=await post({});expect(r.status).toBe(503);expect(await r.json()).toEqual({error:'publication_unavailable'})})
 })

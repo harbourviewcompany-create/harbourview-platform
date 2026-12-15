@@ -32,7 +32,7 @@ async function main(){
    const head=await readCertifiedPublication(store,checkpointKey)
    const payload=JSON.stringify(freshnessStatement(head,q.nonce,Date.now()))
    reply(200,{payload,signature:sign(null,Buffer.from(payload),witnessKey).toString('base64')})
-  }catch{if(!res.headersSent)reply(503,{error:'witness_unavailable'})}finally{active--}
+  }catch{if(!res.headersSent)reply(409,{error:'witness_state_unverified'})}finally{active--}
  })
  server.listen(port,'127.0.0.1',()=>console.log('GLOBE_WITNESS_READY'))
  const stop=()=>server.close()
