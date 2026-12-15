@@ -230,7 +230,7 @@ export async function getGlobeCountryMarkers(
     regulatoryTierVerifiedAt: c.regulatory_tier_verified_at ?? null,
     regulatoryTierExpiresAt: c.regulatory_tier_expires_at ?? null,
     }
-  }).filter((marker): marker is GlobeCountryMarker =>
+  }).filter((marker): marker is typeof marker & GlobeCountryMarker =>
     Number.isFinite(marker.lat) && Number.isFinite(marker.lng)
   )
 }

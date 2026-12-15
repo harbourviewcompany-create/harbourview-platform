@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - name: Execute actual committed JavaScript contract tests
         run: node --experimental-strip-types --test tests/recovery/source_snapshot_contract.test.mjs tests/recovery/sms_auth_contract.test.mjs tests/recovery/worker_auth_contract.test.mjs tests/recovery/master_phase_a_contract.test.mjs
+      - name: Native transactional globe publication candidate
+        run: bash tests/recovery/run_globe_publication_contract.sh
       - name: Inventory privileged caller references (tracked paths only)
         run: |
           set -euo pipefail
