@@ -136,3 +136,18 @@ test "$(sql -Atc "select count(*) from public.pathway_format_rules where pathway
 test "$(sql -Atc "select count(*) from public.jurisdiction_dimension_coverage where jurisdiction_key='NL' and dimension_key='verified_format_rules' and status='verified_populated'")" = 1
 test "$(sql -Atc "select count(*) from public.jurisdiction_data_depth_tasks where jurisdiction_key='NL' and dimension_key='verified_format_rules' and status='verified'")" = 1
 echo HV002_NL_REFERENCE_GENERATED_SQL=PASS
+
+# Verify exact archived/canonical candidates only inside this synthetic fixture.
+# The archival sources differ from the recorded live ledger; no equivalence
+# or deployment authorization is established by exercising their behavior.
+test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
+sql -1 -f - < tests/recovery/historical_authorization_fixture.sql
+test "$(git hash-object "supabase/migrations/20260924170100_structured_adjudication_engine_rls.sql")" = 'ad8f767e95ea1a678cd5ff4bd5d56145943988b9'
+sql -1 -f - < "supabase/migrations/20260924170100_structured_adjudication_engine_rls.sql"
+test "$(git hash-object "supabase/migrations/20260925115700_structured_adjudication_pipeline_table_rls.sql")" = '10e15c7a27e86dc078b0c357ccac67c52bbdcf74'
+sql -1 -f - < "supabase/migrations/20260925115700_structured_adjudication_pipeline_table_rls.sql"
+test "$(git hash-object "supabase/release-controls/recovered-migration-sources/20260925131318_secure_full_depth_provider_secret_accessor.sql")" = '510779eef2a44642f8e9b0dab11806a62ab6f50c'
+sql -1 -f - < "supabase/release-controls/recovered-migration-sources/20260925131318_secure_full_depth_provider_secret_accessor.sql"
+test "$(git hash-object "supabase/release-controls/recovered-migration-sources/20260925131628_add_full_depth_google_key_pool_accessor.sql")" = 'a7230ec9b2785a882b47c852c76c60c6f2a41969'
+sql -1 -f - < "supabase/release-controls/recovered-migration-sources/20260925131628_add_full_depth_google_key_pool_accessor.sql"
+sql -f - < tests/recovery/historical_authorization_contract.sql
