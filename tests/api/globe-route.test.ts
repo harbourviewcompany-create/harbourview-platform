@@ -18,7 +18,7 @@ describe('GET /api/globe', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('returns 200 healthy payload with cache headers', async () => {
+  it('returns 200 healthy payload without a second HTTP cache', async () => {
     liveMock.mockResolvedValue({ countries: [country], signalsByIso2: {}, unmappedSignalCountries: {} })
     const { GET } = await import('@/app/api/globe/route')
     const res = await GET()
@@ -26,7 +26,7 @@ describe('GET /api/globe', () => {
     expect(res.status).toBe(200)
     expect(body.degraded).toBe(false)
     expect(body.diagnostics.countryCount).toBe(1)
-    expect(res.headers.get('cache-control')).toMatch(/s-maxage=300/)
+    expect(res.headers.get('cache-control')).toBe('no-store')
   })
 
   it('returns 200 with degraded=true when signals are unavailable', async () => {

@@ -35,6 +35,8 @@ describe('getGlobeLiveDataCached', () => {
     expect(data.countries).toHaveLength(1)
     expect(data.signalsByIso2).toEqual({ CA: [] })
     expect(data.signalsUnavailable).toBeUndefined()
+    expect(data.countriesObservedAt).toEqual(expect.any(Number))
+    expect(data.signalsObservedAt).toEqual(expect.any(Number))
   })
 
   it('keeps countries and flags signalsUnavailable when signals fail', async () => {

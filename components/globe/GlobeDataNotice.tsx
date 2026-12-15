@@ -8,18 +8,20 @@ import { useGlobe } from './GlobeProvider'
  * missing, so the copy says exactly that and offers a Retry.
  */
 export function GlobeDataNotice() {
-  const { loading, degraded, loadError, liveData, reload } = useGlobe()
+  const { loading, degraded, loadError, liveData, reload, status } = useGlobe()
 
   if (loading) return null
 
   const noCountries = liveData.countries.length === 0
-  if (!degraded && !loadError && !noCountries) return null
+  if (!degraded && !loadError && !noCountries && status === 'connected') return null
 
   const message = liveData.countriesUnavailable
     ? 'Live regulatory data is temporarily unavailable. Country routing remains available on the static globe.'
     : noCountries
       ? 'Live market data could not be loaded. You can still choose a country.'
-      : 'Some live signals are temporarily unavailable. The map is showing the latest regulatory data.'
+      : loadError || status !== 'connected'
+        ? 'Live synchronization is interrupted. The globe will reconcile automatically; outdated classifications become neutral.'
+        : 'Some live signals are temporarily unavailable. The map is showing the latest regulatory data.'
 
   return (
     <div

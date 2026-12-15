@@ -26,6 +26,7 @@ export type GlobeCountryMarker = {
   regulatoryTierVerifiedAt: string | null
   regulatoryTierExpiresAt: string | null
   regulatoryTierProvenance: 'verified' | 'legacy' | null
+  regulatoryTierLegacyExpiresAt?: string | null
 }
 
 export type GlobeSignal = {
@@ -45,6 +46,9 @@ export type GlobeLiveData = {
   signalsUnavailable?: boolean
   /** True when live country metadata failed and neutral checked-in geography is being served. */
   countriesUnavailable?: boolean
+  /** Server read-start time, not a database transaction/version. */
+  countriesObservedAt?: number
+  signalsObservedAt?: number
 }
 
 export type PublishedTierRow = {
@@ -218,7 +222,9 @@ export async function getGlobeCountryMarkers(
     marketAccessStatus: c.market_access_status,
     ...(() => {
       const resolved = resolveGlobeRegulatoryTier(c, nowMs)
-      return { regulatoryTier: resolved.tier, regulatoryTierProvenance: resolved.provenance }
+      return { regulatoryTier: resolved.tier, regulatoryTierProvenance: resolved.provenance,
+        regulatoryTierLegacyExpiresAt: resolved.provenance === 'legacy' && c.regulatory_tier_last_derived_at
+          ? new Date(Date.parse(c.regulatory_tier_last_derived_at) + 31 * 24 * 60 * 60 * 1000).toISOString() : null }
     })(),
     regulatoryTierEvidenceKey: c.regulatory_tier_evidence_key ?? null,
     regulatoryTierVerifiedAt: c.regulatory_tier_verified_at ?? null,

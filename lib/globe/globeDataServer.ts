@@ -10,7 +10,7 @@ import {
 } from './supabaseGlobeData'
 
 /** How long a cached globe payload is served before revalidation. */
-export const GLOBE_REVALIDATE_SECONDS = 300
+export const GLOBE_REVALIDATE_SECONDS = 60
 
 /**
  * Anonymous, cookie-free server client. Deliberately NOT the cookie-aware
@@ -30,14 +30,14 @@ function serverAnonClient() {
  * revalidate window and cannot evict a healthy countries snapshot.
  */
 const getCountriesCached = unstable_cache(
-  async () => getGlobeCountryMarkers(serverAnonClient()),
-  ['globe-countries-v3'],
+  async () => { const observedAt = Date.now(); return { data: await getGlobeCountryMarkers(serverAnonClient()), observedAt } },
+  ['globe-countries-v4'],
   { revalidate: GLOBE_REVALIDATE_SECONDS, tags: ['globe'] },
 )
 
 const getSignalsCached = unstable_cache(
-  async () => getGlobeSignals(serverAnonClient()),
-  ['globe-signals-v3'],
+  async () => { const observedAt = Date.now(); return { data: await getGlobeSignals(serverAnonClient()), observedAt } },
+  ['globe-signals-v4'],
   { revalidate: GLOBE_REVALIDATE_SECONDS, tags: ['globe'] },
 )
 
@@ -67,9 +67,11 @@ export async function getGlobeLiveDataCached(): Promise<GlobeLiveData> {
   }
 
   return {
-    countries: countriesUnavailable ? getStaticGlobeCountryMarkers() : countries.value,
-    signalsByIso2: signalsUnavailable ? {} : signals.value.signalsByIso2,
-    unmappedSignalCountries: signalsUnavailable ? {} : signals.value.unmappedSignalCountries,
+    countries: countriesUnavailable ? getStaticGlobeCountryMarkers() : countries.value.data,
+    ...(countriesUnavailable ? {} : { countriesObservedAt: countries.value.observedAt }),
+    ...(signalsUnavailable ? {} : { signalsObservedAt: signals.value.observedAt }),
+    signalsByIso2: signalsUnavailable ? {} : signals.value.data.signalsByIso2,
+    unmappedSignalCountries: signalsUnavailable ? {} : signals.value.data.unmappedSignalCountries,
     ...(countriesUnavailable ? { countriesUnavailable: true } : {}),
     ...(signalsUnavailable ? { signalsUnavailable: true } : {}),
   }

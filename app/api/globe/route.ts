@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getGlobeLiveDataCached, GLOBE_REVALIDATE_SECONDS } from '@/lib/globe/globeDataServer'
+import { getGlobeLiveDataCached } from '@/lib/globe/globeDataServer'
 
 // ISR revalidate made Next prerender this route during `next build`.
 // The live query exceeds the 60s static generation budget and fails production.
@@ -8,7 +8,7 @@ export const runtime = 'nodejs'
 
 /**
  * Cached globe payload for the client GlobeProvider. Replaces a per-visitor
- * browser PostgREST query with a single server-side query cached for 5 minutes.
+ * browser PostgREST query with a single server-side query shared through the server data cache.
  * Live-data failures normally degrade to neutral checked-in geography. Only an
  * unexpected server failure returns 503, so country routing remains available
  * during Supabase/PostgREST incidents.
@@ -31,7 +31,7 @@ export async function GET() {
       },
       {
         headers: {
-          'Cache-Control': `public, s-maxage=${GLOBE_REVALIDATE_SECONDS}, stale-while-revalidate=3600`,
+          'Cache-Control': 'no-store',
         },
       },
     )

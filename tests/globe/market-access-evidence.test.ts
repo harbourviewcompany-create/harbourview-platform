@@ -79,7 +79,7 @@ describe('evidence-backed Market Access publication', () => {
   it('keeps retired non-primary evidence fail-closed at the publication boundary', () => {
     const source = readFileSync('lib/globe/supabaseGlobeData.ts', 'utf8')
     expect(source).toMatch(/\brow\.regulatory_tier(?!_)/)
-    expect(source).toContain('if (!tier || !row.regulatory_tier_evidence_key')
+    expect(resolvePublishedRegulatoryTier({ verified_regulatory_tier: 'invalid', regulatory_tier_evidence_key: 'fixture', regulatory_tier_verified_at: '2026-08-30T00:00:00Z', regulatory_tier_expires_at: '2027-01-01T00:00:00Z' }, now)).toBeNull()
     expect(source).toContain('return null')
   })
 })
