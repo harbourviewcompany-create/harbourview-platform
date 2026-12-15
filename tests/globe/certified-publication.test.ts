@@ -3,7 +3,7 @@ import {generateKeyPairSync,sign,createHash} from 'node:crypto'
 import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications,appendWitnessJournal,readWitnessJournal,advanceWitnessAnchor,readAnchoredWitness} from '@/lib/globe/certified-publication-server'
+import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications,appendWitnessJournal,readWitnessJournal,advanceWitnessAnchor,readAnchoredWitness,readCertifiedPublicationAt} from '@/lib/globe/certified-publication-server'
 const now=Date.parse('2026-12-15T00:00:00Z'),epoch='12345678-1234-1234-1234-123456789abc'
 const reviewer=generateKeyPairSync('ed25519'),signer=generateKeyPairSync('ed25519')
 const reviewerPublicKey=reviewer.publicKey.export({type:'spki',format:'pem'}).toString(),signingPrivateKey=signer.privateKey.export({type:'pkcs8',format:'pem'}).toString(),publicKey=signer.publicKey.export({type:'spki',format:'pem'}).toString()
@@ -127,7 +127,11 @@ describe('independent anchor acknowledgments',()=>{
   await expect(advanceWitnessAnchor(x.input,now)).rejects.toThrow(/genesis/)
   await advanceWitnessAnchor({...x.input,allowGenesis:true},now)
   await second(x)
-  expect((await readAnchoredWitness(x.anchorStore,keys,now)).checkpoint.sequence).toBe(1)
+  const acknowledged=await readAnchoredWitness(x.anchorStore,keys,now)
+  expect(acknowledged.checkpoint.sequence).toBe(1)
+  expect((await readCertifiedPublication(store,publicKey,now)).checkpoint.sequence).toBe(2)
+  expect((await readCertifiedPublicationAt(store.historyDir,{sequence:1,digest:acknowledged.digest},publicKey,now)).checkpoint.sequence).toBe(1)
+  await expect(readCertifiedPublicationAt(store.historyDir,{sequence:2,digest:acknowledged.digest},publicKey,now)).rejects.toThrow(/digest/)
   expect((await advanceWitnessAnchor(x.input,now)).sequence).toBe(2)
   expect((await readAnchoredWitness(x.anchorStore,keys,now)).checkpoint.sequence).toBe(2)
   expect((await advanceWitnessAnchor(x.input,now)).sequence).toBe(2)

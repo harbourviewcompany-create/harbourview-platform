@@ -87,6 +87,13 @@ export async function readCertifiedPublication(store:Store,publicKey:string,now=
  checkStore(store)
  return readAt(store,await readFloor(store),publicKey,now)
 }
+/** Public read by a verified witness pin. The caller must verify a fresh signed
+ * challenge before selecting this immutable record. No mutable floor is read. */
+export async function readCertifiedPublicationAt(historyDir:string,pin:WitnessPin,publicKey:string,now=Date.now()):Promise<Certified>{
+ if(!isAbsolute(historyDir)||!validSeq(pin.sequence)||!hex(pin.digest))throw Error('invalid witnessed record selection')
+ const raw=await readBounded(join(historyDir,String(pin.sequence).padStart(16,'0')+'.json'))
+ return verifyRecord(raw,{sequence:pin.sequence,digest:pin.digest},publicKey,now)
+}
 /** Separate authority process only. The reviewer signs an exact complete inventory
  * after independent evidence review; the signer cannot silently approve a candidate.
  * Filesystem implementation is a fixture/adapter, not administrator-proof storage.
