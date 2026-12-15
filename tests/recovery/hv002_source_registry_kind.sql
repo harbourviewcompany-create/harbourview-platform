@@ -1026,3 +1026,89 @@ end
 $test$;
 rollback;
 \echo HV002_EXACT_V2_MATRIX_CONTRACT=PASS
+
+-- Test the exact TN/TO overlay independently of historical execution.
+begin;
+create temp table hv002_tn_to_evidence(evidence_key text primary key,jurisdiction_iso2 text not null,parent_iso2 text,active boolean not null,rationale text not null);
+create unique index hv002_tn_to_one_active on hv002_tn_to_evidence(jurisdiction_iso2) where active and parent_iso2 is null;
+insert into hv002_tn_to_evidence values ('old-tn','TN',null,true,'prior TN'),('old-to','TO',null,true,'prior TO'),('other','NE',null,true,'unrelated'),('inherited','TN','NE',true,'inherited');
+do $test$
+begin
+  begin
+    insert into hv002_tn_to_evidence values('primary-evidence-tn-narcotics-law','TN',null,true,'new TN');
+    raise exception 'original competing direct authority accepted';
+  exception when unique_violation then null;
+  end;
+end
+$test$;
+-- HV002 replay-only: retain all historical evidence rows and the one-active-direct
+-- unique index. The new primary tranche supersedes only prior direct authority
+-- for its two explicitly named jurisdictions, in the same transaction.
+do $hv002_direct$
+begin
+  if exists (
+    select 1 from hv002_tn_to_evidence e
+    join (values
+      ('TN','primary-evidence-tn-narcotics-law'),
+      ('TO','primary-evidence-to-illicit-drugs-act')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null
+  ) then
+    raise exception 'HV002 existing primary evidence key has mismatched identity';
+  end if;
+end
+$hv002_direct$;
+
+update hv002_tn_to_evidence e
+set active=false
+from (values
+  ('TN','primary-evidence-tn-narcotics-law'),
+  ('TO','primary-evidence-to-illicit-drugs-act')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+
+insert into hv002_tn_to_evidence values
+ ('primary-evidence-tn-narcotics-law','TN',null,true,'new TN'),
+ ('primary-evidence-to-illicit-drugs-act','TO',null,true,'new TO')
+on conflict(evidence_key) do update set active=true,rationale=excluded.rationale;
+-- HV002 replay-only: retain all historical evidence rows and the one-active-direct
+-- unique index. The new primary tranche supersedes only prior direct authority
+-- for its two explicitly named jurisdictions, in the same transaction.
+do $hv002_direct$
+begin
+  if exists (
+    select 1 from hv002_tn_to_evidence e
+    join (values
+      ('TN','primary-evidence-tn-narcotics-law'),
+      ('TO','primary-evidence-to-illicit-drugs-act')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null
+  ) then
+    raise exception 'HV002 existing primary evidence key has mismatched identity';
+  end if;
+end
+$hv002_direct$;
+
+update hv002_tn_to_evidence e
+set active=false
+from (values
+  ('TN','primary-evidence-tn-narcotics-law'),
+  ('TO','primary-evidence-to-illicit-drugs-act')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+
+do $test$
+begin
+  if (select count(*) from hv002_tn_to_evidence)<>6
+     or (select count(*) from hv002_tn_to_evidence where evidence_key in ('old-tn','old-to') and not active)<>2
+     or (select count(*) from hv002_tn_to_evidence where evidence_key in ('other','inherited','primary-evidence-tn-narcotics-law','primary-evidence-to-illicit-drugs-act') and active)<>4 then
+    raise exception 'TN/TO transition did not preserve historical and unrelated evidence';
+  end if;
+end
+$test$;
+rollback;
+\echo HV002_TN_TO_DIRECT_EVIDENCE_CONTRACT=PASS
