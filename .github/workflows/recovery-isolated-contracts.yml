@@ -151,6 +151,8 @@ jobs:
           (cd "$workspace" && node scripts/prepare-production-faithful-migration-replay.mjs --apply)
           node tests/recovery/migration_dependency_inventory.mjs --self-test
           node tests/recovery/replay_ledger_proof.mjs --self-test
+          node tests/recovery/historical_source_inventory.mjs --self-test
+          node tests/recovery/historical_source_inventory.mjs "$GITHUB_WORKSPACE"
           node tests/recovery/replay_certification.mjs --self-test
           checkpoint="$(node -p "require('./tests/recovery/replay_recovery_profile.json').checkpoint.count")"
           node tests/recovery/migration_dependency_inventory.mjs "$workspace/supabase/migrations" "$workspace/dependencies.json" "$checkpoint"
