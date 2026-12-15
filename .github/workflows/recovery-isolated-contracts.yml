@@ -104,7 +104,12 @@ jobs:
           set -euo pipefail
           docker run --rm -d --name hv-org-db --network none -e POSTGRES_PASSWORD=fixture-only postgres:17.6
           for i in $(seq 1 60); do
-            if docker exec hv-org-db pg_isready -U postgres >/dev/null 2>&1; then exit 0; fi
+            # The official image starts a temporary socket-only server during init.
+            # Only the final server accepts loopback TCP; also verify the socket
+            # used by subsequent fixtures before allowing any migration.
+            if docker exec -e PGPASSWORD=fixture-only hv-org-db psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc 'select 1' >/dev/null 2>&1; then
+              if docker exec hv-org-db psql -X -U postgres -d postgres -Atqc 'select 1' >/dev/null 2>&1; then exit 0; fi
+            fi
             sleep 1
           done
           exit 1

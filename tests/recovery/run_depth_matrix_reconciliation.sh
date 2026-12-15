@@ -10,7 +10,9 @@ docker run --rm -d --name "$name" --network none -e POSTGRES_PASSWORD=fixture-on
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
 ready=false
 for i in $(seq 1 60); do
-  if docker exec "$name" pg_isready -U postgres >/dev/null 2>&1; then ready=true; break; fi
+  # Do not mistake the image's temporary socket-only init server for the final instance.
+  if docker exec -e PGPASSWORD=fixture-only "$name" psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc 'select 1' >/dev/null 2>&1 &&
+     docker exec "$name" psql -X -U postgres -d postgres -Atqc 'select 1' >/dev/null 2>&1; then ready=true; break; fi
   sleep 1
 done
 test "$ready" = true
