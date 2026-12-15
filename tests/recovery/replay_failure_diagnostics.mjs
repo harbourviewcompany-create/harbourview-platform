@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 const header = /^psql:\/tmp\/hv-replay-step\.sql:(\d{1,7}): (?:ERROR|FATAL):\s+([0-9A-Z]{5}):?\s*(.*)$/
 const identifier = /^[a-z_][a-z0-9_]{0,62}(?:\.[a-z_][a-z0-9_]{0,62})?$/
 const patterns = [
+  ['23503', /^(?:insert or update on table|update or delete on table) "([^"]+)" violates foreign key constraint "[^"]+"(?: on table "[^"]+")?$/, 'foreign_key_violation'],
   ['23514', /^new row for relation "([^"]+)" violates check constraint "[^"]+"$/, 'check_constraint_violation'],
   ['42P10', /^there is no unique or exclusion constraint matching the ON CONFLICT specification$/, 'missing_conflict_arbiter'],
   ['42P01', /^relation "([^"]+)" does not exist$/, 'missing_relation'],
@@ -56,6 +57,8 @@ function selfTest() {
     [{ line: 263, sqlstate: '23514', kind: 'check_constraint_violation', identifier: 'countries' }])
   assert.deepEqual(diagnose(prefix + '42P10:  there is no unique or exclusion constraint matching the ON CONFLICT specification', sql),
     [{ line: 263, sqlstate: '42P10', kind: 'missing_conflict_arbiter' }])
+  assert.deepEqual(diagnose(prefix + '23503:  insert or update on table "countries" violates foreign key constraint "private_constraint"', sql),
+    [{ line: 263, sqlstate: '23503', kind: 'foreign_key_violation', identifier: 'countries' }])
   const unsafe = [
     prefix + '42P01:  relation "private_unreferenced_token" does not exist',
     prefix + '42P01:  relation "https://private.invalid/password" does not exist',
