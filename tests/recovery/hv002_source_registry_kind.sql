@@ -840,3 +840,189 @@ end
 $test$;
 rollback;
 \echo HV002_DIRECT_EVIDENCE_SUPERSESSION=PASS
+
+-- Actual historical registry SQL under the earlier v1 default.
+begin;
+create temp table hv002_v2_dimensions (
+  dimension_key text primary key,
+  display_name text not null,
+  layer text not null,
+  description text not null,
+  required_for_regulatory_publication boolean not null default false,
+  requires_primary_source boolean not null default false,
+  freshness_days integer,
+  sort_order integer not null,
+  contract_version text not null default '2026-09-22.v1',
+  created_at timestamptz not null default now(),
+  constraint jurisdiction_data_depth_dimensions_freshness_nonnegative
+    check (freshness_days is null or freshness_days >= 0)
+);
+
+insert into hv002_v2_dimensions
+  (dimension_key, display_name, layer, description, required_for_regulatory_publication, requires_primary_source, freshness_days, sort_order)
+values
+('identity','Identity','foundation','Canonical jurisdiction identity and stable key.',false,false,null,10),
+('hierarchy','Jurisdiction hierarchy','foundation','Parent, child, level and hierarchy integrity.',false,false,null,20),
+('regulatory_status','Regulatory status','regulatory','Current legal/regulatory status.',true,true,30,30),
+('regulatory_tier','Regulatory tier','regulatory','Commercial market-access tier backed by evidence.',true,true,30,40),
+('source_registry','Primary-source registry','evidence','Authoritative source registration.',true,true,90,50),
+('source_snapshot','Primary-source snapshot','evidence','Successful immutable source capture with provenance.',true,true,30,60),
+('claims','Claim-level evidence','evidence','Atomic regulatory claims with evidence linkage.',true,true,30,70),
+('pathways','Licensing pathways','regulatory','Commercial/medical/licensing pathways and requirements.',true,true,30,80),
+('format_rules','Product/form-factor rules','regulatory','Product classes and format-specific rules.',true,true,30,90),
+('access_rules','Possession/access rules','regulatory','Possession, patient/consumer access and eligibility.',true,true,30,100),
+('commercial_activity','Commercial activity rules','regulatory','Allowed commercial activities and constraints.',true,true,30,110),
+('import','Import rules','trade','Import permissions, licences and restrictions.',true,true,30,120),
+('export','Export rules','trade','Export permissions, licences and restrictions.',true,true,30,130),
+('distribution','Distribution rules','trade','Distribution/wholesale channel requirements.',true,true,30,140),
+('testing','Testing requirements','compliance','Testing and laboratory requirements.',true,true,60,150),
+('packaging_labeling','Packaging/labeling','compliance','Packaging, labeling and disclosure requirements.',true,true,60,160),
+('tax_fees','Taxation/fees','commercial','Taxes, duties, licence and application fees.',true,true,60,170),
+('regulator','Regulator/contact authority','governance','Responsible authority and authoritative contact surface.',true,true,90,180),
+('calendar','Regulatory calendar','regulatory','Known effective dates, deadlines and pending changes.',true,true,14,190),
+('change_history','Regulatory change history','history','Historical regulatory changes with source/effective dates.',false,true,30,200),
+('market_metrics','Market metrics','commercial','Structured market-size, sales and other metrics with periods.',false,false,30,210),
+('trade_flows','Trade flows','commercial','Structured origin/destination/product trade observations.',false,false,90,220),
+('participants','Market participants','network','Known licensed/commercial market entities.',false,false,30,230),
+('buyers','Buyer intelligence','network','Qualified buyer requirements and demand signals.',false,false,30,240),
+('sellers','Seller intelligence','network','Qualified seller capabilities and supply signals.',false,false,30,250),
+('counterparties','Counterparty intelligence','network','Entity records, roles, qualification and diligence state.',false,false,30,260),
+('relationships','Relationships/network edges','network','Evidence-backed relationships between market entities.',false,false,30,270),
+('opportunities','Commercial opportunities','commercial','Evidence-backed opportunities and eligibility constraints.',false,false,14,280),
+('signals','Intelligence signals','intelligence','Fresh, classified market/regulatory signals.',false,false,7,290),
+('freshness','Source/data freshness','quality','System-wide freshness and expiry state.',false,false,7,300),
+('uncertainty','Conflict/uncertainty state','quality','Explicit conflicting, stale, inferred and blocked states.',false,false,7,310),
+('research_queue','Research queue/unresolved gaps','quality','Explicit unresolved research and evidence gaps.',false,false,7,320)
+on conflict (dimension_key) do update set
+  display_name=excluded.display_name,
+  layer=excluded.layer,
+  description=excluded.description,
+  required_for_regulatory_publication=excluded.required_for_regulatory_publication,
+  requires_primary_source=excluded.requires_primary_source,
+  freshness_days=excluded.freshness_days,
+  sort_order=excluded.sort_order,
+  contract_version=excluded.contract_version;
+
+create temp table hv002_v2_country(iso text primary key);
+insert into hv002_v2_country select 'fixture-'||i from generate_series(1,291) i;
+create temp table hv002_v2_state(iso text references hv002_v2_country,dimension_key text references hv002_v2_dimensions,contract_version text not null,status text not null default 'unmeasured',applicability text not null default 'unknown',primary key(iso,dimension_key,contract_version));
+insert into hv002_v2_state(iso,dimension_key,contract_version) select c.iso,d.dimension_key,d.contract_version from hv002_v2_country c cross join hv002_v2_dimensions d;
+do $test$
+begin
+  begin
+insert into hv002_v2_dimensions
+(dimension_key,display_name,layer,description,required_for_regulatory_publication,requires_primary_source,freshness_days,sort_order)
+values
+('identity','Identity','foundation','Canonical jurisdiction identity and stable key.',false,false,null,10),
+('hierarchy','Jurisdiction hierarchy','foundation','Parent, child, level and hierarchy integrity.',false,false,null,20),
+('regulatory_status','Regulatory status','regulatory','Current legal/regulatory status.',true,true,30,30),
+('regulatory_tier','Commercial market-access tier','regulatory','Commercial cannabis market-access tier backed by authority evidence.',true,true,30,40),
+('source_registry','Primary-source registry','evidence','Authoritative source registration.',true,true,90,50),
+('source_snapshot','Primary-source snapshot','evidence','Successful immutable source capture with provenance.',true,true,30,60),
+('claims','Claim-level evidence','evidence','Atomic jurisdiction-specific claims with evidence linkage.',true,true,30,70),
+('pathways','Licensing pathways','regulatory','Commercial, medical and other regulated pathways and requirements.',true,true,30,80),
+('format_rules','Product/form-factor rules','regulatory','Product classes and format-specific rules.',true,true,30,90),
+('access_rules','Possession/access rules','regulatory','Possession, eligibility and access rules.',true,true,30,100),
+('commercial_activity','Commercial activity rules','regulatory','Cultivation, processing, manufacturing, retail and other commercial activities.',true,true,30,110),
+('import','Import rules','trade','Import permissions, licences and restrictions.',true,true,30,120),
+('export','Export rules','trade','Export permissions, licences and restrictions.',true,true,30,130),
+('distribution','Distribution rules','trade','Wholesale and distribution requirements.',true,true,30,140),
+('testing','Testing requirements','compliance','Testing and laboratory requirements.',true,true,60,150),
+('packaging_labeling','Packaging/labeling','compliance','Packaging, labeling and disclosure requirements.',true,true,60,160),
+('tax_fees','Taxation/fees','commercial','Taxes, duties, licence and application fees.',true,true,60,170),
+('regulator','Regulator/contact authority','governance','Responsible authority and authoritative contact surface.',true,true,90,180),
+('calendar','Regulatory calendar','regulatory','Effective dates, deadlines and pending changes.',true,true,14,190),
+('change_history','Regulatory change history','history','Historical regulatory changes with sources and effective dates.',false,true,30,200),
+('market_metrics','Market metrics','commercial','Structured market size, sales and related time-bounded metrics.',false,false,30,210),
+('trade_flows','Trade flows','commercial','Structured origin/destination/product trade observations.',false,false,90,220),
+('participants','Market participants','network','Known licensed/commercial market entities.',false,false,30,230),
+('buyers','Buyer intelligence','network','Qualified buyer requirements and demand signals.',false,false,30,240),
+('sellers','Seller intelligence','network','Qualified seller capabilities and supply signals.',false,false,30,250),
+('counterparties','Counterparty intelligence','network','Entity roles, qualification and diligence state.',false,false,30,260),
+('relationships','Relationships/network edges','network','Evidence-backed relationships between market entities.',false,false,30,270),
+('opportunities','Commercial opportunities','commercial','Evidence-backed opportunities and eligibility constraints.',false,false,14,280),
+('signals','Intelligence signals','intelligence','Fresh classified market/regulatory signals.',false,false,7,290),
+('jurisdiction_intelligence','Jurisdiction intelligence','intelligence','Reviewed jurisdiction-level intelligence synthesis.',false,false,30,295),
+('freshness','Source/data freshness','quality','Freshness and expiry state for underlying evidence.',false,false,7,300),
+('uncertainty','Conflict/uncertainty state','quality','Explicit conflict, stale, inference and blocked state.',false,false,7,310),
+('research_queue','Research queue/unresolved gaps','quality','Explicit unresolved evidence and research gaps.',false,false,7,320)
+on conflict (dimension_key) do update set
+ display_name=excluded.display_name,layer=excluded.layer,description=excluded.description,
+ required_for_regulatory_publication=excluded.required_for_regulatory_publication,
+ requires_primary_source=excluded.requires_primary_source,freshness_days=excluded.freshness_days,
+ sort_order=excluded.sort_order,contract_version=excluded.contract_version;
+
+    if (select count(*) from hv002_v2_dimensions)<>33 or (select count(*) from hv002_v2_dimensions where contract_version='2026-09-23.v2')<>0 then raise exception using errcode='HV002',message='original defect not reproduced'; end if;
+    raise exception 'rollback original invalid registry';
+  exception when raise_exception then
+    if sqlerrm<>'rollback original invalid registry' then raise; end if;
+  end;
+end
+$test$;
+insert into hv002_v2_dimensions
+(dimension_key,display_name,layer,description,required_for_regulatory_publication,requires_primary_source,freshness_days,sort_order,contract_version)
+values
+('identity','Identity','foundation','Canonical jurisdiction identity and stable key.',false,false,null,10,'2026-09-23.v2'),
+('hierarchy','Jurisdiction hierarchy','foundation','Parent, child, level and hierarchy integrity.',false,false,null,20,'2026-09-23.v2'),
+('regulatory_status','Regulatory status','regulatory','Current legal/regulatory status.',true,true,30,30,'2026-09-23.v2'),
+('regulatory_tier','Commercial market-access tier','regulatory','Commercial cannabis market-access tier backed by authority evidence.',true,true,30,40,'2026-09-23.v2'),
+('source_registry','Primary-source registry','evidence','Authoritative source registration.',true,true,90,50,'2026-09-23.v2'),
+('source_snapshot','Primary-source snapshot','evidence','Successful immutable source capture with provenance.',true,true,30,60,'2026-09-23.v2'),
+('claims','Claim-level evidence','evidence','Atomic jurisdiction-specific claims with evidence linkage.',true,true,30,70,'2026-09-23.v2'),
+('pathways','Licensing pathways','regulatory','Commercial, medical and other regulated pathways and requirements.',true,true,30,80,'2026-09-23.v2'),
+('format_rules','Product/form-factor rules','regulatory','Product classes and format-specific rules.',true,true,30,90,'2026-09-23.v2'),
+('access_rules','Possession/access rules','regulatory','Possession, eligibility and access rules.',true,true,30,100,'2026-09-23.v2'),
+('commercial_activity','Commercial activity rules','regulatory','Cultivation, processing, manufacturing, retail and other commercial activities.',true,true,30,110,'2026-09-23.v2'),
+('import','Import rules','trade','Import permissions, licences and restrictions.',true,true,30,120,'2026-09-23.v2'),
+('export','Export rules','trade','Export permissions, licences and restrictions.',true,true,30,130,'2026-09-23.v2'),
+('distribution','Distribution rules','trade','Wholesale and distribution requirements.',true,true,30,140,'2026-09-23.v2'),
+('testing','Testing requirements','compliance','Testing and laboratory requirements.',true,true,60,150,'2026-09-23.v2'),
+('packaging_labeling','Packaging/labeling','compliance','Packaging, labeling and disclosure requirements.',true,true,60,160,'2026-09-23.v2'),
+('tax_fees','Taxation/fees','commercial','Taxes, duties, licence and application fees.',true,true,60,170,'2026-09-23.v2'),
+('regulator','Regulator/contact authority','governance','Responsible authority and authoritative contact surface.',true,true,90,180,'2026-09-23.v2'),
+('calendar','Regulatory calendar','regulatory','Effective dates, deadlines and pending changes.',true,true,14,190,'2026-09-23.v2'),
+('change_history','Regulatory change history','history','Historical regulatory changes with sources and effective dates.',false,true,30,200,'2026-09-23.v2'),
+('market_metrics','Market metrics','commercial','Structured market size, sales and related time-bounded metrics.',false,false,30,210,'2026-09-23.v2'),
+('trade_flows','Trade flows','commercial','Structured origin/destination/product trade observations.',false,false,90,220,'2026-09-23.v2'),
+('participants','Market participants','network','Known licensed/commercial market entities.',false,false,30,230,'2026-09-23.v2'),
+('buyers','Buyer intelligence','network','Qualified buyer requirements and demand signals.',false,false,30,240,'2026-09-23.v2'),
+('sellers','Seller intelligence','network','Qualified seller capabilities and supply signals.',false,false,30,250,'2026-09-23.v2'),
+('counterparties','Counterparty intelligence','network','Entity roles, qualification and diligence state.',false,false,30,260,'2026-09-23.v2'),
+('relationships','Relationships/network edges','network','Evidence-backed relationships between market entities.',false,false,30,270,'2026-09-23.v2'),
+('opportunities','Commercial opportunities','commercial','Evidence-backed opportunities and eligibility constraints.',false,false,14,280,'2026-09-23.v2'),
+('signals','Intelligence signals','intelligence','Fresh classified market/regulatory signals.',false,false,7,290,'2026-09-23.v2'),
+('freshness','Source/data freshness','quality','Freshness and expiry state for underlying evidence.',false,false,7,300,'2026-09-23.v2'),
+('uncertainty','Conflict/uncertainty state','quality','Explicit conflict, stale, inference and blocked state.',false,false,7,310,'2026-09-23.v2'),
+('research_queue','Research queue/unresolved gaps','quality','Explicit unresolved evidence and research gaps.',false,false,7,320,'2026-09-23.v2')
+on conflict (dimension_key) do update set
+ display_name=excluded.display_name,layer=excluded.layer,description=excluded.description,
+ required_for_regulatory_publication=excluded.required_for_regulatory_publication,
+ requires_primary_source=excluded.requires_primary_source,freshness_days=excluded.freshness_days,
+ sort_order=excluded.sort_order,contract_version=excluded.contract_version;
+do $hv002_v2$
+begin
+  if (select count(*) from hv002_v2_dimensions) <> 32 or
+     (select count(*) from hv002_v2_dimensions where contract_version='2026-09-23.v2') <> 32 or
+     exists (select 1 from hv002_v2_dimensions where dimension_key not in ('identity','hierarchy','regulatory_status','regulatory_tier','source_registry','source_snapshot','claims','pathways','format_rules','access_rules','commercial_activity','import','export','distribution','testing','packaging_labeling','tax_fees','regulator','calendar','change_history','market_metrics','trade_flows','participants','buyers','sellers','counterparties','relationships','opportunities','signals','freshness','uncertainty','research_queue')) then
+    raise exception 'HV002 exact v2 dimension contract mismatch';
+  end if;
+end
+$hv002_v2$;
+
+insert into hv002_v2_state(iso,dimension_key,contract_version)
+select c.iso,d.dimension_key,d.contract_version from hv002_v2_country c cross join hv002_v2_dimensions d
+where d.contract_version='2026-09-23.v2' on conflict do nothing;
+create temp table hv002_v2_queue(iso text,dimension_key text,status text not null default 'queued',primary key(iso,dimension_key));
+insert into hv002_v2_queue(iso,dimension_key) select c.iso,d.dimension_key from hv002_v2_country c cross join hv002_v2_dimensions d where d.contract_version='2026-09-23.v2';
+do $test$
+begin
+  if (select count(*) from hv002_v2_state where contract_version='2026-09-22.v1')<>9312 or
+     (select count(*) from hv002_v2_state where contract_version='2026-09-23.v2' and status='unmeasured' and applicability='unknown')<>9312 or
+     (select count(*) from hv002_v2_queue where status='queued')<>9312 or
+     exists(select 1 from hv002_v2_dimensions where dimension_key='jurisdiction_intelligence') then
+    raise exception 'v2 registry transition lost history or fabricated completeness';
+  end if;
+end
+$test$;
+rollback;
+\echo HV002_EXACT_V2_MATRIX_CONTRACT=PASS
