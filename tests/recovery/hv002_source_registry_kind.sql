@@ -1461,3 +1461,202 @@ end
 $test$;
 rollback;
 \echo HV002_ADJUDICATION_TRANCHE2_CONTRACT=PASS
+
+-- Synthetic native contract for third adjudication tranche. Only the fixture
+-- refresh function captures calls; historical source and production remain unchanged.
+begin;
+create temp table hv002_tranche3_evidence(evidence_key text primary key,jurisdiction_iso2 text not null,parent_iso2 text,tier text,rationale text,authority_name text,authority_url text,source_effective_date date,verified_at timestamptz,expires_at timestamptz,active boolean not null);
+create unique index hv002_tranche3_one_active on hv002_tranche3_evidence(jurisdiction_iso2) where active and parent_iso2 is null;
+create temp table hv002_tranche3_calls(evidence_key text);
+create function pg_temp.hv002_tranche3_refresh(p text) returns text language plpgsql as $$begin insert into hv002_tranche3_calls values(p); return p; end$$;
+insert into hv002_tranche3_evidence(evidence_key,jurisdiction_iso2,parent_iso2,active,rationale) values
+ ('old-gh','GH',null,true,'prior GH'),('old-zm','ZM',null,true,'prior ZM'),('old-vu','VU',null,true,'prior VU'),
+ ('unrelated','ZZ',null,true,'unrelated'),('inherited','GH','ZZ',true,'inherited');
+do $test$
+begin
+  begin
+insert into hv002_tranche3_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-gh-20260923','GH','medical_limited_trade',
+ 'Ghana operates a controlled cannabis regulatory programme for low-THC cannabis. The Narcotics Control Commission states that cultivation, processing, distribution and trade are permitted under licensing for medical, research and industrial purposes, with a THC ceiling of 0.3%, while recreational cannabis remains illegal. In July 2026 NACOC reported issuance of cultivation licences to two companies under this framework.',
+ 'Narcotics Control Commission of Ghana',
+ 'https://www.ncc.gov.gh/cannabis-regulations/',
+ '2026-02-26',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-gh-20260923');
+    raise exception 'original competing direct authority unexpectedly accepted';
+  exception when unique_violation then null;
+  end;
+end
+$test$;
+-- Authoritative adjudication tranche 3: first-party current sources.
+
+-- HV002 replay-only: preserve the historical one-active-direct authority contract.
+do $hv002_tranche3$
+begin
+  if exists (
+    select 1 from hv002_tranche3_evidence e
+    join (values
+      ('GH','primary-evidence-gh-20260923'),
+      ('ZM','primary-evidence-zm-20260923'),
+      ('VU','primary-evidence-vu-20260923')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso
+       or e.parent_iso2 is not null or e.active is distinct from true
+  ) then
+    raise exception 'HV002 incoming tranche 3 evidence key has incompatible identity or state';
+  end if;
+end
+$hv002_tranche3$;
+
+update hv002_tranche3_evidence e
+set active=false
+from (values
+      ('GH','primary-evidence-gh-20260923'),
+      ('ZM','primary-evidence-zm-20260923'),
+      ('VU','primary-evidence-vu-20260923')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+insert into hv002_tranche3_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-gh-20260923','GH','medical_limited_trade',
+ 'Ghana operates a controlled cannabis regulatory programme for low-THC cannabis. The Narcotics Control Commission states that cultivation, processing, distribution and trade are permitted under licensing for medical, research and industrial purposes, with a THC ceiling of 0.3%, while recreational cannabis remains illegal. In July 2026 NACOC reported issuance of cultivation licences to two companies under this framework.',
+ 'Narcotics Control Commission of Ghana',
+ 'https://www.ncc.gov.gh/cannabis-regulations/',
+ '2026-02-26',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-gh-20260923');
+
+insert into hv002_tranche3_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-zm-20260923','ZM','medical_limited_trade',
+ 'Zambia''s Cannabis Act 2021 expressly regulates cultivation, manufacture, production, storage, distribution, import and export of cannabis for medicinal, scientific or research purposes and establishes a licensing authority. The cited Act does not establish general adult-use retail commerce.',
+ 'National Assembly of Zambia — Cannabis Act, 2021',
+ 'https://www.parliament.gov.zm/node/9003',
+ '2021-12-23',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-zm-20260923');
+
+insert into hv002_tranche3_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-vu-20260923','VU','prohibited',
+ 'Vanuatu courts continue to enforce the Dangerous Drugs Act against unlawful possession of cannabis. Two Supreme Court decisions in 2026 record convictions for unlawful possession of cannabis under section 2(62) of the Dangerous Drugs Act [Cap 12], with substantial criminal penalties. The cited current authority does not establish a lawful commercial cannabis market.',
+ 'Supreme Court of Vanuatu',
+ 'https://courts.gov.vu/court-activity/judgments/2853',
+ '2026-07-09',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-vu-20260923');
+
+select * from pg_temp.hv002_tranche3_refresh('primary-evidence-gh-20260923');
+select * from pg_temp.hv002_tranche3_refresh('primary-evidence-zm-20260923');
+select * from pg_temp.hv002_tranche3_refresh('primary-evidence-vu-20260923');
+
+-- Authoritative adjudication tranche 3: first-party current sources.
+
+-- HV002 replay-only: preserve the historical one-active-direct authority contract.
+do $hv002_tranche3$
+begin
+  if exists (
+    select 1 from hv002_tranche3_evidence e
+    join (values
+      ('GH','primary-evidence-gh-20260923'),
+      ('ZM','primary-evidence-zm-20260923'),
+      ('VU','primary-evidence-vu-20260923')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso
+       or e.parent_iso2 is not null or e.active is distinct from true
+  ) then
+    raise exception 'HV002 incoming tranche 3 evidence key has incompatible identity or state';
+  end if;
+end
+$hv002_tranche3$;
+
+update hv002_tranche3_evidence e
+set active=false
+from (values
+      ('GH','primary-evidence-gh-20260923'),
+      ('ZM','primary-evidence-zm-20260923'),
+      ('VU','primary-evidence-vu-20260923')
+) as incoming(iso,evidence_key)
+where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null
+  and e.active=true and e.evidence_key<>incoming.evidence_key;
+
+insert into hv002_tranche3_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-gh-20260923','GH','medical_limited_trade',
+ 'Ghana operates a controlled cannabis regulatory programme for low-THC cannabis. The Narcotics Control Commission states that cultivation, processing, distribution and trade are permitted under licensing for medical, research and industrial purposes, with a THC ceiling of 0.3%, while recreational cannabis remains illegal. In July 2026 NACOC reported issuance of cultivation licences to two companies under this framework.',
+ 'Narcotics Control Commission of Ghana',
+ 'https://www.ncc.gov.gh/cannabis-regulations/',
+ '2026-02-26',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-gh-20260923');
+
+insert into hv002_tranche3_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-zm-20260923','ZM','medical_limited_trade',
+ 'Zambia''s Cannabis Act 2021 expressly regulates cultivation, manufacture, production, storage, distribution, import and export of cannabis for medicinal, scientific or research purposes and establishes a licensing authority. The cited Act does not establish general adult-use retail commerce.',
+ 'National Assembly of Zambia — Cannabis Act, 2021',
+ 'https://www.parliament.gov.zm/node/9003',
+ '2021-12-23',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-zm-20260923');
+
+insert into hv002_tranche3_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
+select 'primary-evidence-vu-20260923','VU','prohibited',
+ 'Vanuatu courts continue to enforce the Dangerous Drugs Act against unlawful possession of cannabis. Two Supreme Court decisions in 2026 record convictions for unlawful possession of cannabis under section 2(62) of the Dangerous Drugs Act [Cap 12], with substantial criminal penalties. The cited current authority does not establish a lawful commercial cannabis market.',
+ 'Supreme Court of Vanuatu',
+ 'https://courts.gov.vu/court-activity/judgments/2853',
+ '2026-07-09',now(),now()+interval '180 days',true
+where not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-vu-20260923');
+
+select * from pg_temp.hv002_tranche3_refresh('primary-evidence-gh-20260923');
+select * from pg_temp.hv002_tranche3_refresh('primary-evidence-zm-20260923');
+select * from pg_temp.hv002_tranche3_refresh('primary-evidence-vu-20260923');
+
+do $test$
+begin
+  if (select count(*) from hv002_tranche3_evidence)<>8
+     or (select count(*) from hv002_tranche3_evidence where evidence_key like 'old-%' and not active)<>3
+     or (select count(*) from hv002_tranche3_evidence where evidence_key like 'primary-evidence-%' and active)<>3
+     or (select count(*) from hv002_tranche3_evidence where evidence_key in ('unrelated','inherited') and active)<>2
+     or (select count(*) from hv002_tranche3_calls)<>6
+     or (select count(distinct evidence_key) from hv002_tranche3_calls)<>3
+  then raise exception 'tranche 3 authority preservation or refresh call mismatch'; end if;
+  begin
+    update hv002_tranche3_evidence set active=false where evidence_key='primary-evidence-gh-20260923';
+  if exists (
+    select 1 from hv002_tranche3_evidence e
+    join (values
+      ('GH','primary-evidence-gh-20260923'),
+      ('ZM','primary-evidence-zm-20260923'),
+      ('VU','primary-evidence-vu-20260923')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso
+       or e.parent_iso2 is not null or e.active is distinct from true
+  ) then
+    raise exception 'HV002 incoming tranche 3 evidence key has incompatible identity or state';
+  end if;
+    raise exception 'inactive incoming evidence unexpectedly accepted';
+  exception when raise_exception then
+    if sqlerrm<>'HV002 incoming tranche 3 evidence key has incompatible identity or state' then raise; end if;
+  end;
+  begin
+    update hv002_tranche3_evidence set jurisdiction_iso2='XX' where evidence_key='primary-evidence-gh-20260923';
+  if exists (
+    select 1 from hv002_tranche3_evidence e
+    join (values
+      ('GH','primary-evidence-gh-20260923'),
+      ('ZM','primary-evidence-zm-20260923'),
+      ('VU','primary-evidence-vu-20260923')
+    ) as incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key
+    where e.jurisdiction_iso2 is distinct from incoming.iso
+       or e.parent_iso2 is not null or e.active is distinct from true
+  ) then
+    raise exception 'HV002 incoming tranche 3 evidence key has incompatible identity or state';
+  end if;
+    raise exception 'mismatched incoming evidence unexpectedly accepted';
+  exception when raise_exception then
+    if sqlerrm<>'HV002 incoming tranche 3 evidence key has incompatible identity or state' then raise; end if;
+  end;
+  if not exists(select 1 from hv002_tranche3_evidence where evidence_key='primary-evidence-gh-20260923' and jurisdiction_iso2='GH' and active) then raise exception 'negative test rollback failed'; end if;
+end
+$test$;
+rollback;
+\echo HV002_ADJUDICATION_TRANCHE3_CONTRACT=PASS
