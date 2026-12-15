@@ -4,7 +4,7 @@ import {createPrivateKey,createPublicKey,sign} from 'node:crypto'
 import {open} from 'node:fs/promises'
 import {constants} from 'node:fs'
 import {isAbsolute} from 'node:path'
-import {readCertifiedPublication} from '../lib/globe/certified-publication-server'
+import {readWitnessJournal,type WitnessPin} from '../lib/globe/certified-publication-server'
 import {freshnessStatement} from '../lib/globe/publication-freshness-server'
 function path(name:string){const p=process.env[name];if(!p||!isAbsolute(p))throw Error('absolute witness path required');return p}
 async function keyFile(p:string,privateKey:boolean){
@@ -12,10 +12,16 @@ async function keyFile(p:string,privateKey:boolean){
  try{const s=await f.stat();if(!s.isFile()||s.size<1||s.size>8192||(privateKey&&((s.mode&0o077)!==0||(typeof process.getuid==='function'&&s.uid!==process.getuid()))))throw Error('key permissions');return await f.readFile('utf8')}finally{await f.close()}
 }
 async function main(){
- const store={historyDir:path('HV_WITNESS_HISTORY_DIR'),floorPath:path('HV_WITNESS_FLOOR_PATH')}
+ const journal={journalDir:path('HV_WITNESS_JOURNAL_DIR'),anchorPath:path('HV_WITNESS_ANCHOR_PATH')}
  const checkpointKey=await keyFile(path('HV_WITNESS_CHECKPOINT_PUBLIC_KEY_PATH'),false),witnessKey=createPrivateKey(await keyFile(path('HV_WITNESS_SIGNING_KEY_PATH'),true))
  const w=createPublicKey(witnessKey),c=createPublicKey(checkpointKey)
  if(w.asymmetricKeyType!=='ed25519'||c.asymmetricKeyType!=='ed25519'||w.export({type:'spki',format:'der'}).equals(c.export({type:'spki',format:'der'})))throw Error('distinct witness required')
+ const reviewerPublicKey=await keyFile(path('HV_WITNESS_REVIEWER_PUBLIC_KEY_PATH'),false)
+ const keys={checkpointPublicKey:checkpointKey,reviewerPublicKey}
+ const initial=await readWitnessJournal(journal,keys)
+ let pin:WitnessPin={sequence:initial.checkpoint.sequence,digest:initial.digest}
+ // Serialize verification so concurrent requests cannot regress the process pin.
+ let verification=Promise.resolve()
  const port=Number(process.env.HV_WITNESS_PORT??'8787')
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error('invalid port')
  let active=0
@@ -29,7 +35,13 @@ async function main(){
    for await(const chunk of req){const bytes=Buffer.from(chunk);size+=bytes.length;if(size>256){reply(413,{error:'invalid_request'});return}chunks.push(bytes)}
    const q=JSON.parse(Buffer.concat(chunks).toString('utf8'))
    if(typeof q.nonce!=='string'||! /^[0-9a-f]{64}$/.test(q.nonce)||Object.keys(q).length!==1){reply(400,{error:'invalid_request'});return}
-   const head=await readCertifiedPublication(store,checkpointKey)
+   const read=verification.then(async()=>{
+    const head=await readWitnessJournal(journal,keys,Date.now(),pin)
+    pin={sequence:head.checkpoint.sequence,digest:head.digest}
+    return head
+   })
+   verification=read.then(()=>{},()=>{})
+   const head=await read
    const payload=JSON.stringify(freshnessStatement(head,q.nonce,Date.now()))
    reply(200,{payload,signature:sign(null,Buffer.from(payload),witnessKey).toString('base64')})
   }catch{if(!res.headersSent)reply(409,{error:'witness_state_unverified'})}finally{active--}

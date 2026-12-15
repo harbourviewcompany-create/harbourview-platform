@@ -1,6 +1,6 @@
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto'
 import { constants } from 'node:fs'
-import { open, mkdir, rmdir, link, rename, unlink, readdir } from 'node:fs/promises'
+import { open, mkdir, rmdir, link, rename, unlink, readdir, realpath } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { parsePublicationFields, parsePublicationVector, PUBLICATION_MAX_KEYS, type PublicationFields, type PublicationToken } from './versioned-publication'
@@ -69,8 +69,7 @@ async function durableFile(path:string,contents:string,replace:boolean){
   await syncDir(dir)
  }finally{await unlink(temp).catch(()=>{})}
 }
-async function readAt(store:Store,floor:Floor,publicKey:string,now:number,historyOnly=false):Promise<Certified>{
- const raw=await readBounded(recordPath(store,floor.sequence))
+function verifyRecord(raw:string,floor:Floor,publicKey:string,now:number,historyOnly=false):Certified{
  if(hash(raw)!==floor.digest)throw Error('certified floor digest mismatch')
  const bundle=JSON.parse(raw) as Bundle
  if(bundle.format!==1)throw Error('bundle format')
@@ -79,6 +78,9 @@ async function readAt(store:Store,floor:Floor,publicKey:string,now:number,histor
  if(!hex(p.reviewDigest)||!hex(p.evidenceRoot)||p.keyId!==hash(createPublicKey(publicKey).export({type:'spki',format:'der'}).toString('base64'))||(p.sequence===1?p.previousDigest!==null:!hex(p.previousDigest))||p.sequence!==floor.sequence)throw Error('checkpoint continuity fields')
  const checkpoint=verifyPublicationCheckpoint(JSON.stringify(bundle.checkpoint),publicKey,p.epoch,manifest,historyOnly?p.issuedAt:now)
  return {manifest,fields,checkpoint,bundle:{...bundle,rows},digest:floor.digest}
+}
+async function readAt(store:Store,floor:Floor,publicKey:string,now:number,historyOnly=false):Promise<Certified>{
+ return verifyRecord(await readBounded(recordPath(store,floor.sequence)),floor,publicKey,now,historyOnly)
 }
 /** Read-only application boundary. Never query the unanchored candidate database. */
 export async function readCertifiedPublication(store:Store,publicKey:string,now=Date.now()):Promise<Certified>{
@@ -155,4 +157,114 @@ export async function drainReviewedPublications(input:{store:Store;queueDir:stri
  const review=JSON.parse(await readBounded(join(input.queueDir,expected))) as Envelope
  const checkpoint=await certifyReviewedPublication({...input,review},now)
  return {processed:1,sequence:checkpoint.sequence}
+}
+
+
+// Independent witness journal: no mutable local head pointer. The external
+// anchor is supplied by a separately administered protected monotonic store.
+// This filesystem adapter cannot protect against rollback of ALL trust stores.
+export type WitnessJournal={journalDir:string;anchorPath:string}
+export type WitnessPin={sequence:number;digest:string}
+type JournalEntry={record:string;review:Envelope}
+type JournalKeys={checkpointPublicKey:string;reviewerPublicKey:string}
+const JOURNAL_MAX_RECORDS=100000
+const JOURNAL_AUDIT_BYTES=128*1024*1024
+const journalPath=(j:WitnessJournal,sequence:number)=>join(j.journalDir,String(sequence).padStart(16,'0')+'.json')
+async function checkJournal(j:WitnessJournal){
+ if(!isAbsolute(j.journalDir)||!isAbsolute(j.anchorPath))throw Error('absolute witness paths required')
+ const dir=await realpath(j.journalDir),anchorDir=await realpath(dirname(j.anchorPath))
+ if(dir===anchorDir||anchorDir.startsWith(dir+'/')||dir.startsWith(anchorDir+'/'))throw Error('separate witness anchor required')
+}
+async function readAnchor(j:WitnessJournal):Promise<WitnessPin>{
+ const a=JSON.parse(await readBounded(j.anchorPath))
+ if(!validSeq(a.sequence)||!hex(a.digest))throw Error('invalid external witness anchor')
+ return {sequence:a.sequence,digest:a.digest}
+}
+function reviewedRecord(entry:JournalEntry,keys:JournalKeys,now:number,historyOnly:boolean):Certified{
+ if(!entry||typeof entry.record!=='string'||Buffer.byteLength(entry.record)>LIMIT)throw Error('invalid journal entry')
+ const signer=createPublicKey(keys.checkpointPublicKey),reviewer=createPublicKey(keys.reviewerPublicKey)
+ if(signer.asymmetricKeyType!=='ed25519'||reviewer.asymmetricKeyType!=='ed25519'||signer.export({type:'spki',format:'der'}).equals(reviewer.export({type:'spki',format:'der'})))throw Error('independent reviewer required')
+ const bundle=JSON.parse(entry.record) as Bundle
+ const p=signedPayload(bundle.checkpoint,keys.checkpointPublicKey) as TrustedCheckpoint & {previousDigest:string|null;reviewDigest:string;evidenceRoot:string}
+ if(!validSeq(p.sequence))throw Error('invalid record sequence')
+ const record=verifyRecord(entry.record,{sequence:p.sequence,digest:hash(entry.record)},keys.checkpointPublicKey,now,historyOnly)
+ const review=signedPayload(entry.review,keys.reviewerPublicKey) as Review
+ if(review.format!==1||review.scope!=='harbourview-globe-review-v1'||review.epoch!==p.epoch||review.sequence!==p.sequence||review.previousDigest!==p.previousDigest||
+ review.issuedAt!==p.issuedAt||review.expiresAt!==p.expiresAt||review.evidenceRoot!==p.evidenceRoot||!hex(review.evidenceRoot)||
+ hash(JSON.stringify(entry.review))!==p.reviewDigest||JSON.stringify(normalizedRows(review.rows))!==JSON.stringify(record.bundle.rows))throw Error('review does not authorize exact record')
+ for(const {fields:f} of Object.values(record.bundle.rows)){
+  if(f.tier!==null&&(!f.evidenceKey||!f.verifiedAt||!f.expiresAt||!Number.isFinite(Date.parse(f.verifiedAt))||Date.parse(f.verifiedAt)>p.issuedAt||
+  !Number.isFinite(Date.parse(f.expiresAt))||Date.parse(f.expiresAt)<=p.issuedAt))throw Error('review evidence not current at issuance')
+ }
+ return record
+}
+function witnessSuccessor(prior:Certified|undefined,next:Certified){
+ const p=JSON.parse(next.bundle.checkpoint.payload) as {previousDigest:string|null}
+ if(!prior){if(next.checkpoint.sequence!==1||p.previousDigest!==null)throw Error('invalid witness genesis');return}
+ if(next.checkpoint.sequence!==prior.checkpoint.sequence+1||next.checkpoint.epoch!==prior.checkpoint.epoch||p.previousDigest!==prior.digest||next.checkpoint.issuedAt<prior.checkpoint.issuedAt)throw Error('witness history discontinuity')
+ for(const [key,old] of Object.entries(prior.manifest)){
+  const token=next.manifest[key]
+  if(!token||compare(token.version,old.version)<0||(token.version===old.version&&token.digest!==old.digest))throw Error('witness jurisdiction rollback or omission')
+ }
+}
+async function journalCount(j:WitnessJournal){
+ const names=(await readdir(j.journalDir)).filter(n=>/^\d{16}\.json$/.test(n)).sort()
+ if(names.length>JOURNAL_MAX_RECORDS||names.some((n,i)=>n!==String(i+1).padStart(16,'0')+'.json'))throw Error('witness journal gap or bounds')
+ return names.length
+}
+async function readJournalRecord(j:WitnessJournal,sequence:number,keys:JournalKeys,now:number,historyOnly:boolean){
+ const raw=await readBounded(journalPath(j,sequence)),entry=JSON.parse(raw) as JournalEntry
+ const record=reviewedRecord(entry,keys,now,historyOnly)
+ if(record.checkpoint.sequence!==sequence)throw Error('journal filename mismatch')
+ return {record,bytes:Buffer.byteLength(raw)}
+}
+/** Cold start audits every record. A live witness may resume from its own verified
+ * in-memory pin, which is rechecked on disk. The external anchor is checked each
+ * time. No fresh-device guarantee if both journal and external anchor roll back. */
+export async function readWitnessJournal(j:WitnessJournal,keys:JournalKeys,now=Date.now(),pin?:WitnessPin,historyOnly=false):Promise<Certified>{
+ await checkJournal(j)
+ const anchor=await readAnchor(j),count=await journalCount(j)
+ if(count<anchor.sequence||!count||(pin&&count<pin.sequence))throw Error('witness journal below trusted anchor')
+ const anchored=(await readJournalRecord(j,anchor.sequence,keys,now,true)).record
+ if(anchored.digest!==anchor.digest)throw Error('external anchor digest mismatch')
+ let prior:Certified|undefined,bytes=0,start=1
+ if(pin){
+  const pinned=await readJournalRecord(j,pin.sequence,keys,now,true)
+  if(pinned.record.digest!==pin.digest)throw Error('witness pin rollback')
+  prior=pinned.record;bytes=pinned.bytes;start=pin.sequence+1
+ }
+ for(let seq=start;seq<=count;seq++){
+  const item=await readJournalRecord(j,seq,keys,now,true)
+  bytes+=item.bytes
+  if(bytes>JOURNAL_AUDIT_BYTES)throw Error('witness audit capacity')
+  witnessSuccessor(prior,item.record);prior=item.record
+ }
+ if(!prior)throw Error('empty witness journal')
+ if(historyOnly)return prior
+ const current=(await readJournalRecord(j,count,keys,now,false)).record
+ if(current.digest!==prior.digest)throw Error('witness head changed during verification')
+ return current
+}
+/** Operator-only import. Never reads or trusts the candidate database or the
+ * publisher's mutable floor. Exact retry is safe; conflicting entry is rejected. */
+export async function appendWitnessJournal(j:WitnessJournal,keys:JournalKeys,entry:JournalEntry,now=Date.now()){
+ await checkJournal(j)
+ const lock=join(j.journalDir,'.writer-lock')
+ await mkdir(lock,{mode:0o700})
+ try{
+  const next=reviewedRecord(entry,keys,now,true),count=await journalCount(j),anchor=await readAnchor(j)
+  let prior:Certified|undefined
+  if(count)prior=await readWitnessJournal(j,keys,now,undefined,true)
+  else if(anchor.sequence!==1||anchor.digest!==next.digest)throw Error('externally pinned genesis required')
+  if(next.checkpoint.sequence<=count){
+   const old=(await readJournalRecord(j,next.checkpoint.sequence,keys,now,true)).record
+   if(old.digest!==next.digest)throw Error('witness immutable record conflict')
+   return {sequence:old.checkpoint.sequence,digest:old.digest}
+  }
+  witnessSuccessor(prior,next)
+  const raw=JSON.stringify(entry)
+  if(Buffer.byteLength(raw)>LIMIT)throw Error('witness record bounds')
+  await durableFile(journalPath(j,next.checkpoint.sequence),raw,false)
+  return {sequence:next.checkpoint.sequence,digest:next.digest}
+ }finally{await rmdir(lock)}
 }

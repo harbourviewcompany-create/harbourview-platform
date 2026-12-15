@@ -3,7 +3,7 @@ import {generateKeyPairSync,sign,createHash} from 'node:crypto'
 import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications} from '@/lib/globe/certified-publication-server'
+import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications,appendWitnessJournal,readWitnessJournal} from '@/lib/globe/certified-publication-server'
 const now=Date.parse('2026-12-15T00:00:00Z'),epoch='12345678-1234-1234-1234-123456789abc'
 const reviewer=generateKeyPairSync('ed25519'),signer=generateKeyPairSync('ed25519')
 const reviewerPublicKey=reviewer.publicKey.export({type:'spki',format:'pem'}).toString(),signingPrivateKey=signer.privateKey.export({type:'pkcs8',format:'pem'}).toString(),publicKey=signer.publicKey.export({type:'spki',format:'pem'}).toString()
@@ -39,5 +39,63 @@ describe('independent certified publication store',()=>{
   await writeFile(join(queueDir,'0000000000000002.json'),JSON.stringify(review(2,first.digest)))
   expect(await drainReviewedPublications(input,now)).toEqual({processed:1,sequence:2})
   expect(await drainReviewedPublications(input,now)).toEqual({processed:0,sequence:2})
+ })
+})
+
+describe('independent witness journal',()=>{
+ const keys={checkpointPublicKey:publicKey,reviewerPublicKey}
+ const filename=(sequence:number)=>String(sequence).padStart(16,'0')+'.json'
+ async function setup(){
+  const journalDir=join(root,'witness'),anchorDir=join(root,'anchor')
+  await mkdir(journalDir);await mkdir(anchorDir)
+  const journal={journalDir,anchorPath:join(anchorDir,'minimum.json')}
+  const r=review();await certify(r)
+  const first=await readCertifiedPublication(store,publicKey,now)
+  const entry={record:await readFile(join(store.historyDir,filename(1)),'utf8'),review:r}
+  await writeFile(journal.anchorPath,JSON.stringify({sequence:1,digest:first.digest}))
+  await appendWitnessJournal(journal,keys,entry,now)
+  return {journal,first,entry}
+ }
+ async function successor(first:Awaited<ReturnType<typeof readCertifiedPublication>>){
+  const r=review(2,first.digest,{XA:{version:'2',fields:{...fields,tier:'domestic_only'}},XB:{version:'1',fields}})
+  await certify(r)
+  return {record:await readFile(join(store.historyDir,filename(2)),'utf8'),review:r}
+ }
+ it('retains latest independent history when publisher pointer is restored',async()=>{
+  const {journal,first}=await setup(),entry=await successor(first)
+  const pin=await appendWitnessJournal(journal,keys,entry,now)
+  await writeFile(store.floorPath,JSON.stringify({sequence:1,digest:first.digest}))
+  expect((await readCertifiedPublication(store,publicKey,now)).checkpoint.sequence).toBe(1)
+  const witnessed=await readWitnessJournal(journal,keys,now)
+  expect(witnessed.checkpoint.sequence).toBe(2);expect(witnessed.digest).toBe(pin.digest)
+  expect((await appendWitnessJournal(journal,keys,entry,now)).digest).toBe(pin.digest)
+ })
+ it('rejects restored journal below externally advanced anchor or process pin',async()=>{
+  const {journal,first}=await setup(),pin=await appendWitnessJournal(journal,keys,await successor(first),now)
+  await rm(join(journal.journalDir,filename(2)))
+  await expect(readWitnessJournal(journal,keys,now,pin)).rejects.toThrow(/anchor/)
+  await writeFile(journal.anchorPath,JSON.stringify(pin))
+  await expect(readWitnessJournal(journal,keys,now)).rejects.toThrow(/anchor/)
+ })
+ it('requires original reviewer approval and independently pinned genesis',async()=>{
+  const {journal,first}=await setup(),entry=await successor(first)
+  await expect(appendWitnessJournal(journal,keys,{...entry,review:{...entry.review,signature:'AAAA'}},now)).rejects.toThrow(/signature/)
+  await expect(appendWitnessJournal(journal,keys,{...entry,review:review()},now)).rejects.toThrow(/authorize/)
+  await writeFile(journal.anchorPath,JSON.stringify({sequence:1,digest:'0'.repeat(64)}))
+  await expect(readWitnessJournal(journal,keys,now)).rejects.toThrow(/digest/)
+ })
+ it('rejects missing journal records and expired latest checkpoint',async()=>{
+  const {journal,first}=await setup()
+  await appendWitnessJournal(journal,keys,await successor(first),now)
+  await expect(readWitnessJournal(journal,keys,now+60000)).rejects.toThrow()
+  await rm(join(journal.journalDir,filename(1)))
+  await expect(readWitnessJournal(journal,keys,now)).rejects.toThrow(/gap/)
+ })
+ it('rejects an empty journal without pinned genesis and preserves existing records',async()=>{
+  const {journal,entry}=await setup()
+  await rm(join(journal.journalDir,filename(1)))
+  await writeFile(journal.anchorPath,JSON.stringify({sequence:1,digest:'0'.repeat(64)}))
+  await expect(appendWitnessJournal(journal,keys,entry,now)).rejects.toThrow(/genesis/)
+  await expect(readWitnessJournal(journal,keys,now)).rejects.toThrow(/anchor/)
  })
 })
