@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import test from 'node:test'
 import {
+  planHV002ReplayCollisions,
+  resolveReplayPatchTarget,
   planHV002RecoveredDepthSources,
   planHV002EvidenceRecovery,
   planHV002TuvaluReferenceRepair,
@@ -743,4 +745,30 @@ test('HV002 regulator conflict arbiter is a replay-only addition after the verif
   const corrected=original.slice(0,at)+patch.replacement+original.slice(at+patch.anchor.length)
   assert.equal(corrected.slice(0,at)+patch.anchor+corrected.slice(at+patch.replacement.length),original)
   assert.equal(contentPatches.filter(p=>files.some(([name])=>name===p.file)).length,1)
+})
+
+
+test('HV002 source-bound overlays follow duplicate-version relocations without ambiguity', () => {
+  const readFile = file => fs.readFileSync(path.join(root,'supabase/migrations',file))
+  const source = '20260923065000_full_depth_tn_to.sql'
+  const bytes = readFile(source)
+  assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'80b609c72fa4d1ff048c73e4e7516e726874a825')
+  const moves = planHV002ReplayCollisions({migrationFiles,readFile}).renames
+  const target = resolveReplayPatchTarget(source,moves)
+  assert.equal(target,'20260923065001_replay_full_depth_tn_to.sql')
+  assert.equal(resolveReplayPatchTarget('unmoved.sql',moves),'unmoved.sql')
+  assert.throws(()=>resolveReplayPatchTarget('a',[{source:'a',destination:'b'},{source:'b',destination:'a'}]),/cycle/)
+  assert.throws(()=>resolveReplayPatchTarget('a',[{source:'a',destination:'b'},{source:'a',destination:'c'}]),/ambiguous/)
+  const patch = contentPatches.find(p=>p.file===source)
+  assert.ok(patch)
+  const original = bytes.toString('utf8')
+  const at = original.indexOf(patch.anchor)
+  assert.ok(at>=0)
+  assert.equal(at,original.lastIndexOf(patch.anchor))
+  assert.match(patch.replacement,/\('TN','primary-evidence-tn-narcotics-law'\)/)
+  assert.match(patch.replacement,/\('TO','primary-evidence-to-illicit-drugs-act'\)/)
+  assert.match(patch.replacement,/e\.parent_iso2 is null/)
+  assert.doesNotMatch(patch.replacement,/delete from|drop index/i)
+  const corrected=original.slice(0,at)+patch.replacement+original.slice(at+patch.anchor.length)
+  assert.equal(corrected.slice(0,at)+patch.anchor+corrected.slice(at+patch.replacement.length),original)
 })
