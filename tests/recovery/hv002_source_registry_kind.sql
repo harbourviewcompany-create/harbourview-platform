@@ -1141,6 +1141,7 @@ end
 $test$;
 grant usage on schema hv002_evaluator_version_fixture to anon;
 grant select on hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator to anon;
+revoke all on hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated from public,anon;
 -- HV002: keep the historical evaluator and every existing provenance predicate.
 -- Move only its active state/registry version binding to the reconciled v2 matrix.
 do $hv002_evaluator_version$
@@ -1150,6 +1151,11 @@ declare
   governed_before text;
   prior_options text[];
   governed_options text[];
+  prior_acl aclitem[];
+  governed_acl aclitem[];
+  prior_owner oid;
+  governed_owner oid;
+  invoker_value text;
   old_literal text := quote_literal('2026-09-22.v1');
   new_literal text := quote_literal('2026-09-23.v2');
   rows_count bigint;
@@ -1159,12 +1165,13 @@ declare
   wrong_version bigint;
   unsafe_unknown bigint;
 begin
-  select reloptions into strict prior_options from pg_class
+  select reloptions,relacl,relowner into strict prior_options,prior_acl,prior_owner from pg_class
     where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass and relkind='v';
-  select reloptions into strict governed_options from pg_class
+  select reloptions,relacl,relowner into strict governed_options,governed_acl,governed_owner from pg_class
     where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass and relkind='v';
-  if not coalesce('security_invoker=true'=any(prior_options),false)
-     or not coalesce('security_invoker=true'=any(governed_options),false) then
+  select option_value into strict invoker_value from pg_options_to_table(prior_options) where option_name='security_invoker';
+  if lower(invoker_value) not in ('on','true','1')
+     or not exists (select 1 from pg_options_to_table(governed_options) where option_name='security_invoker' and lower(option_value) in ('on','true','1')) then
     raise exception 'HV002 evaluator security invoker missing';
   end if;
   original := pg_get_viewdef('hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass,false);
@@ -1174,11 +1181,15 @@ begin
     raise exception 'HV002 evaluator version anchor mismatch';
   end if;
   expected := replace(original,old_literal,new_literal);
-  execute 'create or replace view hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated with (security_invoker=on) as ' || expected;
+  execute format('create or replace view hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated with (security_invoker=%L) as %s',invoker_value,expected);
   if pg_get_viewdef('hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass,false) is distinct from expected
      or pg_get_viewdef('hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass,false) is distinct from governed_before
      or (select reloptions from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass) is distinct from prior_options
-     or (select reloptions from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass) is distinct from governed_options then
+     or (select reloptions from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass) is distinct from governed_options
+     or (select relacl from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass) is distinct from prior_acl
+     or (select relacl from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass) is distinct from governed_acl
+     or (select relowner from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator_ungated'::regclass) is distinct from prior_owner
+     or (select relowner from pg_class where oid='hv002_evaluator_version_fixture.v_jurisdiction_data_depth_evaluator'::regclass) is distinct from governed_owner then
     raise exception 'HV002 evaluator definition or security options changed unexpectedly';
   end if;
   select count(*),count(distinct (jurisdiction_key,dimension_key)),count(distinct jurisdiction_key),
