@@ -268,3 +268,86 @@ export async function appendWitnessJournal(j:WitnessJournal,keys:JournalKeys,ent
   return {sequence:next.checkpoint.sequence,digest:next.digest}
  }finally{await rmdir(lock)}
 }
+
+
+// Independently administered receipt store. The pointer is a compatibility
+// projection, not the authority: immutable receipts are checked before use.
+export type AnchorStore=WitnessJournal & {receiptDir:string}
+type AnchorReceipt={format:1;scope:'harbourview-globe-anchor-v1';epoch:string;sequence:number;digest:string;root:string;previousReceiptDigest:string|null}
+type AnchorKeys=JournalKeys & {anchorPublicKey:string}
+const receiptPath=(store:AnchorStore,sequence:number)=>join(store.receiptDir,String(sequence).padStart(16,'0')+'.json')
+async function checkAnchorStore(store:AnchorStore,keys:AnchorKeys){
+ await checkJournal(store)
+ if(!isAbsolute(store.receiptDir))throw Error('absolute receipt directory required')
+ const dirs=await Promise.all([store.journalDir,dirname(store.anchorPath),store.receiptDir].map(p=>realpath(p)))
+ if(dirs.some((p,i)=>dirs.some((q,k)=>i!==k&&(p===q||p.startsWith(q+'/')))))throw Error('separate receipt storage required')
+ const publicKeys=[keys.checkpointPublicKey,keys.reviewerPublicKey,keys.anchorPublicKey].map(k=>createPublicKey(k))
+ if(publicKeys.some(k=>k.asymmetricKeyType!=='ed25519')||new Set(publicKeys.map(k=>k.export({type:'spki',format:'der'}).toString('base64'))).size!==3)throw Error('distinct anchor key required')
+}
+async function auditReceipts(store:AnchorStore,keys:AnchorKeys){
+ const names=(await readdir(store.receiptDir)).filter(n=>/^\d{16}\.json$/.test(n)).sort()
+ if(names.length>JOURNAL_MAX_RECORDS||names.some((n,i)=>n!==String(i+1).padStart(16,'0')+'.json'))throw Error('anchor receipt gap or bounds')
+ let last:AnchorReceipt|undefined,digest:string|null=null
+ for(let i=0;i<names.length;i++){
+  const raw=await readBounded(receiptPath(store,i+1))
+  if(Buffer.byteLength(raw)>8192)throw Error('receipt bounds')
+  const p=signedPayload(JSON.parse(raw),keys.anchorPublicKey) as AnchorReceipt
+  if(p.format!==1||p.scope!=='harbourview-globe-anchor-v1'||!uuid(p.epoch)||p.sequence!==i+1||!hex(p.digest)||!hex(p.root)||p.previousReceiptDigest!==digest||(last&&p.epoch!==last.epoch))throw Error('anchor receipt continuity')
+  last=p;digest=hash(raw)
+ }
+ return {last,digest}
+}
+async function matchReceipt(store:AnchorStore,keys:AnchorKeys,receipt:AnchorReceipt,now:number,historyOnly:boolean){
+ const {record}=await readJournalRecord(store,receipt.sequence,keys,now,historyOnly)
+ if(record.digest!==receipt.digest||record.checkpoint.root!==receipt.root||record.checkpoint.epoch!==receipt.epoch)throw Error('receipt journal mismatch')
+ return record
+}
+/** Witness must not attest an unacknowledged journal successor or a restored
+ * pointer. Only the independently signed receipt head is eligible. */
+export async function readAnchoredWitness(store:AnchorStore,keys:AnchorKeys,now=Date.now(),pin?:WitnessPin){
+ await checkAnchorStore(store,keys)
+ const {last}=await auditReceipts(store,keys),anchor=await readAnchor(store)
+ if(!last||last.sequence!==anchor.sequence||last.digest!==anchor.digest)throw Error('anchor pointer not acknowledged')
+ if(pin&&(last.sequence<pin.sequence||(last.sequence===pin.sequence&&last.digest!==pin.digest)))throw Error('anchor process rollback')
+ const head=await readWitnessJournal(store,keys,now,pin,true)
+ if(head.checkpoint.sequence<last.sequence)throw Error('anchor beyond verified journal')
+ return matchReceipt(store,keys,last,now,false)
+}
+/** Separate anchor operator. Receipt first, pointer last. On interruption,
+ * verify the exact orphan receipt and finish the pointer update, never resign
+ * a different record at an existing sequence. Only explicit genesis is allowed. */
+export async function advanceWitnessAnchor(input:{store:AnchorStore;keys:AnchorKeys;anchorPrivateKey:string;allowGenesis?:boolean},now=Date.now()){
+ const {store,keys}=input
+ await checkAnchorStore(store,keys)
+ const privateKey=createPrivateKey(input.anchorPrivateKey)
+ if(privateKey.asymmetricKeyType!=='ed25519'||!createPublicKey(privateKey).export({type:'spki',format:'der'}).equals(createPublicKey(keys.anchorPublicKey).export({type:'spki',format:'der'})))throw Error('anchor signing key mismatch')
+ const lock=join(store.receiptDir,'.anchor-lock')
+ await mkdir(lock,{mode:0o700})
+ try{
+  const anchor=await readAnchor(store),{last,digest}=await auditReceipts(store,keys)
+  // Full journal audit includes original reviewer authorization and predecessor links.
+  const head=await readWitnessJournal(store,keys,now,undefined,true)
+  if(last){
+   await matchReceipt(store,keys,last,now,true)
+   if(anchor.sequence>last.sequence||(anchor.sequence===last.sequence&&anchor.digest!==last.digest)||anchor.sequence<last.sequence-1)throw Error('anchor pointer divergence')
+   if(anchor.sequence===last.sequence-1){
+    const previous=JSON.parse(await readBounded(receiptPath(store,anchor.sequence)))
+    const p=signedPayload(previous,keys.anchorPublicKey) as AnchorReceipt
+    if(p.digest!==anchor.digest)throw Error('anchor recovery predecessor mismatch')
+    await durableFile(store.anchorPath,JSON.stringify({sequence:last.sequence,digest:last.digest}),true)
+    return {sequence:last.sequence,digest:last.digest,recovered:true}
+   }
+   if(head.checkpoint.sequence===last.sequence)return {sequence:last.sequence,digest:last.digest,recovered:false}
+  }else if(!input.allowGenesis||anchor.sequence!==1)throw Error('explicit pinned anchor genesis required')
+  const sequence=last?last.sequence+1:1
+  const next=(await readJournalRecord(store,sequence,keys,now,true)).record
+  if(!last&&next.digest!==anchor.digest)throw Error('anchor genesis digest mismatch')
+  if(last&&next.checkpoint.epoch!==last.epoch)throw Error('anchor epoch transition forbidden')
+  const receipt:AnchorReceipt={format:1,scope:'harbourview-globe-anchor-v1',epoch:next.checkpoint.epoch,sequence,digest:next.digest,root:next.checkpoint.root,previousReceiptDigest:digest}
+  const payload=JSON.stringify(receipt)
+  const envelope=JSON.stringify({payload,signature:sign(null,Buffer.from(payload),privateKey).toString('base64')})
+  await durableFile(receiptPath(store,sequence),envelope,false)
+  await durableFile(store.anchorPath,JSON.stringify({sequence,digest:next.digest}),true)
+  return {sequence,digest:next.digest,recovered:false}
+ }finally{await rmdir(lock)}
+}

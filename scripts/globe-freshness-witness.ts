@@ -4,7 +4,7 @@ import {createPrivateKey,createPublicKey,sign} from 'node:crypto'
 import {open} from 'node:fs/promises'
 import {constants} from 'node:fs'
 import {isAbsolute} from 'node:path'
-import {readWitnessJournal,type WitnessPin} from '../lib/globe/certified-publication-server'
+import {readAnchoredWitness,type WitnessPin} from '../lib/globe/certified-publication-server'
 import {freshnessStatement} from '../lib/globe/publication-freshness-server'
 function path(name:string){const p=process.env[name];if(!p||!isAbsolute(p))throw Error('absolute witness path required');return p}
 async function keyFile(p:string,privateKey:boolean){
@@ -12,13 +12,16 @@ async function keyFile(p:string,privateKey:boolean){
  try{const s=await f.stat();if(!s.isFile()||s.size<1||s.size>8192||(privateKey&&((s.mode&0o077)!==0||(typeof process.getuid==='function'&&s.uid!==process.getuid()))))throw Error('key permissions');return await f.readFile('utf8')}finally{await f.close()}
 }
 async function main(){
- const journal={journalDir:path('HV_WITNESS_JOURNAL_DIR'),anchorPath:path('HV_WITNESS_ANCHOR_PATH')}
+ const journal={journalDir:path('HV_WITNESS_JOURNAL_DIR'),anchorPath:path('HV_WITNESS_ANCHOR_PATH'),receiptDir:path('HV_WITNESS_RECEIPT_DIR')}
  const checkpointKey=await keyFile(path('HV_WITNESS_CHECKPOINT_PUBLIC_KEY_PATH'),false),witnessKey=createPrivateKey(await keyFile(path('HV_WITNESS_SIGNING_KEY_PATH'),true))
  const w=createPublicKey(witnessKey),c=createPublicKey(checkpointKey)
  if(w.asymmetricKeyType!=='ed25519'||c.asymmetricKeyType!=='ed25519'||w.export({type:'spki',format:'der'}).equals(c.export({type:'spki',format:'der'})))throw Error('distinct witness required')
  const reviewerPublicKey=await keyFile(path('HV_WITNESS_REVIEWER_PUBLIC_KEY_PATH'),false)
- const keys={checkpointPublicKey:checkpointKey,reviewerPublicKey}
- const initial=await readWitnessJournal(journal,keys)
+ const anchorPublicKey=await keyFile(path('HV_WITNESS_ANCHOR_PUBLIC_KEY_PATH'),false)
+ const keys={checkpointPublicKey:checkpointKey,reviewerPublicKey,anchorPublicKey}
+ const allKeys=[checkpointKey,reviewerPublicKey,anchorPublicKey,w.export({type:'spki',format:'pem'}).toString()].map(k=>createPublicKey(k).export({type:'spki',format:'der'}).toString('base64'))
+ if(new Set(allKeys).size!==4)throw Error('four independent trust roles required')
+ const initial=await readAnchoredWitness(journal,keys)
  let pin:WitnessPin={sequence:initial.checkpoint.sequence,digest:initial.digest}
  // Serialize verification so concurrent requests cannot regress the process pin.
  let verification=Promise.resolve()
@@ -36,7 +39,7 @@ async function main(){
    const q=JSON.parse(Buffer.concat(chunks).toString('utf8'))
    if(typeof q.nonce!=='string'||! /^[0-9a-f]{64}$/.test(q.nonce)||Object.keys(q).length!==1){reply(400,{error:'invalid_request'});return}
    const read=verification.then(async()=>{
-    const head=await readWitnessJournal(journal,keys,Date.now(),pin)
+    const head=await readAnchoredWitness(journal,keys,Date.now(),pin)
     pin={sequence:head.checkpoint.sequence,digest:head.digest}
     return head
    })

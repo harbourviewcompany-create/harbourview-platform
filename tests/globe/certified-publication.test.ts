@@ -3,7 +3,7 @@ import {generateKeyPairSync,sign,createHash} from 'node:crypto'
 import {mkdtemp,mkdir,rm,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications,appendWitnessJournal,readWitnessJournal} from '@/lib/globe/certified-publication-server'
+import {certifyReviewedPublication,readCertifiedPublication,drainReviewedPublications,appendWitnessJournal,readWitnessJournal,advanceWitnessAnchor,readAnchoredWitness} from '@/lib/globe/certified-publication-server'
 const now=Date.parse('2026-12-15T00:00:00Z'),epoch='12345678-1234-1234-1234-123456789abc'
 const reviewer=generateKeyPairSync('ed25519'),signer=generateKeyPairSync('ed25519')
 const reviewerPublicKey=reviewer.publicKey.export({type:'spki',format:'pem'}).toString(),signingPrivateKey=signer.privateKey.export({type:'pkcs8',format:'pem'}).toString(),publicKey=signer.publicKey.export({type:'spki',format:'pem'}).toString()
@@ -97,5 +97,64 @@ describe('independent witness journal',()=>{
   await writeFile(journal.anchorPath,JSON.stringify({sequence:1,digest:'0'.repeat(64)}))
   await expect(appendWitnessJournal(journal,keys,entry,now)).rejects.toThrow(/genesis/)
   await expect(readWitnessJournal(journal,keys,now)).rejects.toThrow(/anchor/)
+ })
+})
+
+describe('independent anchor acknowledgments',()=>{
+ const anchorKey=generateKeyPairSync('ed25519')
+ const keys={checkpointPublicKey:publicKey,reviewerPublicKey,anchorPublicKey:anchorKey.publicKey.export({type:'spki',format:'pem'}).toString()}
+ const privateKey=anchorKey.privateKey.export({type:'pkcs8',format:'pem'}).toString()
+ const name=(seq:number)=>String(seq).padStart(16,'0')+'.json'
+ async function init(){
+  const journalDir=join(root,'journal'),anchorDir=join(root,'anchor'),receiptDir=join(root,'receipts')
+  for(const dir of [journalDir,anchorDir,receiptDir])await mkdir(dir)
+  const anchorStore={journalDir,anchorPath:join(anchorDir,'pin.json'),receiptDir}
+  const r=review();await certify(r)
+  const first=await readCertifiedPublication(store,publicKey,now)
+  const old=JSON.stringify({sequence:1,digest:first.digest})
+  await writeFile(anchorStore.anchorPath,old)
+  await appendWitnessJournal(anchorStore,keys,{record:await readFile(join(store.historyDir,name(1)),'utf8'),review:r},now)
+  const input={store:anchorStore,keys,anchorPrivateKey:privateKey}
+  return {anchorStore,input,first,old}
+ }
+ async function second(x:Awaited<ReturnType<typeof init>>){
+  const r=review(2,x.first.digest);await certify(r)
+  await appendWitnessJournal(x.anchorStore,keys,{record:await readFile(join(store.historyDir,name(2)),'utf8'),review:r},now)
+ }
+ it('requires signed explicit genesis and only serves acknowledged head',async()=>{
+  const x=await init()
+  await expect(readAnchoredWitness(x.anchorStore,keys,now)).rejects.toThrow(/acknowledged/)
+  await expect(advanceWitnessAnchor(x.input,now)).rejects.toThrow(/genesis/)
+  await advanceWitnessAnchor({...x.input,allowGenesis:true},now)
+  await second(x)
+  expect((await readAnchoredWitness(x.anchorStore,keys,now)).checkpoint.sequence).toBe(1)
+  expect((await advanceWitnessAnchor(x.input,now)).sequence).toBe(2)
+  expect((await readAnchoredWitness(x.anchorStore,keys,now)).checkpoint.sequence).toBe(2)
+  expect((await advanceWitnessAnchor(x.input,now)).sequence).toBe(2)
+ })
+ it('recovers a durable receipt before pointer advancement without rewriting it',async()=>{
+  const x=await init();await advanceWitnessAnchor({...x.input,allowGenesis:true},now);await second(x);await advanceWitnessAnchor(x.input,now)
+  const receipt=await readFile(join(x.anchorStore.receiptDir,name(2)),'utf8')
+  await writeFile(x.anchorStore.anchorPath,x.old)
+  await expect(readAnchoredWitness(x.anchorStore,keys,now)).rejects.toThrow(/acknowledged/)
+  expect((await advanceWitnessAnchor(x.input,now)).recovered).toBe(true)
+  expect(await readFile(join(x.anchorStore.receiptDir,name(2)),'utf8')).toBe(receipt)
+ })
+ it('rejects wrong signing key, tampered receipt and concurrent writer',async()=>{
+  const x=await init()
+  await expect(advanceWitnessAnchor({...x.input,anchorPrivateKey:signingPrivateKey,allowGenesis:true},now)).rejects.toThrow(/key mismatch/)
+  await advanceWitnessAnchor({...x.input,allowGenesis:true},now)
+  await mkdir(join(x.anchorStore.receiptDir,'.anchor-lock'))
+  await expect(advanceWitnessAnchor(x.input,now)).rejects.toThrow()
+  const p=join(x.anchorStore.receiptDir,name(1)),envelope=JSON.parse(await readFile(p,'utf8'));envelope.signature='AAAA';await writeFile(p,JSON.stringify(envelope))
+  await expect(readAnchoredWitness(x.anchorStore,keys,now)).rejects.toThrow(/signature/)
+ })
+ it('detects receipt removal below retained pointer and process pin',async()=>{
+  const x=await init();await advanceWitnessAnchor({...x.input,allowGenesis:true},now);await second(x)
+  const pin=await advanceWitnessAnchor(x.input,now)
+  await rm(join(x.anchorStore.receiptDir,name(2)))
+  await expect(readAnchoredWitness(x.anchorStore,keys,now)).rejects.toThrow(/acknowledged/)
+  await writeFile(x.anchorStore.anchorPath,x.old)
+  await expect(readAnchoredWitness(x.anchorStore,keys,now,pin)).rejects.toThrow(/rollback/)
  })
 })
