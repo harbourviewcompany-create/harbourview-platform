@@ -2,11 +2,11 @@
   "format": 1,
   "plannedMigrations": 1229,
   "checkpoint": {
-    "count": 1182,
-    "lastMigration": "20260923140000_signal_autonomy_columns_and_decision_log.sql",
-    "prefixSha256": "2379251408ef27121faa453b6d97146eac578aae7be8663007d127e8a2283e3e",
-    "verifiedCommit": "d2bfdc2cbb6215fc1ba842b0bab8d7e60833b9f1",
-    "verifiedRun": 49867140363,
-    "verifiedJob": 153667269910
+    "count": 1183,
+    "lastMigration": "20260923143000_harden_primary_evidence_br_co_ar_jm.sql",
+    "prefixSha256": "d9d9b8fcfde70c3815a05abb9e9d2aa38cd75aeb07bcff449fd3f43efd6bc74b",
+    "verifiedCommit": "41746e08d165d011bbe258fe18ee3c12c9b1d4bd",
+    "verifiedRun": 49882093882,
+    "verifiedJob": 153720142797
   }
 }

@@ -972,6 +972,29 @@ export function resolveReplayPatchTarget(file, moved) {
    return patches
  }
 
+
+ // Reviewed direct-evidence upserts; keep claim rows out of identity extraction.
+ const HV002_DIRECT_EVIDENCE_UPSERTS = [["20260923150000_primary_evidence_batch_pe_uy.sql","21cc7c5c2a2128ec4befd811ec2e54df88beb8d9",[["PE","primary-evidence-pe-20260923"]]],["20260923153000_primary_evidence_batch_cl_ec.sql","4bcd6abcf733ec33705270f949b194bb39e1d3d6",[["CL","primary-evidence-cl-20260923"],["EC","primary-evidence-ec-20260923"]]]]
+ export function planHV002DirectEvidenceCompatibility({migrationFiles,readFile}){
+   const patches=[]
+   for(const [file,hash,identities] of HV002_DIRECT_EVIDENCE_UPSERTS){
+     if(!migrationFiles.includes(file))continue
+     const raw=readFile(file)
+     if(gitBlobHash(raw)!==hash)throw Error('HV002 direct evidence source hash mismatch: '+file)
+     const sql=raw.toString('utf8')
+     const start=sql.indexOf('insert into public.regulatory_market_access_evidence\n')
+     const end=sql.indexOf('insert into public.regulatory_market_access_claims',start)
+     if(start<0||end<=start)throw Error('HV002 direct evidence statement boundary mismatch: '+file)
+     const anchor=sql.slice(start,end).trimEnd()
+     const found=[...anchor.matchAll(/^\('(primary-evidence-[^']+)','([A-Z]{2})','[^']+',/gm)].map(m=>[m[2],m[1]])
+     if(JSON.stringify(found)!==JSON.stringify(identities)||sql.split(anchor).length!==2||!anchor.endsWith('active=true;')||!anchor.includes('on conflict (evidence_key) do update'))throw Error('HV002 direct evidence shape mismatch: '+file)
+     const values=identities.map(([iso,key])=>"('"+iso+"','"+key+"')").join(',')
+     const prefix="do $hv002_direct_compat$\nbegin\n  if not exists (select 1 from pg_catalog.pg_index i join pg_catalog.pg_class x on x.oid=i.indexrelid where i.indrelid='public.regulatory_market_access_evidence'::regclass and x.relname='regulatory_market_access_evidence_one_active_direct' and i.indisunique and i.indisvalid and i.indisready and pg_catalog.pg_get_indexdef(i.indexrelid,1,true)='jurisdiction_iso2' and regexp_replace(pg_catalog.pg_get_expr(i.indpred,i.indrelid),'[()[:space:]]','','g')='active=trueANDparent_iso2ISNULL') then raise exception 'HV002 unexpected direct evidence index contract'; end if;\n  if exists (select 1 from public.regulatory_market_access_evidence e join (values "+values+") incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null or e.active is distinct from true) then raise exception 'HV002 incompatible incoming evidence identity'; end if;\nend\n$hv002_direct_compat$;\nupdate public.regulatory_market_access_evidence e set active=false from (values "+values+") incoming(iso,evidence_key) where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null and e.active=true and e.evidence_key<>incoming.evidence_key;\n"
+     patches.push({file,anchor,replacement:prefix+anchor})
+   }
+   return patches
+ }
+
 export function planReplayContentPatches({ migrationFiles }) {
   const fileSet = new Set(migrationFiles)
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
@@ -1242,7 +1265,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   if (migrationFiles.includes('20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql'))) !== 'ec71b573270c0493109d268135c633b44a8b1281') throw new Error('HV002 adjudication tranche 2 source hash mismatch')
   if (migrationFiles.includes('20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'))) !== '4559c38527b85c9e34280a065ec798f53b4a885c') throw new Error('HV002 adjudication tranche 3 source hash mismatch')
   if (migrationFiles.includes('20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'))) !== 'a7c5a760947ef3085625ccfdff741e267609b2e0') throw new Error('HV002 seven-jurisdiction source registry source hash mismatch')
-  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002DirectEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })

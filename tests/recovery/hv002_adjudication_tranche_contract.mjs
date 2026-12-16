@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -288,4 +288,46 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify_path$;
  rollback;
  \echo HV002_PATHWAY_COMPATIBILITY_CONTRACT=PASS
+ `)
+
+ // Native catalog-aware regression with the exact historical unique-index definition.
+ const directFiles=["20260923150000_primary_evidence_batch_pe_uy.sql","20260923153000_primary_evidence_batch_cl_ec.sql"]
+ const directPatches=planHV002DirectEvidenceCompatibility({migrationFiles:directFiles,readFile:readSuffix})
+ if(directPatches.length!==2)throw Error('direct evidence coverage mismatch')
+ const directSchema=f=>f.replaceAll('public.regulatory_market_access_evidence','hv002_direct_fixture.evidence')
+ const indexFile='20260831130500_market_access_evidence_uniqueness.sql'
+ const indexRaw=readSuffix(indexFile)
+ if(createHash('sha1').update('blob '+indexRaw.length+'\0').update(indexRaw).digest('hex')!=='39f8eee1ee8884c4aa9950374b084b24a10b00c3')throw Error('historical index source changed')
+ const indexDDL=indexRaw.toString('utf8').match(/create unique index if not exists regulatory_market_access_evidence_one_active_direct[\s\S]*?;/)
+ if(!indexDDL)throw Error('historical index missing')
+ const directSQL=directPatches.map(p=>directSchema(p.replacement)).join('\n')
+ const directOld=directSchema(directPatches[0].anchor)
+ console.log(String.raw`
+ begin;
+ create schema hv002_direct_fixture;
+ create table hv002_direct_fixture.evidence(evidence_key text primary key,jurisdiction_iso2 text not null,tier text,rationale text,authority_name text,authority_url text,source_effective_date date,verified_at timestamptz,expires_at timestamptz,active boolean,parent_iso2 text);
+ `+directSchema(indexDDL[0])+String.raw`
+ insert into hv002_direct_fixture.evidence(evidence_key,jurisdiction_iso2,active,parent_iso2)
+ values ('old-pe','PE',true,null),('old-cl','CL',true,null),('old-ec','EC',true,null),('inherited','PE',true,'ZZ'),('unrelated','UY',true,null);
+ do $negative_direct$
+ begin
+   begin
+     execute $original$`+directOld+String.raw`$original$;
+     raise exception 'original unique violation not reproduced';
+   exception when unique_violation then null; end;
+   if (select count(*) from hv002_direct_fixture.evidence where active)<>5 then raise exception 'failed insert changed history'; end if;
+ end
+ $negative_direct$;
+ `+directSQL+'\n'+directSQL+String.raw`
+ do $verify_direct$
+ begin
+   if (select count(*) from hv002_direct_fixture.evidence)<>8
+   or (select count(*) from hv002_direct_fixture.evidence where evidence_key like 'old-%' and not active)<>3
+   or (select count(*) from hv002_direct_fixture.evidence where evidence_key like 'primary-evidence-%' and active and parent_iso2 is null)<>3
+   or (select count(*) from hv002_direct_fixture.evidence where evidence_key in ('inherited','unrelated') and active)<>2
+   then raise exception 'direct evidence preservation or idempotency failed'; end if;
+ end
+ $verify_direct$;
+ rollback;
+ \echo HV002_DIRECT_EVIDENCE_COMPATIBILITY=PASS
  `)
