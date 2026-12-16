@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -202,7 +202,11 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  const extFiles=["20260923134500_primary_pathway_depth_ar_jm.sql","20260923143000_harden_primary_evidence_br_co_ar_jm.sql","20260923150000_primary_evidence_batch_pe_uy.sql"]
  const extPatches=planHV002ExtendedTaxonomy({migrationFiles:extFiles,readFile:readSuffix})
  if(extPatches.length!==5)throw Error('extended source coverage mismatch')
- const extSql=extPatches.map(p=>p.replacement.replaceAll('public.source_registry','hv002_ext_fixture.source_registry')).join('\n')
+ const supplementalFiles=["20260923143000_harden_primary_evidence_br_co_ar_jm.sql","20260923150000_primary_evidence_batch_pe_uy.sql","20260923153000_primary_evidence_batch_cl_ec.sql"]
+ const supplementalPatches=planHV002SupplementalCompatibility({migrationFiles:supplementalFiles,readFile:readSuffix})
+ const supplementalRegistry=supplementalPatches.filter(p=>p.anchor.startsWith('insert into public.source_registry'))
+ if(supplementalRegistry.length!==4||supplementalPatches.length!==5)throw Error('supplemental compatibility coverage mismatch')
+ const extSql=[...extPatches,...supplementalRegistry].map(p=>p.replacement.replaceAll('public.source_registry','hv002_ext_fixture.source_registry')).join('\n')
  console.log(String.raw`
  begin;
  create schema hv002_ext_fixture;
@@ -210,7 +214,9 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  `+extSql+'\n'+extSql+String.raw`
  do $verify_ext$
  begin
-   if (select count(*) from hv002_ext_fixture.source_registry)<>5
+   if (select count(*) from hv002_ext_fixture.source_registry)<>9
+   or (select count(*) from hv002_ext_fixture.source_registry where regulator_class='other' and metadata->>'historical_regulator_class'='executive_legal')<>1
+   or (select count(*) from hv002_ext_fixture.source_registry where regulator_class='health_authority' and metadata->>'historical_regulator_class'='medicines_regulator')<>3
    or (select count(*) from hv002_ext_fixture.source_registry where regulator_class='drug_control_authority' and metadata->>'historical_regulator_class'='cannabis_regulator' and verification_notes like '[Historical regulator_class: cannabis_regulator]%')<>5
    then raise exception 'extended taxonomy contract failed'; end if;
  end
@@ -241,7 +247,11 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
    statement(citeDDLSql,'create or replace function public.reg_require_primary_source()','end $$;'),
    statement(citeDDLSql,'create trigger trg_reg_pathways_require_source',';')
  ].join('\n').replaceAll('public.','hv002_path_fixture.')
- const pathSql=pathPatches.map(p=>p.replacement.replaceAll('public.','hv002_path_fixture.')).join('\n')
+ const hardeningSource=readSuffix(supplementalFiles[0]).toString('utf8')
+ const hardeningPath=hardeningSource.match(/update public\.regulatory_pathways\nset name='Licensed horticultural hemp production and trade'[\s\S]*?where iso_alpha2='AR' and slug='depth-v1-ar-medical-cannabis';/)
+ const hardeningPatch=supplementalPatches.find(p=>p.anchor.startsWith("pathway_type='licensed_market'"))
+ if(!hardeningPath||!hardeningPatch||hardeningPath[0].split(hardeningPatch.anchor).length!==2)throw Error('hardening pathway fixture scope mismatch')
+ const pathSql=[...pathPatches.map(p=>p.replacement),hardeningPath[0].replace(hardeningPatch.anchor,()=>hardeningPatch.replacement)].map(s=>s.replaceAll('public.','hv002_path_fixture.')).join('\n')
  const originalCountry=pathPatches[0].anchor.split(';\n')[0].replaceAll('public.','hv002_path_fixture.')
  console.log(String.raw`
  begin;
@@ -269,6 +279,7 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
    or (select count(*) from hv002_path_fixture.regulatory_pathways where verification='verified')<>9
    or (select count(*) from hv002_path_fixture.regulatory_citations)<>9
    or exists(select 1 from hv002_path_fixture.regulatory_pathways p join hv002_path_fixture.countries c on c.id=p.country_id where c.iso_alpha2<>p.iso_alpha2)
+   or not exists(select 1 from hv002_path_fixture.regulatory_pathways where slug='depth-v1-ar-medical-cannabis' and pathway_type='domestic_authorization' and name='Licensed horticultural hemp production and trade')
    or not exists(select 1 from hv002_path_fixture.regulatory_pathways where slug='depth-v1-jm-medical-therapeutic' and pathway_type='medical_access_program')
    or not exists(select 1 from hv002_path_fixture.regulatory_pathways where slug='depth-v1-uy-adult-use-cultivation' and pathway_type='adult_use_commercial')
    or not exists(select 1 from hv002_path_fixture.regulatory_pathways where slug='depth-v1-ec-nonpsychoactive-cannabis-products' and pathway_type='low_thc_consumer')

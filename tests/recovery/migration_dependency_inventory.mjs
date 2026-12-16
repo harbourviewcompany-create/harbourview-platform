@@ -98,7 +98,7 @@ function suffixCandidates(report,names,count){
 // Candidate signatures are deliberately conservative lexical indicators, not SQL validity claims.
 function compatibilityCandidates(sql){
   const flags=[]
-  if(/insert\s+into\s+public\.source_registry\b/i.test(sql)&&/'(?:national_drug_authority|health_ministry|health_regulator|executive_government|justice_legislation|cannabis_regulator|government)'/i.test(sql))flags.push('taxonomy_review')
+  if(/insert\s+into\s+public\.source_registry\b/i.test(sql)&&/'(?:national_drug_authority|health_ministry|health_regulator|executive_government|justice_legislation|cannabis_regulator|executive_legal|medicines_regulator|government)'/i.test(sql))flags.push('taxonomy_review')
   if(/insert\s+into\s+public\.regulatory_market_access_evidence\b/i.test(sql))flags.push('active_evidence_identity_review')
   if(/insert\s+into\s+public\.regulatory_citations\b/i.test(sql)&&/\be\.id\b/i.test(sql))flags.push('citation_identity_review')
   if(/\b(?:security\s+definer|grant\s+|revoke\s+|row\s+level\s+security)\b/i.test(sql))flags.push('authorization_review')
