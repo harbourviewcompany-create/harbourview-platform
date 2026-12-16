@@ -50,3 +50,51 @@ rollback;
 \echo HV002_ADJUDICATION_TRANCHE_CONTRACT=PASS
 `;
 console.log(setup+corrected+'\n'+corrected+'\n'+verify)
+
+ // Seven-jurisdiction source registry historical taxonomy contract.
+ const batchFile="20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql"
+ const batchRaw=fs.readFileSync(path.join(root,'supabase/migrations',batchFile))
+ if(createHash('sha1').update('blob '+batchRaw.length+'\0').update(batchRaw).digest('hex')!=='a7c5a760947ef3085625ccfdff741e267609b2e0')throw Error('seven-jurisdiction source hash changed')
+ const batchSource=batchRaw.toString('utf8')
+ const [batchPatch]=planReplayContentPatches({migrationFiles:[batchFile]})
+ if(!batchPatch||batchSource.split(batchPatch.anchor).length!==2)throw Error('missing exact source registry overlay')
+ const sourceRemap=s=>s.replaceAll('public.source_registry','hv002_taxonomy_fixture.source_registry')
+ const before=sourceRemap(batchPatch.anchor)
+ const after=sourceRemap(batchPatch.replacement)
+ console.log(String.raw`
+ begin;
+ create schema hv002_taxonomy_fixture;
+ create table hv002_taxonomy_fixture.source_registry(
+ source_name text,source_url text primary key,jurisdiction text,country text,iso text,region text,language text,adapter text,crawl_cadence text,relevance_status text,
+ jurisdiction_code text,tier integer,requires_auth boolean,source_type text,crawl_allowed boolean,
+ regulator_class text check(regulator_class in ('health_authority','drug_control_authority','official_gazette','legislature','customs_import_export','procurement','medicine_license_registry','other')) default 'other',
+ notes text,is_active boolean default true,updated_at timestamptz default now());
+ insert into hv002_taxonomy_fixture.source_registry(source_url,regulator_class,notes) values ('fixture-unrelated','legislature','retain');
+ do $negative$
+ begin
+   begin
+     execute $historical$`+before+String.raw`$historical$;
+     raise exception 'original taxonomy violation not reproduced';
+   exception when check_violation then null; end;
+   if (select count(*) from hv002_taxonomy_fixture.source_registry)<>1 then raise exception 'failed statement was not atomic'; end if;
+ end
+ $negative$;
+ `+after+'\n'+after+String.raw`
+ do $verify$
+ begin
+   if (select count(*) from hv002_taxonomy_fixture.source_registry)<>8
+   or (select count(*) from hv002_taxonomy_fixture.source_registry where regulator_class='drug_control_authority' and iso in ('PH','PY','QA') and notes like '[Historical regulator_class: national_drug_authority]%')<>3
+   or (select count(*) from hv002_taxonomy_fixture.source_registry where regulator_class='health_authority' and iso='PS' and notes like '[Historical regulator_class: health_ministry]%')<>1
+   or (select count(*) from hv002_taxonomy_fixture.source_registry where regulator_class='health_authority' and iso in ('RW','SA') and notes like '[Historical regulator_class: health_regulator]%')<>2
+   or (select count(*) from hv002_taxonomy_fixture.source_registry where regulator_class='other' and iso='SC' and notes like '[Historical regulator_class: executive_government]%')<>1
+   or not exists(select 1 from hv002_taxonomy_fixture.source_registry where source_url='fixture-unrelated' and regulator_class='legislature' and notes='retain') then raise exception 'taxonomy mapping, provenance or idempotency failed'; end if;
+   begin
+     update hv002_taxonomy_fixture.source_registry set regulator_class='unrecognized' where iso='PH';
+     raise exception 'unknown classification accepted';
+   exception when check_violation then null; end;
+   if not exists(select 1 from hv002_taxonomy_fixture.source_registry where iso='PH' and regulator_class='drug_control_authority') then raise exception 'rejection changed data'; end if;
+ end
+ $verify$;
+ rollback;
+ \echo HV002_SOURCE_TAXONOMY_CONTRACT=PASS
+ `)
