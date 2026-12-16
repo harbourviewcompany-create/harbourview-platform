@@ -2,11 +2,11 @@
   "format": 1,
   "plannedMigrations": 1229,
   "checkpoint": {
-    "count": 1170,
-    "lastMigration": "20260923083000_primary_om_law67_2026_enrichment.sql",
-    "prefixSha256": "4a7c0883b630fa135b25c952859248c8b0586235c687361037a332571677dac8",
-    "verifiedCommit": "67cb1ecdbcb4de7cc77758fbe1d9744e022d81eb",
-    "verifiedRun": 49601650608,
-    "verifiedJob": 152746310397
+    "count": 1171,
+    "lastMigration": "20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql",
+    "prefixSha256": "d6c447e803cd58b60845ce459194cdc03de52a6d6b9df55009377f8259166f96",
+    "verifiedCommit": "565259848af17a407b011a2ea19a6a4e1c3e435c",
+    "verifiedRun": 49863048355,
+    "verifiedJob": 153652734655
   }
 }

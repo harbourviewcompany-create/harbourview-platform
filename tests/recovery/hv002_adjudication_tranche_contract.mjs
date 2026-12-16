@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -151,4 +151,49 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify$;
  rollback;
  \echo HV002_SEVEN_JURISDICTION_EVIDENCE_CONTRACT=PASS
+ `)
+
+ // Exercise reviewed suffix batches against the actual text-key citation model.
+ const suffixFiles=["20260923101500_primary_evidence_batch_sg_za.sql","20260923103000_primary_evidence_batch_sg_za_citations.sql","20260923110000_primary_evidence_batch_th_jp_nz.sql","20260923113000_primary_evidence_batch_au_ma_ls.sql"]
+ const readSuffix=f=>fs.readFileSync(path.join(root,'supabase/migrations',f))
+ const suffixPatches=planHV002BatchCompatibility({migrationFiles:suffixFiles,readFile:readSuffix})
+ if(suffixPatches.length!==11)throw Error('unexpected suffix compatibility patch count')
+ let rejected=false
+ try {planHV002BatchCompatibility({migrationFiles:suffixFiles,readFile:f=>Buffer.concat([readSuffix(f),Buffer.from('changed')])})}catch(e){if(!String(e).includes('source hash mismatch'))throw e;rejected=true}
+ if(!rejected)throw Error('modified historical source accepted')
+ const suffixSql=suffixFiles.map(f=>{
+   let sql=readSuffix(f).toString('utf8')
+   for(const p of suffixPatches.filter(p=>p.file===f)){
+     if(sql.split(p.anchor).length!==2)throw Error('suffix fixture anchor mismatch')
+     sql=sql.replace(p.anchor,()=>p.replacement)
+   }
+   return sql.replaceAll('public.source_registry','hv002_suffix_fixture.source_registry').replaceAll('public.regulatory_market_access_evidence','hv002_suffix_fixture.evidence').replaceAll('hv002_recovery_provenance','hv002_suffix_provenance')
+ }).join('\n')
+ console.log(String.raw`
+ begin;
+ create schema hv002_suffix_fixture;
+ create table hv002_suffix_fixture.source_registry(
+ source_name text,source_url text primary key,jurisdiction text,country text,iso text,region text,language text,adapter text,crawl_cadence text,relevance_status text,
+ jurisdiction_code text,tier integer,requires_auth boolean,source_type text,crawl_allowed boolean,
+ regulator_class text check(regulator_class in ('health_authority','drug_control_authority','official_gazette','legislature','customs_import_export','procurement','medicine_license_registry','other')) default 'other',
+ notes text,is_active boolean default true,updated_at timestamptz default now());
+ create table hv002_suffix_fixture.evidence(evidence_key text primary key,jurisdiction_iso2 text,tier text,rationale text,authority_name text,authority_url text,source_effective_date date,verified_at timestamptz,expires_at timestamptz,active boolean,parent_iso2 text);
+ create unique index on hv002_suffix_fixture.evidence(jurisdiction_iso2) where active=true and parent_iso2 is null;
+ insert into hv002_suffix_fixture.evidence(evidence_key,jurisdiction_iso2,active)
+ select 'old-'||iso,iso,true from unnest(array['SG','ZA','TH','JP','NZ','AU','MA','LS']) iso;
+ insert into hv002_suffix_fixture.evidence(evidence_key,jurisdiction_iso2,active,authority_url,rationale) values ('primary-evidence-rw-fda-medical-cannabis-20260923','RW',true,'https://fixture.invalid/rw','fixture');
+ `+suffixSql+'\n'+suffixSql+String.raw`
+ do $verify_suffix$
+ begin
+   if (select count(*) from hv002_suffix_fixture.source_registry)<>15
+   or (select count(*) from hv002_suffix_fixture.source_registry where notes like '[Historical regulator_class:%')<>15
+   or (select count(*) from hv002_suffix_fixture.evidence where evidence_key like 'old-%' and not active)<>8
+   or (select count(*) from hv002_suffix_fixture.evidence where evidence_key like 'primary-evidence-%' and active)<>9
+   or (select count(*) from hv002_suffix_provenance.market_access_citations)<>9
+   or has_table_privilege('anon','hv002_suffix_provenance.market_access_citations','SELECT')
+   then raise exception 'suffix compatibility contract failed'; end if;
+ end
+ $verify_suffix$;
+ rollback;
+ \echo HV002_BATCH_COMPATIBILITY_CONTRACT=PASS
  `)

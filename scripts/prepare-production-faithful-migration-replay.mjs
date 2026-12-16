@@ -837,6 +837,57 @@ export function resolveReplayPatchTarget(file, moved) {
   }
 }
 
+
+ // Explicit reviewed suffix manifest: never auto-repair unknown source bodies.
+ const HV002_COMPATIBILITY_BATCHES = [["20260923101500_primary_evidence_batch_sg_za.sql","422d0d503afb912672042dfd010bb6c5a452c5bb",4,["SG","ZA"],1],["20260923103000_primary_evidence_batch_sg_za_citations.sql","d9ecc64c785f52f59ae1e192675b65a9364cb8c9",0,[],2],["20260923110000_primary_evidence_batch_th_jp_nz.sql","6c572540a17040c792511ab8d587ede0f5c85f38",5,["TH","JP","NZ"],1],["20260923113000_primary_evidence_batch_au_ma_ls.sql","17cea6f42129c6b7420437367309afe50628966b",6,["AU","MA","LS"],1]]
+ export function planHV002BatchCompatibility({migrationFiles,readFile}) {
+   const patches=[]
+   const mapping={national_drug_authority:'drug_control_authority',health_ministry:'health_authority',health_regulator:'health_authority',executive_government:'other',justice_legislation:'legislature',cannabis_regulator:'drug_control_authority',government:'other'}
+   const priorCitation=REPLAY_CONTENT_PATCHES.find(p=>p.file==='20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'&&p.anchor.startsWith('insert into public.regulatory_citations'))
+   if(!priorCitation)throw Error('HV002 missing prior provenance contract')
+   const ddl=priorCitation.replacement.slice(0,priorCitation.replacement.indexOf('insert into hv002_recovery_provenance.market_access_citations'))
+   if(!ddl.includes('references public.regulatory_market_access_evidence(evidence_key)'))throw Error('HV002 provenance contract mismatch')
+   for(const [file,hash,sourceCount,isos,citationCount] of HV002_COMPATIBILITY_BATCHES){
+     if(!migrationFiles.includes(file))continue
+     const raw=readFile(file)
+     if(gitBlobHash(raw)!==hash)throw Error('HV002 batch source hash mismatch: '+file)
+     const sql=raw.toString('utf8')
+     const add=(anchor,replacement)=>{
+       if(!anchor||sql.split(anchor).length!==2||anchor===replacement)throw Error('HV002 batch unique anchor mismatch: '+file)
+       patches.push({file,anchor,replacement})
+     }
+     if(sourceCount){
+       const registry=sql.match(/insert into public\.source_registry[\s\S]*?updated_at=now\(\);/)
+       if(!registry)throw Error('HV002 missing registry statement: '+file)
+       let count=0
+       const normalized=registry[0].replace(/,true,'([a-z_]+)','/g,(_,v)=>{
+         if(!Object.hasOwn(mapping,v))throw Error('HV002 unknown regulator class: '+v)
+         count++
+         return ",true,'"+mapping[v]+"','[Historical regulator_class: "+v+"] "
+       })
+       if(count!==sourceCount)throw Error('HV002 registry count mismatch: '+file)
+       add(registry[0],normalized)
+     }
+     const keys=[...sql.matchAll(/^\('(primary-evidence-[^']+)','([A-Z]{2})','[^']+',/gm)].map(m=>[m[2],m[1]])
+     if(keys.map(k=>k[0]).join(',')!==isos.join(','))throw Error('HV002 batch identity mismatch: '+file)
+     if(keys.length){
+       const values=keys.map(k=>"('"+k[0]+"','"+k[1]+"')").join(',')
+       const anchor='insert into public.regulatory_market_access_evidence\n(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)'
+       const sqlPrefix="do $hv002_batch_compat$\nbegin\n  if exists (select 1 from public.regulatory_market_access_evidence e join (values "+values+") incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null or e.active is distinct from true) then raise exception 'HV002 incompatible incoming evidence identity'; end if;\nend\n$hv002_batch_compat$;\nupdate public.regulatory_market_access_evidence e set active=false from (values "+values+") incoming(iso,evidence_key) where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null and e.active=true and e.evidence_key<>incoming.evidence_key;\n"
+       add(anchor,sqlPrefix+anchor)
+     }
+     const citations=[...sql.matchAll(/insert into public\.regulatory_citations\n[\s\S]*?;/g)].map(m=>m[0])
+     if(citations.length!==citationCount)throw Error('HV002 citation count mismatch: '+file)
+     for(const citation of citations){
+       if(!citation.includes("'regulatory_market_access_evidence'")||!citation.includes("'official'")||[...citation.matchAll(/\be\.id\b/g)].length!==2)throw Error('HV002 unexpected citation identity: '+file)
+       const rewritten=citation.replaceAll('public.regulatory_citations','hv002_recovery_provenance.market_access_citations').replace('entity_type,entity_id','entity_type,evidence_key').replace(/\b(?:r|rc)\.entity_id\b/g,m=>m.replace('entity_id','evidence_key')).replaceAll('e.id','e.evidence_key')
+       if(rewritten.includes('entity_id')||rewritten.includes('e.id'))throw Error('HV002 incomplete citation translation: '+file)
+       add(citation,ddl+rewritten)
+     }
+   }
+   return patches
+ }
+
 export function planReplayContentPatches({ migrationFiles }) {
   const fileSet = new Set(migrationFiles)
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
@@ -1107,7 +1158,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   if (migrationFiles.includes('20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql'))) !== 'ec71b573270c0493109d268135c633b44a8b1281') throw new Error('HV002 adjudication tranche 2 source hash mismatch')
   if (migrationFiles.includes('20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'))) !== '4559c38527b85c9e34280a065ec798f53b4a885c') throw new Error('HV002 adjudication tranche 3 source hash mismatch')
   if (migrationFiles.includes('20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'))) !== 'a7c5a760947ef3085625ccfdff741e267609b2e0') throw new Error('HV002 seven-jurisdiction source registry source hash mismatch')
-  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
