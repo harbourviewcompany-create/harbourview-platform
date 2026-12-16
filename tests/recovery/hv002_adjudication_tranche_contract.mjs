@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -217,4 +217,64 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify_ext$;
  rollback;
  \echo HV002_EXTENDED_TAXONOMY_CONTRACT=PASS
+ `)
+
+ // Native fixture uses exact historical enum/table/guard definitions, with isolated schema names.
+ const pathwayFiles=["20260923131500_primary_pathway_depth_br_co.sql","20260923134500_primary_pathway_depth_ar_jm.sql","20260923150000_primary_evidence_batch_pe_uy.sql","20260923153000_primary_evidence_batch_cl_ec.sql"]
+ const pathPatches=planHV002PathwayCompatibility({migrationFiles:pathwayFiles,readFile:readSuffix})
+ if(pathPatches.length!==4)throw Error('pathway coverage mismatch')
+ const pathDDLFile='20260702033107_regulatory_product_format_matrix.sql'
+ const citeDDLFile='20260702153215_regulatory_enrichment_schema.sql'
+ const pathDDLSql=readSuffix(pathDDLFile).toString('utf8')
+ const citeDDLSql=readSuffix(citeDDLFile).toString('utf8')
+ const statement=(sql,start,end)=>{
+   const a=sql.indexOf(start),b=sql.indexOf(end,a)
+   if(a<0||b<=a)throw Error('historical fixture DDL missing: '+start)
+   return sql.slice(a,b+end.length)
+ }
+ const schemaSql=[
+   statement(pathDDLSql,'create type public.reg_pathway_type as enum (',');'),
+   statement(pathDDLSql,'create type public.reg_verification_status as enum (',');'),
+   statement(pathDDLSql,'create table public.regulatory_pathways (','\n);'),
+   statement(citeDDLSql,'create type public.reg_source_type as enum (',');'),
+   statement(citeDDLSql,'create table public.regulatory_citations (','\n);'),
+   statement(citeDDLSql,'create or replace function public.reg_require_primary_source()','end $$;'),
+   statement(citeDDLSql,'create trigger trg_reg_pathways_require_source',';')
+ ].join('\n').replaceAll('public.','hv002_path_fixture.')
+ const pathSql=pathPatches.map(p=>p.replacement.replaceAll('public.','hv002_path_fixture.')).join('\n')
+ const originalCountry=pathPatches[0].anchor.split(';\n')[0].replaceAll('public.','hv002_path_fixture.')
+ console.log(String.raw`
+ begin;
+ create schema hv002_path_fixture;
+ create table hv002_path_fixture.countries(id uuid primary key default gen_random_uuid(),iso_alpha2 text unique not null);
+ insert into hv002_path_fixture.countries(iso_alpha2) select unnest(array['BR','CO','AR','JM','PE','UY','CL','EC']);
+ `+schemaSql+'\n'+String.raw`
+ do $negative_path$
+ begin
+   begin
+     execute $old$`+originalCountry+String.raw`$old$;
+     raise exception 'historical country identifier error not reproduced';
+   exception when undefined_column then null; end;
+   begin
+     insert into hv002_path_fixture.regulatory_pathways(country_id,iso_alpha2,slug,name,pathway_type,verification)
+     select id,'BR','uncited-negative','uncited','domestic_authorization','verified' from hv002_path_fixture.countries where iso_alpha2='BR';
+     raise exception 'uncited verification accepted';
+   exception when check_violation then null; end;
+ end
+ $negative_path$;
+ `+pathSql+'\n'+pathSql+String.raw`
+ do $verify_path$
+ begin
+   if (select count(*) from hv002_path_fixture.regulatory_pathways)<>9
+   or (select count(*) from hv002_path_fixture.regulatory_pathways where verification='verified')<>9
+   or (select count(*) from hv002_path_fixture.regulatory_citations)<>9
+   or exists(select 1 from hv002_path_fixture.regulatory_pathways p join hv002_path_fixture.countries c on c.id=p.country_id where c.iso_alpha2<>p.iso_alpha2)
+   or not exists(select 1 from hv002_path_fixture.regulatory_pathways where slug='depth-v1-jm-medical-therapeutic' and pathway_type='medical_access_program')
+   or not exists(select 1 from hv002_path_fixture.regulatory_pathways where slug='depth-v1-uy-adult-use-cultivation' and pathway_type='adult_use_commercial')
+   or not exists(select 1 from hv002_path_fixture.regulatory_pathways where slug='depth-v1-ec-nonpsychoactive-cannabis-products' and pathway_type='low_thc_consumer')
+   then raise exception 'pathway compatibility contract failed'; end if;
+ end
+ $verify_path$;
+ rollback;
+ \echo HV002_PATHWAY_COMPATIBILITY_CONTRACT=PASS
  `)

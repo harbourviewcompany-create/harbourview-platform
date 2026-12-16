@@ -915,6 +915,33 @@ export function resolveReplayPatchTarget(file, moved) {
    return patches
  }
 
+
+ // Source-pinned historical pathway compatibility. Never broaden the public enums or bypass citation gates.
+ const HV002_PATHWAY_COMPATIBILITY = [["20260923131500_primary_pathway_depth_br_co.sql","0fb760e7a8991464426bf6d1ecfa7c1f2518c9e7",["BR","CO"],["depth-v1-br-medicinal-pharmaceutical","depth-v1-co-medical-scientific"],1,2,"",0],["20260923134500_primary_pathway_depth_ar_jm.sql","b859e4e4c6dba47ead8c83e306ee0f4c8716379b",["AR","JM"],["depth-v1-ar-medical-cannabis","depth-v1-jm-medical-therapeutic"],2,2,"medical_access_program",1],["20260923150000_primary_evidence_batch_pe_uy.sql","21cc7c5c2a2128ec4befd811ec2e54df88beb8d9",["PE","UY","UY"],["depth-v1-pe-medical-therapeutic","depth-v1-uy-medicinal-research","depth-v1-uy-adult-use-cultivation"],0,0,"adult_use_commercial",1],["20260923153000_primary_evidence_batch_cl_ec.sql","4bcd6abcf733ec33705270f949b194bb39e1d3d6",["CL","EC"],["depth-v1-cl-controlled-medical-cannabis","depth-v1-ec-nonpsychoactive-cannabis-products"],0,0,"low_thc_consumer",2]]
+ export function planHV002PathwayCompatibility({migrationFiles,readFile}){
+   const patches=[]
+   for(const [file,hash,isos,slugs,regulationCount,earlyVerifyCount,marketType,marketCount] of HV002_PATHWAY_COMPATIBILITY){
+     if(!migrationFiles.includes(file))continue
+     const raw=readFile(file)
+     if(gitBlobHash(raw)!==hash)throw Error('HV002 pathway source hash mismatch: '+file)
+     const sql=raw.toString('utf8')
+     const start=sql.indexOf('insert into public.regulatory_pathways')
+     const calendar=sql.indexOf('insert into public.regulatory_calendar',start)
+     const coverage=sql.indexOf('update public.jurisdiction_dimension_coverage',start)
+     const end=calendar<0?coverage:Math.min(calendar,coverage<0?calendar:coverage)
+     if(start<0||end<=start)throw Error('HV002 pathway statement boundary mismatch: '+file)
+     const anchor=sql.slice(start,end).trimEnd()
+     const found=[...anchor.matchAll(/select c\.id,'([A-Z]{2})','([^']+)'/g)].map(m=>[m[1],m[2]])
+     if(JSON.stringify(found)!==JSON.stringify(isos.map((iso,i)=>[iso,slugs[i]]))||[...anchor.matchAll(/\bc\.iso2\b/g)].length!==isos.length||[...anchor.matchAll(/'regulation'/g)].length!==regulationCount||[...anchor.matchAll(/verification='verified',last_verified_at=now\(\);/g)].length!==earlyVerifyCount||[...anchor.matchAll(/'licensed_market'/g)].length!==marketCount||sql.split(anchor).length!==2)throw Error('HV002 pathway statement shape mismatch: '+file)
+     const pairs=isos.map((iso,i)=>"('"+iso+"','"+slugs[i]+"')").join(',')
+     const guard="do $hv002_pathway_identity$\nbegin\n  if exists (select 1 from (values "+pairs+") incoming(iso,slug) where (select count(*) from public.countries c where c.iso_alpha2=incoming.iso)<>1) then raise exception 'HV002 missing or ambiguous country identity'; end if;\n  if exists (select 1 from (values "+pairs+") incoming(iso,slug) join public.regulatory_pathways p on p.slug=incoming.slug join public.countries c on c.iso_alpha2=incoming.iso where p.country_id is distinct from c.id or p.iso_alpha2 is distinct from incoming.iso) then raise exception 'HV002 mismatched existing pathway identity'; end if;\nend\n$hv002_pathway_identity$;\n"
+     let replacement=anchor.replaceAll('c.iso2','c.iso_alpha2').replaceAll("'regulation'","'regulator'").replaceAll("verification='verified',last_verified_at=now();","verification='needs_review',last_verified_at=now();")
+     if(marketCount)replacement=replacement.replaceAll("'licensed_market'","'"+marketType+"'")
+     patches.push({file,anchor,replacement:guard+replacement})
+   }
+   return patches
+ }
+
 export function planReplayContentPatches({ migrationFiles }) {
   const fileSet = new Set(migrationFiles)
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
@@ -1185,7 +1212,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   if (migrationFiles.includes('20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql'))) !== 'ec71b573270c0493109d268135c633b44a8b1281') throw new Error('HV002 adjudication tranche 2 source hash mismatch')
   if (migrationFiles.includes('20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'))) !== '4559c38527b85c9e34280a065ec798f53b4a885c') throw new Error('HV002 adjudication tranche 3 source hash mismatch')
   if (migrationFiles.includes('20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'))) !== 'a7c5a760947ef3085625ccfdff741e267609b2e0') throw new Error('HV002 seven-jurisdiction source registry source hash mismatch')
-  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
