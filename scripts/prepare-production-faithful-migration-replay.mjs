@@ -888,6 +888,33 @@ export function resolveReplayPatchTarget(file, moved) {
    return patches
  }
 
+
+ // Reviewed extended taxonomy statements; the historical notes and metadata remain intact.
+ const HV002_EXTENDED_TAXONOMY = [["20260923134500_primary_pathway_depth_ar_jm.sql","b859e4e4c6dba47ead8c83e306ee0f4c8716379b",2,4],["20260923143000_harden_primary_evidence_br_co_ar_jm.sql","a5a41b33dbdd6cc346b108d1ac4d639f8789cdaa",1,1],["20260923150000_primary_evidence_batch_pe_uy.sql","21cc7c5c2a2128ec4befd811ec2e54df88beb8d9",2,2]]
+ export function planHV002ExtendedTaxonomy({migrationFiles,readFile}) {
+   const patches=[]
+   for(const [file,hash,statements,count] of HV002_EXTENDED_TAXONOMY){
+     if(!migrationFiles.includes(file))continue
+     const raw=readFile(file)
+     if(gitBlobHash(raw)!==hash)throw Error('HV002 extended taxonomy source hash mismatch: '+file)
+     const sql=raw.toString('utf8')
+     const candidates=[...sql.matchAll(/insert into public\.source_registry[\s\S]*?updated_at=now\(\);/g)].map(m=>m[0]).filter(s=>s.includes("'cannabis_regulator'"))
+     if(candidates.length!==statements||[...sql.matchAll(/'cannabis_regulator'/g)].length!==count)throw Error('HV002 extended taxonomy shape mismatch: '+file)
+     let replaced=0
+     for(const anchor of candidates){
+       const n=[...anchor.matchAll(/'cannabis_regulator'/g)].length
+       const changed=anchor.replaceAll("'cannabis_regulator'","'drug_control_authority'")
+         .replace("jsonb_build_object('jurisdiction_key',","jsonb_build_object('historical_regulator_class','cannabis_regulator','jurisdiction_key',")
+         .replace("verification_notes='","verification_notes='[Historical regulator_class: cannabis_regulator] ")
+       if(sql.split(anchor).length!==2||!changed.includes("'historical_regulator_class','cannabis_regulator'")||!changed.includes("[Historical regulator_class: cannabis_regulator]"))throw Error('HV002 extended taxonomy provenance mismatch: '+file)
+       replaced+=n
+       patches.push({file,anchor,replacement:changed})
+     }
+     if(replaced!==count)throw Error('HV002 extended taxonomy coverage mismatch: '+file)
+   }
+   return patches
+ }
+
 export function planReplayContentPatches({ migrationFiles }) {
   const fileSet = new Set(migrationFiles)
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
@@ -1158,7 +1185,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   if (migrationFiles.includes('20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql'))) !== 'ec71b573270c0493109d268135c633b44a8b1281') throw new Error('HV002 adjudication tranche 2 source hash mismatch')
   if (migrationFiles.includes('20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'))) !== '4559c38527b85c9e34280a065ec798f53b4a885c') throw new Error('HV002 adjudication tranche 3 source hash mismatch')
   if (migrationFiles.includes('20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'))) !== 'a7c5a760947ef3085625ccfdff741e267609b2e0') throw new Error('HV002 seven-jurisdiction source registry source hash mismatch')
-  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })

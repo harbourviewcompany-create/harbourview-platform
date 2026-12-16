@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -196,4 +196,25 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify_suffix$;
  rollback;
  \echo HV002_BATCH_COMPATIBILITY_CONTRACT=PASS
+ `)
+
+ // Extended reviewed source registry statements use actual source bytes and the historical taxonomy.
+ const extFiles=["20260923134500_primary_pathway_depth_ar_jm.sql","20260923143000_harden_primary_evidence_br_co_ar_jm.sql","20260923150000_primary_evidence_batch_pe_uy.sql"]
+ const extPatches=planHV002ExtendedTaxonomy({migrationFiles:extFiles,readFile:readSuffix})
+ if(extPatches.length!==5)throw Error('extended source coverage mismatch')
+ const extSql=extPatches.map(p=>p.replacement.replaceAll('public.source_registry','hv002_ext_fixture.source_registry')).join('\n')
+ console.log(String.raw`
+ begin;
+ create schema hv002_ext_fixture;
+ create table hv002_ext_fixture.source_registry(source_name text,source_url text primary key,jurisdiction_code text,country text,iso text,tier integer,source_type text,crawl_allowed boolean,is_active boolean,region text,language text,adapter text,crawl_cadence text,relevance_status text,next_crawl_at timestamptz,network_status text,verification_notes text,verification_checked_at timestamptz,regulator_class text check(regulator_class in ('health_authority','drug_control_authority','official_gazette','legislature','customs_import_export','procurement','medicine_license_registry','other')),content_type text[],metadata jsonb,updated_at timestamptz);
+ `+extSql+'\n'+extSql+String.raw`
+ do $verify_ext$
+ begin
+   if (select count(*) from hv002_ext_fixture.source_registry)<>5
+   or (select count(*) from hv002_ext_fixture.source_registry where regulator_class='drug_control_authority' and metadata->>'historical_regulator_class'='cannabis_regulator' and verification_notes like '[Historical regulator_class: cannabis_regulator]%')<>5
+   then raise exception 'extended taxonomy contract failed'; end if;
+ end
+ $verify_ext$;
+ rollback;
+ \echo HV002_EXTENDED_TAXONOMY_CONTRACT=PASS
  `)

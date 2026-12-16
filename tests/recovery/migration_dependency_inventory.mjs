@@ -94,6 +94,20 @@ function suffixCandidates(report,names,count){
     unresolvedObjects:[...groups.values()].sort((a,b)=>b.references-a.references||a.object.localeCompare(b.object))}
 }
 
+
+// Candidate signatures are deliberately conservative lexical indicators, not SQL validity claims.
+function compatibilityCandidates(sql){
+  const flags=[]
+  if(/insert\s+into\s+public\.source_registry\b/i.test(sql)&&/'(?:national_drug_authority|health_ministry|health_regulator|executive_government|justice_legislation|cannabis_regulator|government)'/i.test(sql))flags.push('taxonomy_review')
+  if(/insert\s+into\s+public\.regulatory_market_access_evidence\b/i.test(sql))flags.push('active_evidence_identity_review')
+  if(/insert\s+into\s+public\.regulatory_citations\b/i.test(sql)&&/\be\.id\b/i.test(sql))flags.push('citation_identity_review')
+  if(/\b(?:security\s+definer|grant\s+|revoke\s+|row\s+level\s+security)\b/i.test(sql))flags.push('authorization_review')
+  if(/\b(?:cron\.schedule|net\.http_|http_post|vault\.)/i.test(sql))flags.push('side_effect_review')
+  if(/\b(?:drop\s+(?:table|view|function|schema)|truncate\s|delete\s+from)\b/i.test(sql))flags.push('destructive_or_replacement_review')
+  if(/\b(?:now\(\)|current_date|clock_timestamp\(\))\b/i.test(sql)||/\bnow\(\)/i.test(sql))flags.push('temporal_review')
+  return flags
+}
+
 function selfTest(){
   const fixture=[{name:'001.sql',sql:`-- CREATE TABLE public.fake(x int);
     /* nested /* CREATE TABLE public.fake2(x int); */ comment */
@@ -114,7 +128,10 @@ function selfTest(){
   check(suffix.remaining===2&&suffix.forward.length===1&&suffix.forward[0].consumer==='002.sql','suffix forward scope')
   check(suffix.unresolvedReferences===1&&suffix.unresolvedObjects[0].object==='public.external','suffix unresolved scope')
   check(suffixCandidates(report,fixture.map(x=>x.name),3).remaining===0,'empty suffix')
-  return {checks:11,fixtureFiles:fixture.length,forward:report.forward.length,cycles:report.cycles.length};
+  check(compatibilityCandidates("insert into public.regulatory_citations select e.id;").includes('citation_identity_review'),'citation candidate')
+  check(compatibilityCandidates("insert into public.source_registry values ('cannabis_regulator');").includes('taxonomy_review'),'taxonomy candidate')
+  check(compatibilityCandidates('select 1;').length===0,'empty signature')
+  return {checks:14,fixtureFiles:fixture.length,forward:report.forward.length,cycles:report.cycles.length};
 }
 
 if(process.argv[2]==='--self-test'){
@@ -131,6 +148,10 @@ if(process.argv[2]==='--self-test'){
   // Fingerprint exact raw bytes, not decoded SQL text.
   const manifest=names.map(name=>({name,sha256:sha(readFileSync(join(directory,name)))}))
   report.manifest=manifest
+  report.suffixCompatibility=files.slice(Number(checkpoint)).map((f,i)=>({ordinal:Number(checkpoint)+i+1,name:f.name,sha256:manifest[Number(checkpoint)+i].sha256,candidates:compatibilityCandidates(f.sql)}))
+  if(report.suffixCompatibility.length!==names.length-Number(checkpoint))throw Error('suffix compatibility coverage mismatch')
+  console.log('HV002_SUFFIX_COMPATIBILITY_INVENTORY='+JSON.stringify({count:report.suffixCompatibility.length,classification:'lexical_candidates_not_runtime_evidence',sha256:sha(JSON.stringify(report.suffixCompatibility))}))
+  for(const item of report.suffixCompatibility)console.log('HV002_SUFFIX_COMPATIBILITY_FILE='+JSON.stringify(item))
   report.preparedPlanSha256=sha(JSON.stringify(manifest))
   report.verifiedPrefixCount=Number(checkpoint)
   report.prefixSha256=sha(JSON.stringify(manifest.slice(0,Number(checkpoint))))
