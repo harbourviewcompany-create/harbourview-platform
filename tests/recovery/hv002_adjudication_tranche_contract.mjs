@@ -56,7 +56,7 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  const batchRaw=fs.readFileSync(path.join(root,'supabase/migrations',batchFile))
  if(createHash('sha1').update('blob '+batchRaw.length+'\0').update(batchRaw).digest('hex')!=='a7c5a760947ef3085625ccfdff741e267609b2e0')throw Error('seven-jurisdiction source hash changed')
  const batchSource=batchRaw.toString('utf8')
- const [batchPatch]=planReplayContentPatches({migrationFiles:[batchFile]})
+ const batchPatch=planReplayContentPatches({migrationFiles:[batchFile]}).find(p=>p.anchor.startsWith('insert into public.source_registry'))
  if(!batchPatch||batchSource.split(batchPatch.anchor).length!==2)throw Error('missing exact source registry overlay')
  const sourceRemap=s=>s.replaceAll('public.source_registry','hv002_taxonomy_fixture.source_registry')
  const before=sourceRemap(batchPatch.anchor)
@@ -97,4 +97,48 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify$;
  rollback;
  \echo HV002_SOURCE_TAXONOMY_CONTRACT=PASS
+ `)
+
+ // Native fixture for the actual seven-jurisdiction evidence and citation statements.
+ const evidencePatch=planReplayContentPatches({migrationFiles:[batchFile]}).find(p=>p.anchor.startsWith('insert into public.regulatory_market_access_evidence'))
+ if(!evidencePatch||batchSource.split(evidencePatch.anchor).length!==2)throw Error('missing exact evidence overlay')
+ const evStart=batchSource.indexOf(evidencePatch.anchor)
+ const evEnd=batchSource.indexOf('-- Add explicit citation records',evStart)
+ if(evStart<0||evEnd<evStart)throw Error('invalid evidence statement boundary')
+ const remapBatch=s=>s.replaceAll('public.regulatory_market_access_evidence','hv002_batch_fixture.evidence').replaceAll('public.regulatory_citations','hv002_batch_fixture.citations')
+ const oldEvidence=remapBatch(batchSource.slice(evStart,evEnd))
+ const newEvidence=remapBatch(batchSource.slice(evStart).replace(evidencePatch.anchor,()=>evidencePatch.replacement))
+ console.log(String.raw`
+ begin;
+ create schema hv002_batch_fixture;
+ create table hv002_batch_fixture.evidence(id bigint generated always as identity primary key,evidence_key text unique,jurisdiction_iso2 text,tier text,rationale text,authority_name text,authority_url text,source_effective_date date,verified_at timestamptz,expires_at timestamptz,active boolean,parent_iso2 text);
+ create unique index on hv002_batch_fixture.evidence(jurisdiction_iso2) where active=true and parent_iso2 is null;
+ create table hv002_batch_fixture.citations(entity_type text,entity_id bigint,instrument text,article text,source_type text,citation_url text,published_date date,accessed_date date,excerpt text,unique(entity_type,entity_id,citation_url));
+ insert into hv002_batch_fixture.evidence(evidence_key,jurisdiction_iso2,active,parent_iso2)
+ select 'old-'||iso,iso,true,null from unnest(array['PH','PS','PY','QA','RW','SA','SC']) iso;
+ insert into hv002_batch_fixture.evidence(evidence_key,jurisdiction_iso2,active,parent_iso2) values ('inherited','PH',true,'ZZ'),('unrelated','ZZ',true,null);
+ do $negative$
+ begin
+   begin
+     execute $historical$`+oldEvidence+String.raw`$historical$;
+     raise exception 'original evidence uniqueness violation not reproduced';
+   exception when unique_violation then null; end;
+   if (select count(*) from hv002_batch_fixture.evidence where active)<>9 then raise exception 'failed insert changed history'; end if;
+ end
+ $negative$;
+ `+newEvidence+'\n'+newEvidence+String.raw`
+ do $verify$
+ begin
+   if (select count(*) from hv002_batch_fixture.evidence)<>16
+   or (select count(*) from hv002_batch_fixture.evidence where evidence_key like 'old-%' and not active)<>7
+   or (select count(*) from hv002_batch_fixture.evidence where evidence_key like 'primary-evidence-%' and active and parent_iso2 is null)<>7
+   or (select count(*) from hv002_batch_fixture.evidence where evidence_key in ('inherited','unrelated') and active)<>2
+   or (select count(*) from hv002_batch_fixture.citations)<>7
+   or (select count(*) from hv002_batch_fixture.citations c join hv002_batch_fixture.evidence e on c.entity_id=e.id and c.citation_url=e.authority_url where e.active and e.evidence_key like 'primary-evidence-%')<>7 then
+     raise exception 'seven-jurisdiction evidence preservation, idempotency or citation coverage failed';
+   end if;
+ end
+ $verify$;
+ rollback;
+ \echo HV002_SEVEN_JURISDICTION_EVIDENCE_CONTRACT=PASS
  `)
