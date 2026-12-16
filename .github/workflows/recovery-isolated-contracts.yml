@@ -207,6 +207,14 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '22'
+      - name: Validate JavaScript recovery fixture generators before native replay
+        run: |
+          set -euo pipefail
+          node --check scripts/prepare-production-faithful-migration-replay.mjs
+          for file in tests/recovery/*.mjs; do node --check "$file"; done
+          node tests/recovery/hv002_adjudication_tranche_contract.mjs "$PWD" > /tmp/hv002-adjudication-preflight.sql
+          test "$(grep -c '^ *\\echo HV002_' /tmp/hv002-adjudication-preflight.sql)" -eq 3
+          rm /tmp/hv002-adjudication-preflight.sql
       - name: Validate full-schema replay runner syntax
         run: bash -n tests/recovery/run_full_schema_replay.sh
       - name: Independently certify the cold recovery engine on native PostgreSQL fixture
