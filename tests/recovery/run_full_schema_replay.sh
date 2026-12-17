@@ -316,6 +316,17 @@ SQL
     return 1
   fi
   echo HV002_FINAL_EVALUATOR_SEMANTICS=PASS
+  # Exercise exact app-facing read projections as both public roles.
+  if ! run_sql -At -f - < "$ROOT/tests/recovery/replay_application_database_contract.sql" > "$work/application-contract-$attempt.txt" 2>"$work/application-contract-error.log"; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=application_database_contract
+    grep -Eo 'ERROR: +[0-9A-Z]{5}' "$work/application-contract-error.log" | sort -u || true
+    return 1
+  fi
+  if [[ "$(grep -cx HV002_APPLICATION_DATABASE_CONTRACT=PASS "$work/application-contract-$attempt.txt")" != 1 ]]; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=application_database_contract_receipt
+    return 1
+  fi
+  grep '^HV002_APP.*=PASS$' "$work/application-contract-$attempt.txt"
   # Reconcile actual successful execution receipts with exact prepared bytes and
   # every expected version/name in the resulting ledger. Extra historical guard
   # rows are separately fingerprinted and never counted as executed migrations.
@@ -369,6 +380,15 @@ SQL
       echo FULL_DATABASE_RESTORE_BLOCKED=restored_evaluator_mismatch
       return 1
     fi
+    if ! docker exec -i "$restored_name" psql -X -h 127.0.0.1 -U postgres -d postgres -qAt -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -f - < "$ROOT/tests/recovery/replay_application_database_contract.sql" > "$work/application-contract-restored.txt" 2>"$work/application-contract-error.log"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=restored_application_database_contract
+      return 1
+    fi
+    if ! cmp -s "$work/application-contract-$attempt.txt" "$work/application-contract-restored.txt"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=restored_application_database_contract_mismatch
+      return 1
+    fi
+    echo HV002_RESTORED_APPLICATION_DATABASE_CONTRACT=PASS
     # Compare exact critical row fingerprints as an independent logical check
     # of the physically restored database, without exposing rows or credentials.
     for target in "$name" "$restored_name"; do
