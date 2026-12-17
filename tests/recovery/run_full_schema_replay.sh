@@ -261,8 +261,15 @@ SQL
     if ! run_sql -v VERBOSITY=verbose "${transaction_args[@]}" -f /tmp/hv-replay-step.sql > "$work/sql.log" 2>&1; then
       # Do not emit raw historical statements or error DETAILs to the runner log.
       echo "FULL_SCHEMA_REPLAY_FAILED attempt=$attempt applied=$count file=$(basename "$file")"
-      node tests/recovery/replay_failure_diagnostics.mjs "$work/sql.log" "$file"
+      node tests/recovery/replay_failure_diagnostics.mjs "$work/sql.log" "$file" > "$work/failure-receipt.txt"
+      cat "$work/failure-receipt.txt"
       checkpoint_identity
+      if [[ "$mode" = restored-suffix && "$checkpoint_failed" = false && "$count" = "$checkpoint_count" && "$(basename "$file")" = 20260924162000_regulator_evidence_depth_backfill.sql && "${HV002_DIAGNOSTIC_SUFFIX_ONLY:-0}" = 1 ]]; then
+        # Probe the remaining SQL only on the disposable restored clone after
+        # the verified prefix and original failure have been recorded. No later
+        # ledger entries, checkpoint, application tests or success can follow.
+        bash tests/recovery/replay_blocked_suffix_diagnostics.sh "$name" "$work/supabase/migrations" "$profile" "$work/failure-receipt.txt" || true
+      fi
       return 1
     fi
     local migration_file migration_version migration_name
