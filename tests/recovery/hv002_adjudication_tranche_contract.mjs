@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility,planHV002CaptureVersionCompatibility,planHV002LatePathwayIdentity} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility,planHV002CaptureVersionCompatibility,planHV002LatePathwayIdentity,planHV002HeatmapEvidenceCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -518,4 +518,45 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify_late$;
  rollback;
  \echo HV002_LATE_PATHWAY_IDENTITY_CONTRACT=PASS
+ `)
+
+ // Actual heatmap inserts and historical unique index. Includes overlaps
+ // between initial subnational publication and rehydration, without fake refresh.
+ const heatmapFiles=["20260925200000_publish_heatmap_au_de_subnational.sql","20260925210000_publish_heatmap_national_tranche2.sql","20260925220000_rehydrate_heatmap_us_ca_au_de.sql"]
+ const heatmapPatches=planHV002HeatmapEvidenceCompatibility({migrationFiles:heatmapFiles,readFile:readSuffix})
+ if(heatmapPatches.length!==3)throw Error('heatmap patch coverage mismatch')
+ const heatmapSchema=s=>s.replaceAll('public.regulatory_market_access_evidence','hv002_heatmap_fixture.evidence')
+ const heatmapPairs=heatmapPatches.map(p=>[...p.anchor.matchAll(/^\s*\('(hv-(?:heatmap|rehydrate)-[^']+)','([A-Z]{2}(?:-[A-Z0-9]{2,3})?)','[^']+',/gm)].map(m=>[m[2],m[1]]))
+ const heatmapIsos=[...new Set(heatmapPairs.flat().map(p=>p[0]))]
+ const heatmapOldValues=heatmapIsos.map(iso=>"('old-"+iso+"','"+iso+"',true,null)").join(',')
+ const heatmapSQL=heatmapPatches.map(p=>heatmapSchema(p.replacement)).join('\n')
+ const heatmapOld=heatmapSchema(heatmapPatches[1].anchor)
+ const heatmapExpected=new Map(heatmapPairs.flat())
+ const heatmapExpectedValues=[...heatmapExpected].map(([iso,key])=>"('"+iso+"','"+key+"')").join(',')
+ console.log(String.raw`
+ begin;
+ create schema hv002_heatmap_fixture;
+ create table hv002_heatmap_fixture.evidence(evidence_key text primary key,jurisdiction_iso2 text not null,tier text,rationale text,authority_name text,authority_url text,source_effective_date date,verified_at timestamptz,expires_at timestamptz,active boolean,parent_iso2 text);
+ `+heatmapSchema(indexDDL[0])+String.raw`
+ insert into hv002_heatmap_fixture.evidence(evidence_key,jurisdiction_iso2,active,parent_iso2) values `+heatmapOldValues+String.raw`,('inherited-cl','CL',true,'ZZ'),('inherited-au','AU-ACT',true,'AU'),('unrelated','ZA',true,null);
+ do $negative_heatmap$
+ begin
+   begin
+     execute $historical$`+heatmapOld+String.raw`$historical$;
+     raise exception 'original unique violation not reproduced';
+   exception when unique_violation then null; end;
+ end
+ $negative_heatmap$;
+ `+heatmapSQL+'\n'+heatmapSQL+String.raw`
+ do $verify_heatmap$
+ begin
+   if exists(select 1 from (values `+heatmapExpectedValues+String.raw`) expected(iso,evidence_key) where not exists(select 1 from hv002_heatmap_fixture.evidence e where e.jurisdiction_iso2=expected.iso and e.evidence_key=expected.evidence_key and e.active and e.parent_iso2 is null))
+   or exists(select 1 from hv002_heatmap_fixture.evidence where evidence_key like 'old-%' and active)
+   or (select count(*) from hv002_heatmap_fixture.evidence where evidence_key in ('inherited-cl','inherited-au','unrelated') and active)<>3
+   or (select count(*) from hv002_heatmap_fixture.evidence where active and parent_iso2 is null)<> `+String(heatmapExpected.size+1)+String.raw`
+   then raise exception 'heatmap direct evidence contract failed'; end if;
+ end
+ $verify_heatmap$;
+ rollback;
+ \echo HV002_HEATMAP_EVIDENCE_COMPATIBILITY=PASS
  `)

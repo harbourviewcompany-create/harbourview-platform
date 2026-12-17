@@ -1062,6 +1062,42 @@ export function planHV002CaptureVersionCompatibility({migrationFiles,readFile}){
    return patches
  }
 
+
+ // Preserve the historical one-active-direct-evidence invariant when publishing
+ // each reviewed heatmap batch. Supersede only exact incoming jurisdiction keys.
+ export function planHV002HeatmapEvidenceCompatibility({migrationFiles,readFile}){
+   const specs=[["20260925200000_publish_heatmap_au_de_subnational.sql","49fbc5990346c5af956832295e1f6d8e4553b333",14,true],["20260925210000_publish_heatmap_national_tranche2.sql","31245284c4eae267c003b06dddafa6cb3d44bbc1",25,true],["20260925220000_rehydrate_heatmap_us_ca_au_de.sql","f764bc03ff94e4148a4bb2de36a86dbba8c793b4",90,false]]
+   const patches=[]
+   for(const [file,hash,count,hasPostUpdate] of specs){
+     if(!migrationFiles.includes(file))continue
+     const raw=readFile(file)
+     if(gitBlobHash(raw)!==hash)throw Error('HV002 heatmap source hash mismatch: '+file)
+     const sql=raw.toString('utf8')
+     const start=sql.indexOf('insert into public.regulatory_market_access_evidence')
+     const conflict=sql.indexOf('on conflict (evidence_key) do update set',start)
+     const insertEnd=sql.indexOf(';',conflict)+1
+     if(start<0||conflict<=start||insertEnd<=conflict)throw Error('HV002 heatmap insert boundary mismatch')
+     const insert=sql.slice(start,insertEnd)
+     const pairs=[...insert.matchAll(/^\s*\('(hv-(?:heatmap|rehydrate)-[^']+)','([A-Z]{2}(?:-[A-Z0-9]{2,3})?)','[^']+',/gm)].map(m=>[m[2],m[1]])
+     if(pairs.length!==count||new Set(pairs.map(p=>p[0])).size!==count||new Set(pairs.map(p=>p[1])).size!==count||!insert.endsWith('active = true;')||insert.includes('parent_iso2'))throw Error('HV002 heatmap insert identity mismatch')
+     let anchor=insert
+     if(hasPostUpdate){
+       const postStart=sql.indexOf('update public.regulatory_market_access_evidence e',insertEnd)
+       const postEnd=sql.indexOf(';',postStart)+1
+       if(postStart<insertEnd||postEnd<=postStart)throw Error('HV002 heatmap old supersession boundary mismatch')
+       const post=sql.slice(postStart,postEnd)
+       const scope=post.match(/where e\.jurisdiction_iso2 in \(([\s\S]*?)\)\s+and e\.evidence_key not like 'hv-heatmap-%-20260925'\s+and e\.active = true;/)
+       if(!scope||JSON.stringify([...scope[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).sort())!==JSON.stringify(pairs.map(p=>p[0]).sort()))throw Error('HV002 heatmap supersession scope mismatch')
+       anchor=sql.slice(start,postEnd)
+     }
+     if(sql.split(anchor).length!==2)throw Error('HV002 heatmap anchor not unique')
+     const values=pairs.map(([iso,key])=>"('"+iso+"','"+key+"')").join(',')
+     const guard="do $hv002_heatmap_compat$\nbegin\n  if not exists(select 1 from pg_catalog.pg_index i join pg_catalog.pg_class x on x.oid=i.indexrelid where i.indrelid='public.regulatory_market_access_evidence'::regclass and x.relname='regulatory_market_access_evidence_one_active_direct' and i.indisunique and i.indisvalid and i.indisready and i.indnkeyatts=1 and pg_catalog.pg_get_indexdef(i.indexrelid,1,true)='jurisdiction_iso2' and regexp_replace(pg_catalog.pg_get_expr(i.indpred,i.indrelid),'[()[:space:]]','','g')='active=trueANDparent_iso2ISNULL') then raise exception 'HV002 unexpected direct evidence index contract'; end if;\n  if exists(select 1 from public.regulatory_market_access_evidence e join (values "+values+") incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null) then raise exception 'HV002 incompatible incoming heatmap identity'; end if;\nend\n$hv002_heatmap_compat$;\nupdate public.regulatory_market_access_evidence e set active=false from (values "+values+") incoming(iso,evidence_key) where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null and e.active=true and e.evidence_key<>incoming.evidence_key;\n"
+     patches.push({file,anchor,replacement:guard+insert})
+   }
+   return patches
+ }
+
 export function planReplayContentPatches({ migrationFiles }) {
   const fileSet = new Set(migrationFiles)
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
@@ -1332,7 +1368,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   if (migrationFiles.includes('20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql'))) !== 'ec71b573270c0493109d268135c633b44a8b1281') throw new Error('HV002 adjudication tranche 2 source hash mismatch')
   if (migrationFiles.includes('20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'))) !== '4559c38527b85c9e34280a065ec798f53b4a885c') throw new Error('HV002 adjudication tranche 3 source hash mismatch')
   if (migrationFiles.includes('20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'))) !== 'a7c5a760947ef3085625ccfdff741e267609b2e0') throw new Error('HV002 seven-jurisdiction source registry source hash mismatch')
-  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002DirectEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ClaimCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002IntegrityViewCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002CaptureVersionCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002LatePathwayIdentity({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002DirectEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ClaimCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002IntegrityViewCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002CaptureVersionCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002LatePathwayIdentity({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002HeatmapEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
