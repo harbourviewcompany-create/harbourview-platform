@@ -235,13 +235,26 @@ SQL
     # autocommit would drop it before INSERT. Pin this specific replay contract.
     local -a transaction_args=()
     case "$(basename "$file")" in
-      20260622162300_restore_core_education_modules.sql|20260922233000_full_depth_dimension_state_matrix.sql|20260923001000_full_depth_dynamic_evaluator.sql|20260923033000_evidence_snapshot_gate_002.sql|20260923034000_evidence_architecture_hardening_003.sql|20260923131000_authoritative_full_depth_evidence_store.sql|20260923003000_authority_evidence_tranche_001.sql|20260923030000_evidence_architecture_hardening_001.sql|20260923044500_lt_primary_regulatory_depth.sql|20260923061000_primary_lv_law_2026_enrichment.sql|20260923072000_primary_mc_cannabis_control_enrichment.sql|20260923064000_full_depth_ne_pw_sb_st.sql|20260923065000_full_291x32_depth_control_plane.sql|20260923130000_authoritative_full_depth_capture_queue.sql|20260923065001_replay_full_depth_tn_to.sql|20260923070000_primary_gh_format_calendar_enrichment.sql|20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql|20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql|20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql|20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql|20260923101500_primary_evidence_batch_sg_za.sql|20260923103000_primary_evidence_batch_sg_za_citations.sql|20260923110000_primary_evidence_batch_th_jp_nz.sql|20260923113000_primary_evidence_batch_au_ma_ls.sql|20260923134500_primary_pathway_depth_ar_jm.sql|20260923143000_harden_primary_evidence_br_co_ar_jm.sql|20260923150000_primary_evidence_batch_pe_uy.sql|20260923131500_primary_pathway_depth_br_co.sql|20260923153000_primary_evidence_batch_cl_ec.sql|20260924073000_depth_evidence_integrity_layer.sql|20260924130001_full_depth_v2_capture_control_plane.sql|20260924130500_full_depth_v2_capture_control_plane.sql)
+      20260622162300_restore_core_education_modules.sql|20260922233000_full_depth_dimension_state_matrix.sql|20260923001000_full_depth_dynamic_evaluator.sql|20260923033000_evidence_snapshot_gate_002.sql|20260923034000_evidence_architecture_hardening_003.sql|20260923131000_authoritative_full_depth_evidence_store.sql|20260923003000_authority_evidence_tranche_001.sql|20260923030000_evidence_architecture_hardening_001.sql|20260923044500_lt_primary_regulatory_depth.sql|20260923061000_primary_lv_law_2026_enrichment.sql|20260923072000_primary_mc_cannabis_control_enrichment.sql|20260923064000_full_depth_ne_pw_sb_st.sql|20260923065000_full_291x32_depth_control_plane.sql|20260923130000_authoritative_full_depth_capture_queue.sql|20260923065001_replay_full_depth_tn_to.sql|20260923070000_primary_gh_format_calendar_enrichment.sql|20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql|20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql|20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql|20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql|20260923101500_primary_evidence_batch_sg_za.sql|20260923103000_primary_evidence_batch_sg_za_citations.sql|20260923110000_primary_evidence_batch_th_jp_nz.sql|20260923113000_primary_evidence_batch_au_ma_ls.sql|20260923134500_primary_pathway_depth_ar_jm.sql|20260923143000_harden_primary_evidence_br_co_ar_jm.sql|20260923150000_primary_evidence_batch_pe_uy.sql|20260923131500_primary_pathway_depth_br_co.sql|20260923153000_primary_evidence_batch_cl_ec.sql|20260924073000_depth_evidence_integrity_layer.sql|20260924130001_full_depth_v2_capture_control_plane.sql|20260924130500_full_depth_v2_capture_control_plane.sql|20260924162000_regulator_evidence_depth_backfill.sql)
         # The matrix replaces two incompatible views atomically; no CASCADE.
         transaction_args=(-1) ;;
     esac
     # Inspect only catalog presence of the evaluator's forward dependencies.
     if [[ "$(basename "$file")" = 20260923001000_full_depth_dynamic_evaluator.sql ]]; then
       run_sql -Atc "select 'REPLAY_EVALUATOR_DEPENDENCIES evidence_table=' || (to_regclass('public.jurisdiction_data_depth_evidence') is not null) || ' snapshot_gate=' || (to_regclass('public.v_jurisdiction_verified_snapshot_gate') is not null)"
+    fi
+    if [[ "$(basename "$file")" = 20260924162000_regulator_evidence_depth_backfill.sql ]]; then
+      # Preserve the original 55-jurisdiction gate and expose only aggregate
+      # evidence inventory before the atomic attempt. Never seed fake snapshots.
+      if ! run_sql -At -f - < "$ROOT/tests/recovery/replay_regulator_evidence_inventory.sql" > "$work/regulator-inventory.txt" 2>"$work/regulator-inventory-error.log"; then
+        echo FULL_SCHEMA_REPLAY_BLOCKED=regulator_evidence_inventory
+        return 1
+      fi
+      if [[ "$(grep -c '^HV002_REGULATOR_EVIDENCE_INVENTORY=' "$work/regulator-inventory.txt")" != 1 ]]; then
+        echo FULL_SCHEMA_REPLAY_BLOCKED=regulator_evidence_inventory_receipt
+        return 1
+      fi
+      grep '^HV002_REGULATOR_EVIDENCE_INVENTORY=' "$work/regulator-inventory.txt"
     fi
     # Verbose details stay in the disposable local log; the parser emits only
     # allowlisted identifiers and error classes from the prepared source.

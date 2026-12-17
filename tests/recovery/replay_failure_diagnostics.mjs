@@ -8,6 +8,9 @@ import { createHash } from 'node:crypto'
 const header = /^psql:\/tmp\/hv-replay-step\.sql:(\d{1,7}): (?:ERROR|FATAL):\s+([0-9A-Z]{5}):?\s*(.*)$/
 const identifier = /^[a-z_][a-z0-9_]{0,62}(?:\.[a-z_][a-z0-9_]{0,62})?$/
 const patterns = [
+  ['P0001', /^Expected at least 55 provenance-backed regulator jurisdictions, found (\d{1,6})$/, 'regulator_evidence_coverage_shortfall'],
+  ['P0001', /^Expected 32 canonical depth dimensions, found (\d{1,6})$/, 'regulator_dimension_contract_mismatch'],
+  ['P0001', /^Found (\d{1,6}) regulator evidence rows without complete source provenance$/, 'regulator_evidence_provenance_failure'],
   ['23505', /^duplicate key value violates unique constraint "[^"]+"$/, 'unique_violation'],
   ['23503', /^(?:insert or update on table|update or delete on table) "([^"]+)" violates foreign key constraint "[^"]+"(?: on table "[^"]+")?$/, 'foreign_key_violation'],
   ['23514', /^new row for relation "([^"]+)" violates check constraint "[^"]+"$/, 'check_constraint_violation'],
@@ -37,7 +40,17 @@ function diagnose(log, sql) {
       const detail = pattern.exec(message)
       if (!detail) continue
       result.kind = kind
-      if (detail[1] && corroborated(detail[1], sql)) result.identifier = detail[1]
+      if (code==='P0001' && kind.startsWith('regulator_')) {
+        // Numeric-only outputs are permitted solely when the fixed exception
+        // text and original assertion are corroborated by the prepared source.
+        const requiredText={
+          regulator_evidence_coverage_shortfall:'Expected at least 55 provenance-backed regulator jurisdictions, found %',
+          regulator_dimension_contract_mismatch:'Expected 32 canonical depth dimensions, found %',
+          regulator_evidence_provenance_failure:'Found % regulator evidence rows without complete source provenance',
+        }[kind]
+        if(sql.includes(requiredText)) result.observedCount=Number(detail[1])
+        else result.kind='unclassified'
+      } else if (detail[1] && corroborated(detail[1], sql)) result.identifier = detail[1]
       break
     }
     results.push(result)
@@ -62,6 +75,10 @@ function selfTest() {
     [{ line: 263, sqlstate: '23503', kind: 'foreign_key_violation', identifier: 'countries' }])
   assert.deepEqual(diagnose(prefix + '23505:  duplicate key value violates unique constraint "private_constraint"', sql),
     [{ line: 263, sqlstate: '23505', kind: 'unique_violation' }])
+  assert.deepEqual(diagnose(prefix+'P0001:  Expected at least 55 provenance-backed regulator jurisdictions, found 0',"raise exception 'Expected at least 55 provenance-backed regulator jurisdictions, found %', v_regulator;"),
+    [{line:263,sqlstate:'P0001',kind:'regulator_evidence_coverage_shortfall',observedCount:0}])
+  assert.deepEqual(diagnose(prefix+'P0001:  Expected at least 55 provenance-backed regulator jurisdictions, found 42',sql),
+    [{line:263,sqlstate:'P0001',kind:'unclassified'}])
   const unsafe = [
     prefix + '42P01:  relation "private_unreferenced_token" does not exist',
     prefix + '42P01:  relation "https://private.invalid/password" does not exist',
