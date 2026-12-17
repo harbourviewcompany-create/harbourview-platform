@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility,planHV002CaptureVersionCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -427,4 +427,59 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify$;
  rollback;
  \echo HV002_INTEGRITY_VIEW_COMPATIBILITY=PASS
+ `)
+
+ // Exact legacy queue/store table definitions and original V2 queue upsert.
+ const versionFiles=["20260924130001_full_depth_v2_capture_control_plane.sql","20260924130500_full_depth_v2_capture_control_plane.sql"]
+ const versionPatches=planHV002CaptureVersionCompatibility({migrationFiles:versionFiles,readFile:readSuffix})
+ if(versionPatches.length!==2)throw Error('capture version coverage mismatch')
+ const legacyQueueRaw=readSuffix("20260923130000_authoritative_full_depth_capture_queue.sql")
+ const legacyStoreRaw=readSuffix("20260923131000_authoritative_full_depth_evidence_store.sql")
+ const blobHash=raw=>createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex')
+ if(blobHash(legacyQueueRaw)!=='e28cdcd3a236562d77942c12985081c8eb879370'||blobHash(legacyStoreRaw)!=='b836402c04bb28e18c1e6c9380bc9badda9d0025')throw Error('legacy capture DDL changed')
+ const legacyQueueSql=legacyQueueRaw.toString('utf8')
+ const legacyStoreSql=legacyStoreRaw.toString('utf8')
+ const oldQueueEnd=legacyQueueSql.indexOf('insert into public.jurisdiction_data_depth_capture_jobs')
+ const oldStoreEnd=legacyStoreSql.indexOf('alter table public.jurisdiction_data_depth_evidence enable row level security')
+ if(oldQueueEnd<0||oldStoreEnd<0)throw Error('legacy capture boundaries changed')
+ const remapVersion=s=>s.replaceAll('public.','hv002_version_fixture.')
+ const versionSource=readSuffix(versionFiles[0]).toString('utf8')
+ const versionEnd=versionSource.indexOf('create table if not exists public.jurisdiction_data_depth_applicability_evidence')
+ if(versionEnd<0)throw Error('version fixture boundary changed')
+ const versionOriginal=remapVersion(versionSource.slice(0,versionEnd))
+ const versionFixed=remapVersion(versionSource.slice(0,versionEnd).replace(versionPatches[0].anchor,()=>versionPatches[0].replacement))
+ console.log(String.raw`
+ begin;
+ create schema hv002_version_fixture;
+ create table hv002_version_fixture.countries(iso_alpha2 text primary key);
+ create table hv002_version_fixture.jurisdiction_data_depth_dimensions(dimension_key text primary key,contract_version text not null);
+ create table hv002_version_fixture.source_registry(id uuid primary key);
+ create table hv002_version_fixture.source_snapshots(id uuid primary key);
+ insert into hv002_version_fixture.countries select 'C'||i from generate_series(1,291) i;
+ insert into hv002_version_fixture.jurisdiction_data_depth_dimensions select 'D'||i,'2026-09-23.v2' from generate_series(1,32) i;
+ `+remapVersion(legacyQueueSql.slice(0,oldQueueEnd))+'\n'+remapVersion(legacyStoreSql.slice(0,oldStoreEnd))+String.raw`
+ insert into hv002_version_fixture.jurisdiction_data_depth_capture_jobs(jurisdiction_key,dimension_key)
+ select c.iso_alpha2,d.dimension_key from hv002_version_fixture.countries c cross join hv002_version_fixture.jurisdiction_data_depth_dimensions d;
+ update hv002_version_fixture.jurisdiction_data_depth_capture_jobs set status='blocked',attempts=3 where jurisdiction_key='C1' and dimension_key='D1';
+ create temporary table hv002_version_before as select id,jurisdiction_key,dimension_key,status,attempts from hv002_version_fixture.jurisdiction_data_depth_capture_jobs;
+ do $negative_version$
+ begin
+   begin
+     execute $historical$`+versionOriginal+String.raw`$historical$;
+     raise exception 'original missing contract_version not reproduced';
+   exception when undefined_column then null; end;
+ end
+ $negative_version$;
+ `+versionFixed+'\n'+versionFixed+String.raw`
+ do $verify_version$
+ begin
+   if (select count(*) from hv002_version_fixture.jurisdiction_data_depth_capture_jobs where contract_version='2026-09-23.v2')<>9312
+   or exists(select id,jurisdiction_key,dimension_key,status,attempts from hv002_version_before except select id,jurisdiction_key,dimension_key,status,attempts from hv002_version_fixture.jurisdiction_data_depth_capture_jobs)
+   or (select count(*) from pg_catalog.pg_attribute where attrelid in ('hv002_version_fixture.jurisdiction_data_depth_capture_jobs'::regclass,'hv002_version_fixture.jurisdiction_data_depth_evidence'::regclass) and attname='contract_version' and attnotnull and not attisdropped)<>2
+   or pg_catalog.pg_get_indexdef('hv002_version_fixture.jurisdiction_data_depth_capture_jobs_status_idx'::regclass,1,true)<>'contract_version'
+   then raise exception 'versioned capture contract failed'; end if;
+ end
+ $verify_version$;
+ rollback;
+ \echo HV002_CAPTURE_VERSION_COMPATIBILITY=PASS
  `)

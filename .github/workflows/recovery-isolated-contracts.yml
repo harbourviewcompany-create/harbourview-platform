@@ -213,7 +213,7 @@ jobs:
           node --check scripts/prepare-production-faithful-migration-replay.mjs
           for file in tests/recovery/*.mjs; do node --check "$file"; done
           node tests/recovery/hv002_adjudication_tranche_contract.mjs "$PWD" > /tmp/hv002-adjudication-preflight.sql
-          test "$(grep -c '^ *\\echo HV002_' /tmp/hv002-adjudication-preflight.sql)" -eq 9
+          test "$(grep -c '^ *\\echo HV002_' /tmp/hv002-adjudication-preflight.sql)" -eq 10
           rm /tmp/hv002-adjudication-preflight.sql
       - name: Validate full-schema replay runner syntax
         run: bash -n tests/recovery/run_full_schema_replay.sh
