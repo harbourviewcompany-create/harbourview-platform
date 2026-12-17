@@ -51,6 +51,17 @@ function certify({log,expected,commit,exitCode}){
     ledgerProofs.every(x=>x.value.planSha256===x.value.executionSha256)
   const evaluatorGates=lines.flatMap((l,i)=>l==='HV002_FINAL_EVALUATOR_SEMANTICS=PASS'?[i]:[])
   const evaluatorMatch=evaluatorGates.length===2&&evaluatorGates[0]<attempt1&&evaluatorGates[1]>attempt1&&evaluatorGates[1]<attempt2
+  // Every clean replay must exercise both the native SQL and real HTTP application paths.
+  const locations=marker=>lines.flatMap((l,i)=>l===marker?[i]:[])
+  const sqlGates=locations('HV002_APPLICATION_DATABASE_CONTRACT=PASS')
+  const httpGates=locations('HV002_GLOBE_HTTP_CONTRACT=PASS')
+  const restoredSql=locations('HV002_RESTORED_APPLICATION_DATABASE_CONTRACT=PASS')
+  const restoredHttp=locations('HV002_RESTORED_GLOBE_HTTP_CONTRACT=PASS')
+  const coldBoundary=lines.indexOf('FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS')
+  const applicationMatch=sqlGates.length===2&&httpGates.length===3&&restoredSql.length===1&&restoredHttp.length===1&&
+    evaluatorGates[0]<sqlGates[0]&&sqlGates[0]<httpGates[0]&&httpGates[0]<attempt1&&
+    attempt1<evaluatorGates[1]&&evaluatorGates[1]<sqlGates[1]&&sqlGates[1]<httpGates[1]&&httpGates[1]<attempt2&&
+    attempt2<restoredSql[0]&&restoredSql[0]<httpGates[2]&&httpGates[2]<restoredHttp[0]&&restoredHttp[0]<coldBoundary
   const finalColdGates=lines.flatMap((l,i)=>l==='FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'?[i]:[])
   const finalProofs=lines.flatMap((l,index)=>{
     if(!l.startsWith('HV002_FINAL_RESTORE_PROOF='))return []
@@ -64,10 +75,10 @@ function certify({log,expected,commit,exitCode}){
     finalColdGates[0]>lines.indexOf('FULL_SCHEMA_REPLAY_SCHEMA_REPEATABILITY=PASS')&&
     finalColdGates[0]<lines.indexOf('FULL_DATABASE_RESTORE_CRITICAL_DATA_MATCH=PASS')
   const planMatch=planned.length===1&&planned[0]===expected
-  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&evaluatorMatch&&finalColdMatch&&!blocked&&!failures.length
+  const passed=exitCode===0&&planMatch&&completeAttempts&&!missing.length&&checkpointChecks&&ordered&&ledgerMatch&&evaluatorMatch&&applicationMatch&&finalColdMatch&&!blocked&&!failures.length
   return {format:1,scope:'isolated_recovery_not_production',commit,expectedMigrations:expected,runnerExitCode:exitCode,transcriptSha256:sha(log),
     status:passed?'passed':'blocked',planMatch,completeAttempts,checkpointChecks,orderedGates:ordered,explicitBlocker:blocked,
-    finalColdMatch,finalRestoreProof:finalColdMatch?finalProof:null,evaluatorMatch,ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
+    applicationMatch,finalColdMatch,finalRestoreProof:finalColdMatch?finalProof:null,evaluatorMatch,ledgerMatch,ledgerProof:ledgerMatch?{planSha256:ledgerProofs[0].value.planSha256,ledgerSha256:ledgerProofs[0].value.ledgerSha256,extraLedgerRows:ledgerProofs[0].value.extraLedgerRows,extraLedgerSha256:ledgerProofs[0].value.extraLedgerSha256}:null,
     attempts,failures:failures.filter(f=>f.applied>=0&&f.applied<expected),missingGates:missing}
 }
 function selfTest(){
@@ -76,11 +87,17 @@ function selfTest(){
   const restoreProof='HV002_FINAL_RESTORE_PROOF='+JSON.stringify({format:1,scope:'complete_isolated_cold_restore_not_hosted_recovery',prefixCount:3,prefixSha256:'a'.repeat(64),checkpointIdentitySha256:'b'.repeat(64),archiveSha256:'c'.repeat(64),clusterFingerprintSha256:'d'.repeat(64),criticalSha256:'e'.repeat(64),evaluatorSha256:'f'.repeat(64)})
   const log=['FULL_SCHEMA_REPLAY_PLANNED=3',...required.slice(0,finalStart),
     'HV002_CHECKPOINT_COLD_CONTROL_STATE=PASS','HV002_CHECKPOINT_SCHEMA_DATA_GLOBALS_LEDGER_MATCH=PASS','HV002_CHECKPOINT_CATALOG_MATCH=PASS',
-    'HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(1),'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','HV002_FINAL_EVALUATOR_SEMANTICS=PASS',proof(2),'FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart).flatMap(m=>m==='FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'?[restoreProof,m]:[m])].join('\n')
+    'HV002_FINAL_EVALUATOR_SEMANTICS=PASS','HV002_APPLICATION_DATABASE_CONTRACT=PASS','HV002_GLOBE_HTTP_CONTRACT=PASS',proof(1),'FULL_SCHEMA_REPLAY_APPLIED attempt=1 count=3','HV002_CATALOG_FINGERPRINT_CONTRACT=PASS','HV002_FINAL_EVALUATOR_SEMANTICS=PASS','HV002_APPLICATION_DATABASE_CONTRACT=PASS','HV002_GLOBE_HTTP_CONTRACT=PASS',proof(2),'FULL_SCHEMA_REPLAY_APPLIED attempt=2 count=3',...required.slice(finalStart).flatMap(m=>m==='FULL_DATABASE_INDEPENDENT_COLD_RESTORE=PASS'?['HV002_RESTORED_APPLICATION_DATABASE_CONTRACT=PASS','HV002_GLOBE_HTTP_CONTRACT=PASS','HV002_RESTORED_GLOBE_HTTP_CONTRACT=PASS',restoreProof,m]:[m])].join('\n')
   const input={log,expected:3,commit:'a'.repeat(40),exitCode:0}
   assert.equal(certify(input).status,'passed')
   for(const variant of [
     {...input,exitCode:1},
+    {...input,log:log.replace('HV002_APPLICATION_DATABASE_CONTRACT=PASS','')},
+    {...input,log:log.replace('HV002_GLOBE_HTTP_CONTRACT=PASS','')},
+    {...input,log:log.replace('HV002_RESTORED_APPLICATION_DATABASE_CONTRACT=PASS','')},
+    {...input,log:log.replace('HV002_RESTORED_GLOBE_HTTP_CONTRACT=PASS','')},
+    {...input,log:log+'\nHV002_GLOBE_HTTP_CONTRACT=PASS'},
+    {...input,log:log.replace('HV002_RESTORED_GLOBE_HTTP_CONTRACT=PASS','').concat('\nHV002_RESTORED_GLOBE_HTTP_CONTRACT=PASS')},
     {...input,expected:4},
     {...input,log:log.replace(restoreProof,'')},
     {...input,log:log+'\n'+restoreProof},

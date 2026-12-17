@@ -122,6 +122,16 @@ SQL
     grep -Eo 'ERROR: +[0-9A-Z]{5}|FATAL: +[0-9A-Z]{5}' "$work/storage-role.log" | sort -u || true
     return 1
   fi
+  # The isolated PostgREST service must use the actual authenticator role, not
+  # a privileged connection or an assumed password inherited from an image.
+  # Set only the disposable fixture credential before any checkpoint is created.
+  if ! docker exec -i "$name" psql -X -h 127.0.0.1 -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate -c "alter role authenticator password 'fixture-only'" > "$work/authenticator-fixture.log" 2>&1 ||
+     ! docker exec -e PGPASSWORD=fixture-only "$name" psql -X -h 127.0.0.1 -U authenticator -d postgres -qAt -v ON_ERROR_STOP=1 -c "select case when current_user='authenticator' and not r.rolsuper and not r.rolbypassrls and pg_has_role(current_user,'anon','MEMBER') and pg_has_role(current_user,'authenticated','MEMBER') then 1 else 0 end from pg_roles r where r.rolname=current_user" > "$work/authenticator-fixture-proof.txt" 2>> "$work/authenticator-fixture.log" ||
+     [[ "$(cat "$work/authenticator-fixture-proof.txt")" != 1 ]]; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=authenticator_fixture_contract
+    return 1
+  fi
+  echo HV002_AUTHENTICATOR_FIXTURE_CONTRACT=PASS
   local fixture_jwt_secret='hv-recovery-fixture-only-jwt-signing-secret-not-for-production'
   local anon_key service_key
   make_fixture_token() {
