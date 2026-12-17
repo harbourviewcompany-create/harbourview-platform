@@ -4,6 +4,7 @@ set -euo pipefail
 # already failed; this disposable clone must be destroyed by its owning runner.
 # Never write the migration ledger, accept the failed migration, or emit a
 # reconstruction/application certification receipt from this diagnostic path.
+trap 'echo "HV002_BLOCKED_SUFFIX_DIAGNOSTIC_STOP=precondition_or_execution_error"' ERR
 [[ "${HV002_RESTORED_SUFFIX_ONLY:-0}" = 1 && "${HV002_DIAGNOSTIC_SUFFIX_ONLY:-0}" = 1 ]]
 target="${1:?restored disposable container}"
 directory="${2:?prepared migration directory}"
@@ -15,7 +16,7 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 [[ "$directory" = /* && "$(realpath "$directory")" = "$directory" ]]
 test -d "$directory"
 case "$directory/" in "$root/"*) exit 1;; esac
-node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const [profile,receipt,source]=process.argv.slice(1);const p=JSON.parse(fs.readFileSync(profile));const d=fs.readFileSync(receipt,"utf8").trim();if(p.plannedMigrations!==1229||p.checkpoint.count!==1206||p.checkpoint.prefixSha256!=="8b964bb520ee6a2671f1d683328fcab5e77f3c7520d1e16b04b50465ea6e947d"||!d.startsWith("REPLAY_FAILURE_DIAGNOSTIC="))process.exit(1);const x=JSON.parse(d.slice("REPLAY_FAILURE_DIAGNOSTIC=".length));const b=fs.readFileSync(source);if(x.sqlstate!=="P0001"||x.kind!=="regulator_evidence_coverage_shortfall"||!Number.isSafeInteger(x.observedCount)||x.observedCount<0||x.observedCount>=55||crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")!=="286e62cbb63b77b23b9211ad8de53683d15ee0c4")process.exit(1)' "$profile" "$diagnostic" "$directory/$blocked"
+node "$root/tests/recovery/validate_blocked_suffix_receipt.mjs" "$profile" "$diagnostic" "$directory/$blocked"
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$target")" = none
 test "$(docker inspect --format '{{.Config.Image}}' "$target")" = supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
 test "$(docker inspect --format '{{index .Config.Labels "harbourview.recovery"}}' "$target")" = hv002-isolated

@@ -225,6 +225,7 @@ jobs:
           HV002_DIAGNOSTIC_SUFFIX_ONLY: '1'
         run: |
           bash -n tests/recovery/replay_blocked_suffix_diagnostics.sh
+          node tests/recovery/validate_blocked_suffix_receipt.mjs --self-test
           bash tests/recovery/run_full_schema_replay.sh
       - name: Replay disconnected Supabase PostgreSQL schema twice
         run: |

@@ -268,6 +268,8 @@ SQL
         # Probe the remaining SQL only on the disposable restored clone after
         # the verified prefix and original failure have been recorded. No later
         # ledger entries, checkpoint, application tests or success can follow.
+        echo HV002_BLOCKED_SUFFIX_DIAGNOSTIC_REQUESTED=1
+        # Keep strict replay failed regardless of diagnostic outcome.
         bash tests/recovery/replay_blocked_suffix_diagnostics.sh "$name" "$work/supabase/migrations" "$profile" "$work/failure-receipt.txt" || true
       fi
       return 1
