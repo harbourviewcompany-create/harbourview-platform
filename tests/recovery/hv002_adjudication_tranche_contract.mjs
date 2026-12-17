@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -330,4 +330,42 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify_direct$;
  rollback;
  \echo HV002_DIRECT_EVIDENCE_COMPATIBILITY=PASS
+ `)
+
+ // Reproduce Ecuador claim CHECK against the historical table, preserve qualifiers and FK.
+ const claimFile="20260923153000_primary_evidence_batch_cl_ec.sql"
+ const claimPatches=planHV002ClaimCompatibility({migrationFiles:[claimFile],readFile:readSuffix})
+ if(claimPatches.length!==1)throw Error('claim patch coverage mismatch')
+ const claimDDLRaw=readSuffix("20260913124753_market_entry_claim_provenance_and_payments.sql")
+ if(createHash('sha1').update('blob '+claimDDLRaw.length+'\0').update(claimDDLRaw).digest('hex')!=="908caac42d2e88a04579a29b6d60fd97637df20f")throw Error('historical claim DDL source changed')
+ const claimDDL=claimDDLRaw.toString('utf8').match(/create table if not exists public\.regulatory_market_access_claims \([^;]+;/)
+ if(!claimDDL)throw Error('claim fixture DDL missing')
+ const remapClaim=s=>s.replaceAll('public.regulatory_market_access_claims','hv002_claim_fixture.claims').replaceAll('public.regulatory_market_access_evidence','hv002_claim_fixture.evidence')
+ const oldClaim=remapClaim(claimPatches[0].anchor),newClaim=remapClaim(claimPatches[0].replacement)
+ console.log(String.raw`
+ begin;
+ create schema hv002_claim_fixture;
+ create table hv002_claim_fixture.evidence(evidence_key text primary key);
+ insert into hv002_claim_fixture.evidence values ('primary-evidence-cl-20260923'),('primary-evidence-ec-20260923');
+ `+remapClaim(claimDDL[0])+String.raw`
+ do $negative_claim$
+ begin
+   begin
+     execute $historical$`+oldClaim+String.raw`$historical$;
+     raise exception 'original claim constraint violation not reproduced';
+   exception when check_violation then null; end;
+   if exists(select 1 from hv002_claim_fixture.claims) then raise exception 'failed claim insertion changed data'; end if;
+ end
+ $negative_claim$;
+ `+newClaim+'\n'+newClaim+String.raw`
+ do $verify_claim$
+ begin
+   if (select count(*) from hv002_claim_fixture.claims)<>2
+   or not exists(select 1 from hv002_claim_fixture.claims where jurisdiction_iso2='EC' and product_class='finished_product' and claim_text like '%non-psychoactive cannabis or hemp%' and source_snapshot_sha256 is null)
+   or not exists(select 1 from hv002_claim_fixture.claims where jurisdiction_iso2='CL' and product_class='any')
+   then raise exception 'claim compatibility contract failed'; end if;
+ end
+ $verify_claim$;
+ rollback;
+ \echo HV002_CLAIM_COMPATIBILITY_CONTRACT=PASS
  `)
