@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility,planHV002CaptureVersionCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility,planHV002CaptureVersionCompatibility,planHV002LatePathwayIdentity} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -482,4 +482,40 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify_version$;
  rollback;
  \echo HV002_CAPTURE_VERSION_COMPATIBILITY=PASS
+ `)
+
+ // Native historical FK and citation-trigger regression with exact pathway DDL.
+ const latePathFiles=["20260925081500_primary_vu_hemp_medical_enrichment.sql","20260925090000_primary_ml_law83_14_enrichment.sql"]
+ const latePathPatches=planHV002LatePathwayIdentity({migrationFiles:latePathFiles,readFile:readSuffix})
+ if(latePathPatches.length!==2)throw Error('late pathway coverage mismatch')
+ const lateSchema=s=>s.replaceAll('public.','hv002_late_path_fixture.')
+ const oldLate=lateSchema(latePathPatches[0].anchor.split(';\n')[0]+';')
+ const fixedLate=latePathPatches.map(p=>lateSchema(p.replacement)).join('\n')
+ console.log(String.raw`
+ begin;
+ create schema hv002_late_path_fixture;
+ create table hv002_late_path_fixture.countries(id uuid primary key default gen_random_uuid(),iso_alpha2 text unique not null);
+ insert into hv002_late_path_fixture.countries(iso_alpha2) values ('VU'),('ML');
+ `+schemaSql.replaceAll('hv002_path_fixture.','hv002_late_path_fixture.')+String.raw`
+ do $negative_late$
+ begin
+   begin
+     execute $historical$`+oldLate+String.raw`$historical$;
+     raise exception 'original country FK failure not reproduced';
+   exception when foreign_key_violation then null; end;
+   if exists(select 1 from hv002_late_path_fixture.regulatory_pathways) then raise exception 'failed insertion changed rows'; end if;
+ end
+ $negative_late$;
+ `+fixedLate+'\n'+fixedLate+String.raw`
+ do $verify_late$
+ begin
+   if (select count(*) from hv002_late_path_fixture.regulatory_pathways)<>2
+   or (select count(*) from hv002_late_path_fixture.regulatory_citations)<>2
+   or (select count(*) from hv002_late_path_fixture.regulatory_pathways where verification='verified')<>2
+   or exists(select 1 from hv002_late_path_fixture.regulatory_pathways p join hv002_late_path_fixture.countries c on c.id=p.country_id where p.iso_alpha2<>c.iso_alpha2)
+   then raise exception 'late pathway identity or citation contract failed'; end if;
+ end
+ $verify_late$;
+ rollback;
+ \echo HV002_LATE_PATHWAY_IDENTITY_CONTRACT=PASS
  `)
