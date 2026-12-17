@@ -327,6 +327,20 @@ SQL
     return 1
   fi
   grep '^HV002_APP.*=PASS$' "$work/application-contract-$attempt.txt"
+  # Compile the actual committed Globe loader and SDK only after full SQL replay.
+  # npm installation runs with no lifecycle scripts; the application runs with
+  # network access limited to the disposable database's loopback namespace.
+  if [[ ! -s "$work/globe-http-probe.cjs" ]]; then
+    if ! npm ci --ignore-scripts > "$work/application-install.log" 2>&1 ||
+       ! ./node_modules/.bin/esbuild tests/recovery/replay_globe_http_contract.ts --bundle --platform=node --target=node24 --format=cjs --outfile="$work/globe-http-probe.cjs" > "$work/application-bundle.log" 2>&1; then
+      echo FULL_SCHEMA_REPLAY_BLOCKED=application_http_probe_build
+      return 1
+    fi
+  fi
+  if ! bash tests/recovery/run_globe_http_contract.sh "$name" "$work/globe-http-probe.cjs"; then
+    echo FULL_SCHEMA_REPLAY_BLOCKED=application_http_contract
+    return 1
+  fi
   # Reconcile actual successful execution receipts with exact prepared bytes and
   # every expected version/name in the resulting ledger. Extra historical guard
   # rows are separately fingerprinted and never counted as executed migrations.
@@ -389,6 +403,11 @@ SQL
       return 1
     fi
     echo HV002_RESTORED_APPLICATION_DATABASE_CONTRACT=PASS
+    if ! bash tests/recovery/run_globe_http_contract.sh "$restored_name" "$work/globe-http-probe.cjs"; then
+      echo FULL_DATABASE_RESTORE_BLOCKED=restored_application_http_contract
+      return 1
+    fi
+    echo HV002_RESTORED_GLOBE_HTTP_CONTRACT=PASS
     # Compare exact critical row fingerprints as an independent logical check
     # of the physically restored database, without exposing rows or credentials.
     for target in "$name" "$restored_name"; do
