@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -368,4 +368,63 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  $verify_claim$;
  rollback;
  \echo HV002_CLAIM_COMPATIBILITY_CONTRACT=PASS
+ `)
+
+ // Native historical aggregate-to-cell view transition; reject dependent objects without CASCADE.
+ const integrityFile="20260924073000_depth_evidence_integrity_layer.sql"
+ const integrityPatch=planHV002IntegrityViewCompatibility({migrationFiles:[integrityFile],readFile:readSuffix})[0]
+ const oldIntegrityRaw=readSuffix("20260922113000_jurisdiction_depth_integrity_view.sql")
+ if(createHash('sha1').update('blob '+oldIntegrityRaw.length+'\0').update(oldIntegrityRaw).digest('hex')!=="5c3e2170b1973bef00d56ba7baaa750652759265")throw Error('historical integrity view changed')
+ const integritySource=readSuffix(integrityFile).toString('utf8')
+ const integrityStart=integritySource.indexOf(integrityPatch.anchor)
+ const integrityEnd=integritySource.indexOf('create or replace view public.v_jurisdiction_depth_research_queue',integrityStart)
+ if(integrityStart<0||integrityEnd<=integrityStart)throw Error('integrity view boundary mismatch')
+ const remapIntegrity=s=>s.replaceAll('public.','hv002_integrity_fixture.')
+ const originalIntegrity=remapIntegrity(integritySource.slice(integrityStart,integrityEnd))
+ const fixedIntegrity=remapIntegrity(integritySource.slice(integrityStart,integrityEnd).replace(integrityPatch.anchor,()=>integrityPatch.replacement))
+ const guardIntegrity=remapIntegrity(integrityPatch.replacement.slice(0,integrityPatch.replacement.indexOf(integrityPatch.anchor)))
+ const gateStart=integritySource.indexOf('create or replace view public.v_depth_evidence_gate')
+ const gateEnd=integritySource.indexOf('grant select on public.v_jurisdiction_depth_integrity',gateStart)
+ if(gateStart<0||gateEnd<=gateStart)throw Error('integrity gate boundary mismatch')
+ const actualGate=remapIntegrity(integritySource.slice(gateStart,gateEnd))
+ console.log(String.raw`
+ begin;
+ create schema hv002_integrity_fixture;
+ create table hv002_integrity_fixture.v_jurisdiction_data_depth(jurisdiction_key text,country_name text,jurisdiction_level text);
+ create table hv002_integrity_fixture.jurisdiction_dimension_coverage(jurisdiction_key text,dimension_key text,status text,applicability text);
+ create table hv002_integrity_fixture.jurisdiction_data_depth_dimension_state(jurisdiction_key text,dimension_key text,applicability text,status text,evidence_count bigint,primary_source_count bigint,contract_version text);
+ create table hv002_integrity_fixture.jurisdiction_depth_evidence(jurisdiction_key text,dimension_key text,evidence_state text,negative_evidence boolean,freshness_deadline timestamptz);
+ create table hv002_integrity_fixture.jurisdiction_depth_research_queue(jurisdiction_key text,dimension_key text,status text);
+ insert into hv002_integrity_fixture.v_jurisdiction_data_depth values ('EC','Ecuador','national');
+ insert into hv002_integrity_fixture.jurisdiction_dimension_coverage values ('EC','country_intel','open','applicable');
+ insert into hv002_integrity_fixture.jurisdiction_data_depth_dimension_state values ('EC','country_intel','unknown','open',0,0,'2026-09-23.v2');
+ `+remapIntegrity(oldIntegrityRaw.toString('utf8'))+String.raw`
+ create view hv002_integrity_fixture.dependent as select country_name from hv002_integrity_fixture.v_jurisdiction_depth_integrity;
+ do $negative$
+ begin
+   begin
+     execute $old$`+originalIntegrity+String.raw`$old$;
+     raise exception 'original incompatible view transition not reproduced';
+   exception when invalid_table_definition then null; end;
+   begin
+     execute $guard$`+guardIntegrity+String.raw`$guard$;
+     raise exception 'dependent view was not protected';
+   exception when dependent_objects_still_exist then null; end;
+   if (select count(*) from hv002_integrity_fixture.dependent)<>1 then raise exception 'dependent view lost'; end if;
+ end
+ $negative$;
+ drop view hv002_integrity_fixture.dependent restrict;
+ `+fixedIntegrity+'\n'+actualGate+'\n'+fixedIntegrity+String.raw`
+ grant select on hv002_integrity_fixture.v_jurisdiction_depth_integrity to anon,authenticated;
+ do $verify$
+ begin
+   if (select count(*) from hv002_integrity_fixture.v_jurisdiction_depth_integrity where evidence_integrity_state='research_required')<>1
+   or (select gate from hv002_integrity_fixture.v_depth_evidence_gate)<>'HOLD'
+   or not has_table_privilege('anon','hv002_integrity_fixture.v_jurisdiction_depth_integrity','SELECT')
+   or not exists(select 1 from pg_catalog.pg_class c cross join lateral pg_catalog.pg_options_to_table(c.reloptions) o where c.oid='hv002_integrity_fixture.v_jurisdiction_depth_integrity'::regclass and o.option_name='security_invoker' and o.option_value='true')
+   then raise exception 'integrity view contract failed'; end if;
+ end
+ $verify$;
+ rollback;
+ \echo HV002_INTEGRITY_VIEW_COMPATIBILITY=PASS
  `)
