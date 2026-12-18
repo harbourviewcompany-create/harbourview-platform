@@ -71,3 +71,31 @@ accepts only the pinned config, platform manifest or index identity from Docker,
 and verifies a reconstructed local tag by saving and revalidating its config
 and rootfs. Actual runtime identity is used for disconnected containers.
 The failed run is not successful native certification.
+
+### Exact corrected-head results
+
+Commit 31b368c0662ca7adfe2d020b04e5c6a3a9450be4, run
+[50308509775](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/50308509775):
+- Job 155180420594: real ECR platform manifest pulled; 460472320-byte public
+  PostgreSQL image archive written, original image removed, every layer/config
+  independently verified before Docker loaded it, native PostgreSQL query
+  passed without a registry pull. RECOVERY_IMAGE_ALTERNATE_AND_OFFLINE_CACHE=PASS.
+- Job 155180420691: pgvector 0.8.2, ARTIFACT_EMBEDDING_TRANSACTIONS=PASS.
+- Job 155180420251: native pg_net source compiled at 698fb055, actual version
+  0.20.4, REAL_PGNET_CONTRACT=PASS.
+- Organization restoration, historical source contracts, matrix reconciliation,
+  isolated SQL contracts and migration preparation all passed. Full ordered
+  migration replay remains separately gated.
+
+### Automatic zero-metered-storage policy
+
+Supersedes the original manual opt-in. The workflow now reads the repository
+cache storage limit through GitHub's documented read-only Actions cache endpoint
+using the ephemeral GitHub token with Actions read permission. If that endpoint
+returns an integer included limit at or below 10 GB, caching is automatically
+enabled; if not, no archive is uploaded. The service limit is never modified.
+The variable HV_RECOVERY_CACHE_ENABLED=0 disables remote cache use.
+A dependent job on a separate fresh runner must obtain an exact cache hit
+and verify the archive and run PostgreSQL with pulls disabled before emitting
+RECOVERY_CACHE_CROSS_RUNNER=PASS. An unconfirmed quota emits an explicit blocked
+receipt, never the pass marker. No historical database contents are cached.

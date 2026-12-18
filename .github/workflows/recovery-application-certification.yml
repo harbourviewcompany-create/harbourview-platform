@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: recovery-app-${{ github.ref }}
   cancel-in-progress: true
@@ -34,7 +35,7 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: node
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - name: Run offline application checks
         run: |
           docker run --pull=never --rm --network none -v "$PWD:/work" -w /work \

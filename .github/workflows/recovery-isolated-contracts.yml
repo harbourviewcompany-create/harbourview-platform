@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   isolated-recovery:
     runs-on: ubuntu-latest
@@ -16,7 +17,7 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '22'
@@ -96,11 +97,11 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - uses: ./.github/actions/recovery-image
         with:
           image: python
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - name: Real pg_net HTTPS transaction contract
         run: bash tests/recovery/run_real_pgnet.sh
 
@@ -114,7 +115,7 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - name: Start disposable organization PostgreSQL 17
         run: |
           set -euo pipefail
@@ -191,7 +192,7 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - name: Execute exact matrix migration in disposable fixture
         run: bash tests/recovery/run_depth_matrix_reconciliation.sh
 
@@ -205,7 +206,7 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - name: Compare historical indexes and freshness function in disconnected PostgreSQL
         run: bash tests/recovery/run_historical_source_contracts.sh
 
@@ -219,7 +220,7 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: supabase-postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - name: Verify real pgvector embedding transaction
         run: |
           bash -n tests/recovery/run_artifact_embedding_transactions.sh
@@ -235,11 +236,11 @@ jobs:
       - uses: ./.github/actions/recovery-image
         with:
           image: supabase-postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - uses: ./.github/actions/recovery-image
         with:
           image: storage
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '22'
@@ -290,7 +291,7 @@ jobs:
         run: python3 -m unittest discover -s tests/recovery -p test_acquire_ci_image.py
       - name: Force actual alternative registry and verify offline cache round trip
         env:
-          HV_CI_IMAGE_CACHE_DIR: ${{ runner.temp }}/hv-image-contract
+          HV_CI_IMAGE_CACHE_DIR: ${{ runner.temp }}/hv-ci-images
         run: |
           set -euo pipefail
           helper=tests/recovery/acquire_ci_image.py
@@ -312,3 +313,22 @@ jobs:
             sleep 1
           done
           exit 1
+      - name: Persist the verified alternate-registry archive within included quota
+        uses: ./.github/actions/recovery-image
+        with:
+          image: postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
+
+  image-cache-cross-runner:
+    needs: image-acquisition-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
+          cache-only: 'true'
