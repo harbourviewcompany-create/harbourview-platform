@@ -10,8 +10,13 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
-docker build -f tests/recovery/Dockerfile.pgnet -t hv-pgnet-fixture:0.20.4 tests/recovery
-docker pull python:3.12-slim
+base_id="$(python3 tests/recovery/acquire_ci_image.py acquire postgres)"
+python_id="$(python3 tests/recovery/acquire_ci_image.py acquire python)"
+base_tag="localhost/hv-recovery-pgbase:${base_id#sha256:}"
+docker tag "$base_id" "$base_tag"
+test "$(docker image inspect --format '{{.Id}}' "$base_tag")" = "$base_id"
+DOCKER_BUILDKIT=0 docker build --pull=false --build-arg BASE_IMAGE="$base_tag" -f tests/recovery/Dockerfile.pgnet -t hv-pgnet-fixture:0.20.4 tests/recovery
+fixture_id="$(docker image inspect --format '{{.Id}}' hv-pgnet-fixture:0.20.4)"
 docker network create --internal hv-recovery-internal
 openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
   -subj '/CN=fixture.invalid' -addext 'subjectAltName=DNS:fixture.invalid' \
@@ -33,12 +38,12 @@ ctx.load_cert_chain('/fixture/fixture.crt', '/fixture/key.pem')
 server.socket = ctx.wrap_socket(server.socket, server_side=True)
 server.serve_forever()
 PY
-docker run --rm -d --name hv-pgnet-https --network hv-recovery-internal \
-  --network-alias fixture.invalid -v "$work:/fixture:ro" python:3.12-slim python /fixture/server.py
-docker run --rm -d --name hv-pgnet-db --network hv-recovery-internal \
+docker run --pull=never --rm -d --name hv-pgnet-https --network hv-recovery-internal \
+  --network-alias fixture.invalid -v "$work:/fixture:ro" "$python_id" python /fixture/server.py
+docker run --pull=never --rm -d --name hv-pgnet-db --network hv-recovery-internal \
   -e POSTGRES_PASSWORD=fixture-only \
   -v "$work/fixture.crt:/usr/local/share/ca-certificates/recovery-fixture.crt:ro" \
-  --entrypoint bash hv-pgnet-fixture:0.20.4 -ec \
+  --entrypoint bash "$fixture_id" -ec \
   'update-ca-certificates; exec docker-entrypoint.sh postgres -c shared_preload_libraries=pg_net -c pg_net.database_name=postgres'
 run_sql() { docker exec -i hv-pgnet-db psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres "$@"; }
 ready=false

@@ -1,5 +1,6 @@
 # Test-only image, built on a disposable GitHub runner. No production credentials.
-FROM postgres:17.6
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential git ca-certificates libcurl4-openssl-dev libicu-dev libssl-dev libxml2-dev postgresql-server-dev-17 \
     && rm -rf /var/lib/apt/lists/*

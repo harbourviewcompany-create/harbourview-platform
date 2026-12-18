@@ -4,7 +4,7 @@ umask 077
 cd "$(dirname "$0")/../.."
 name=hv-globe-publication-${GITHUB_RUN_ID:-$$}
 if docker inspect "$name" >/dev/null 2>&1; then exit 1; fi
-docker run --rm -d --name "$name" --network none --security-opt no-new-privileges -e POSTGRES_PASSWORD=fixture-only postgres:17.6 >/dev/null
+docker run --pull=never --rm -d --name "$name" --network none --security-opt no-new-privileges -e POSTGRES_PASSWORD=fixture-only "$(python3 tests/recovery/acquire_ci_image.py acquire postgres)" >/dev/null
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 sql(){ docker exec -i -e PGPASSWORD=fixture-only "$name" psql -X -h 127.0.0.1 -U postgres -d postgres -qAt -v ON_ERROR_STOP=1 "$@"; }
 ready=false

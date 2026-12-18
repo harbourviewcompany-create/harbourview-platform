@@ -18,7 +18,7 @@ test -d "$directory"
 case "$directory/" in "$root/"*) exit 1;; esac
 node "$root/tests/recovery/validate_blocked_suffix_receipt.mjs" "$profile" "$diagnostic" "$directory/$blocked"
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$target")" = none
-test "$(docker inspect --format '{{.Config.Image}}' "$target")" = supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
+test "$(docker inspect --format '{{.Image}}' "$target")" = "$(python3 "$(dirname "$0")/acquire_ci_image.py" id supabase-postgres)"
 test "$(docker inspect --format '{{index .Config.Labels "harbourview.recovery"}}' "$target")" = hv002-isolated
 test "$(docker inspect --format '{{len .HostConfig.Binds}}' "$target")" = 0
 test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$target")" = 0

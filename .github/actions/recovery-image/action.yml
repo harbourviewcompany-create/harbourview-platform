@@ -1,0 +1,37 @@
+name: Acquire verified recovery image
+description: Resolve a locked public fixture image; optionally use bounded GitHub cache storage.
+inputs:
+  image:
+    description: Image name from tests/recovery/ci-image-lock.json
+    required: true
+  cache-enabled:
+    description: Explicit opt-in to persistent public image cache (never database data)
+    required: false
+    default: '0'
+runs:
+  using: composite
+  steps:
+    - name: Restore exact locked image archive
+      if: inputs.cache-enabled == '1'
+      id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ runner.temp }}/hv-ci-images/${{ inputs.image }}.tar
+        key: hv-recovery-image-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/recovery/ci-image-lock.json', 'tests/recovery/acquire_ci_image.py') }}-${{ inputs.image }}
+    - name: Acquire and verify image
+      id: acquire
+      shell: bash
+      env:
+        IMAGE_NAME: ${{ inputs.image }}
+        HV_CI_IMAGE_CACHE_DIR: ${{ inputs.cache-enabled == '1' && format('{0}/hv-ci-images', runner.temp) || '' }}
+      run: |
+        python3 tests/recovery/acquire_ci_image.py acquire "$IMAGE_NAME"
+        if [[ -n "$HV_CI_IMAGE_CACHE_DIR" && -f "$HV_CI_IMAGE_CACHE_DIR/$IMAGE_NAME.tar" ]]; then
+          echo 'archive=true' >> "$GITHUB_OUTPUT"
+        fi
+    - name: Persist verified public image archive
+      if: inputs.cache-enabled == '1' && steps.cache.outputs.cache-hit != 'true' && steps.acquire.outputs.archive == 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ runner.temp }}/hv-ci-images/${{ inputs.image }}.tar
+        key: ${{ steps.cache.outputs.cache-primary-key }}

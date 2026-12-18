@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-image=supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
+image="$(python3 tests/recovery/acquire_ci_image.py acquire supabase-postgres)"
 work="$(mktemp -d)"
 name="hv-schema-replay-${GITHUB_RUN_ID:-$$}"
 target="$name-restored"
@@ -16,8 +16,7 @@ cleanup(){
 trap cleanup EXIT
 fail(){ echo "HV002_NATIVE_ENGINE_BLOCKED=$1"; exit 1; }
 if docker inspect "$name" >/dev/null 2>&1 || docker inspect "$target" >/dev/null 2>&1; then fail container_collision; fi
-docker pull "$image" >/dev/null
-docker run -d --name "$name" --network none --no-healthcheck \
+docker run --pull=never -d --name "$name" --network none --no-healthcheck \
   --security-opt no-new-privileges --label harbourview.recovery=hv002-isolated \
   -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=postgres -e PGPORT=5432 \
   -e POSTGRES_PORT=5432 -e PGPASSWORD=fixture-only \

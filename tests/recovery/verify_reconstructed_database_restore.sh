@@ -10,7 +10,7 @@ work="${2:?temporary work directory required}"
 [[ "$name" =~ ^hv-schema-replay-[0-9]+$ ]]
 test -d "$work"
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
-test "$(docker inspect --format '{{.Config.Image}}' "$name")" = 'supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00'
+test "$(docker inspect --format '{{.Image}}' "$name")" = "$(python3 "$(dirname "$0")/acquire_ci_image.py" id supabase-postgres)"
 test "$(docker inspect --format '{{len .HostConfig.Binds}}' "$name")" = 0
 test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$name")" = 0
 psql_db() { docker exec -i "$name" psql -X -h 127.0.0.1 -U supabase_admin -d "$1" -qAt -v ON_ERROR_STOP=1 -v VERBOSITY=sqlstate "${@:2}"; }

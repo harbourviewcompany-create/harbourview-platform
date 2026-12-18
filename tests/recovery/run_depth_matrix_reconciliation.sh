@@ -6,7 +6,7 @@ cd "$ROOT"
 name="hv-depth-matrix-${GITHUB_RUN_ID:-$$}"
 cleanup() { docker rm -f -v "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
-docker run --rm -d --name "$name" --network none -e POSTGRES_PASSWORD=fixture-only postgres:17.6 >/dev/null
+docker run --pull=never --rm -d --name "$name" --network none -e POSTGRES_PASSWORD=fixture-only "$(python3 tests/recovery/acquire_ci_image.py acquire postgres)" >/dev/null
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
 ready=false
 for i in $(seq 1 60); do

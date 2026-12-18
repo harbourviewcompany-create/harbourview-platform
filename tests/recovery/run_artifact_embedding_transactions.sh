@@ -3,11 +3,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 # Reuse the already pinned PostgreSQL image from the existing full replay.
-image=supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
+image="$(python3 tests/recovery/acquire_ci_image.py acquire supabase-postgres)"
 name="hv-embed-fixture-${GITHUB_RUN_ID:-local}"
 trap 'docker rm -f -v "$name" >/dev/null 2>&1 || true' EXIT
-docker pull "$image"
-docker run --rm -d --name "$name" --network none --no-healthcheck --security-opt no-new-privileges \
+docker run --pull=never --rm -d --name "$name" --network none --no-healthcheck --security-opt no-new-privileges \
   -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=postgres -e PGPASSWORD=fixture-only \
   -e PGPORT=5432 -e POSTGRES_PORT=5432 "$image" postgres -c config_file=/etc/postgresql/postgresql.conf \
   -c cron.launch_active_jobs=off >/dev/null

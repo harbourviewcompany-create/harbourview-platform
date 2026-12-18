@@ -11,14 +11,11 @@ test -s "$bundle"
 rest="$target-postgrest"
 cleanup(){ docker rm -f -v "$rest" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
-docker pull postgrest/postgrest:v14.18 >/dev/null
-docker pull node:24-bookworm >/dev/null
-rest_image="$(docker image inspect --format '{{index .RepoDigests 0}}' postgrest/postgrest:v14.18)"
-client_image="$(docker image inspect --format '{{index .RepoDigests 0}}' node:24-bookworm)"
-[[ "$rest_image" =~ @sha256:[0-9a-f]{64}$ && "$client_image" =~ @sha256:[0-9a-f]{64}$ ]]
-echo "HV002_POSTGREST_IMAGE=$rest_image"
-echo "HV002_HTTP_CLIENT_IMAGE=$client_image"
-docker run -d --name "$rest" --network "container:$target" --no-healthcheck --security-opt no-new-privileges \
+rest_image="$(python3 tests/recovery/acquire_ci_image.py acquire postgrest)"
+client_image="$(python3 tests/recovery/acquire_ci_image.py acquire node)"
+echo "HV002_POSTGREST_IMAGE=$(python3 tests/recovery/acquire_ci_image.py canonical postgrest)"
+echo "HV002_HTTP_CLIENT_IMAGE=$(python3 tests/recovery/acquire_ci_image.py canonical node)"
+docker run --pull=never -d --name "$rest" --network "container:$target" --no-healthcheck --security-opt no-new-privileges \
   -e PGRST_DB_URI=postgres://authenticator:fixture-only@127.0.0.1:5432/postgres \
   -e PGRST_DB_SCHEMAS=public,graphql_public,job_search,api \
   -e PGRST_DB_EXTRA_SEARCH_PATH=public \
@@ -34,5 +31,5 @@ for i in $(seq 1 60); do
   sleep 1
 done
 if [[ "$ready" != true ]]; then echo HV002_GLOBE_HTTP_BLOCKED=postgrest_readiness; exit 1; fi
-docker run --rm -i --network "container:$target" --security-opt no-new-privileges \
+docker run --pull=never --rm -i --network "container:$target" --security-opt no-new-privileges \
   "$client_image" node - < "$bundle"

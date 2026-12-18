@@ -8,11 +8,15 @@ permissions:
 jobs:
   isolated-recovery:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '22'
@@ -33,7 +37,7 @@ jobs:
       - name: Start disposable no-network PostgreSQL 17
         run: |
           set -euo pipefail
-          docker run --rm -d --name hv-recovery-db --network none -e POSTGRES_PASSWORD=fixture-only postgres:17.6
+          docker run --pull=never --rm -d --name hv-recovery-db --network none -e POSTGRES_PASSWORD=fixture-only "$(python3 tests/recovery/acquire_ci_image.py acquire postgres)"
           for i in $(seq 1 60); do
             # The image's temporary initialization server is socket-only. Wait
             # for a successful TCP query against the final server before tests.
@@ -84,25 +88,37 @@ jobs:
         run: docker rm -f hv-recovery-db >/dev/null 2>&1 || true
   real-pgnet:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: python
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - name: Real pg_net HTTPS transaction contract
         run: bash tests/recovery/run_real_pgnet.sh
 
   organization-recovery:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - name: Start disposable organization PostgreSQL 17
         run: |
           set -euo pipefail
-          docker run --rm -d --name hv-org-db --network none -e POSTGRES_PASSWORD=fixture-only postgres:17.6
+          docker run --pull=never --rm -d --name hv-org-db --network none -e POSTGRES_PASSWORD=fixture-only "$(python3 tests/recovery/acquire_ci_image.py acquire postgres)"
           for i in $(seq 1 60); do
             # The official image starts a temporary socket-only server during init.
             # Only the final server accepts loopback TCP; also verify the socket
@@ -167,31 +183,43 @@ jobs:
 
   depth-matrix-reconciliation:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - name: Execute exact matrix migration in disposable fixture
         run: bash tests/recovery/run_depth_matrix_reconciliation.sh
 
   historical-source-contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - name: Compare historical indexes and freshness function in disconnected PostgreSQL
         run: bash tests/recovery/run_historical_source_contracts.sh
 
   artifact-embedding-transactions:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: supabase-postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - name: Verify real pgvector embedding transaction
         run: |
           bash -n tests/recovery/run_artifact_embedding_transactions.sh
@@ -199,11 +227,19 @@ jobs:
 
   full-schema-replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: supabase-postgres
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: storage
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '22'
@@ -241,3 +277,38 @@ jobs:
             exit 1
           fi
           node tests/recovery/replay_certification.mjs "$transcript" tests/recovery/replay_recovery_profile.json "$GITHUB_SHA" "${statuses[0]}"
+
+
+  image-acquisition-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test fail-closed archive and registry acquisition
+        run: python3 -m unittest discover -s tests/recovery -p test_acquire_ci_image.py
+      - name: Force actual alternative registry and verify offline cache round trip
+        env:
+          HV_CI_IMAGE_CACHE_DIR: ${{ runner.temp }}/hv-image-contract
+        run: |
+          set -euo pipefail
+          helper=tests/recovery/acquire_ci_image.py
+          expected="$(python3 "$helper" id postgres)"
+          if docker image inspect "$expected" >/dev/null 2>&1; then docker image rm -f "$expected"; fi
+          image="$(python3 "$helper" acquire postgres --alternate-only)"
+          test "$image" = "$expected"
+          test -s "$HV_CI_IMAGE_CACHE_DIR/postgres.tar"
+          docker image rm -f "$image"
+          if docker image inspect "$image" >/dev/null 2>&1; then exit 1; fi
+          test "$(python3 "$helper" acquire postgres --offline)" = "$image"
+          docker run --rm -d --pull=never --network none --name hv-image-proof -e POSTGRES_PASSWORD=fixture-only "$image"
+          trap 'docker rm -f hv-image-proof >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do
+            if docker exec -e PGPASSWORD=fixture-only hv-image-proof psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc "select current_setting('server_version_num')::int between 170000 and 179999" | grep -qx t; then
+              echo RECOVERY_IMAGE_ALTERNATE_AND_OFFLINE_CACHE=PASS
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1

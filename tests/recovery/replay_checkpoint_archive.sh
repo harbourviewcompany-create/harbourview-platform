@@ -10,7 +10,7 @@ source="${2:?isolated source container}"
 target="${source}-restored"
 identity="${3:?expected checkpoint identity JSON}"
 directory="${4:?private local archive directory}"
-image='supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00'
+image="$(python3 "$(dirname "$0")/acquire_ci_image.py" id supabase-postgres)"
 [[ "$source" =~ ^hv-schema-replay-[0-9]+$ ]]
 [[ "$mode" = create || "$mode" = restore ]]
 [[ "$directory" = /* && "$directory" != / ]]
@@ -43,7 +43,7 @@ fail(){ echo "HV002_CHECKPOINT_BLOCKED=$1"; exit 1; }
 isolation(){
   local c="$1"
   test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$c")" = none || return 1
-  test "$(docker inspect --format '{{.Config.Image}}' "$c")" = "$image" || return 1
+  test "$(docker inspect --format '{{.Image}}' "$c")" = "$image" || return 1
   test "$(docker inspect --format '{{len .HostConfig.Binds}}' "$c")" = 0 || return 1
   test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$c")" = 0 || return 1
   test "$(docker inspect --format '{{index .Config.Labels "harbourview.recovery"}}' "$c")" = hv002-isolated || return 1
@@ -94,7 +94,7 @@ restore_and_compare(){
   local bundle="$1"
   verify_bundle "$bundle"
   if docker inspect "$target" >/dev/null 2>&1; then fail target_already_exists; fi
-  docker run --rm -d --name "$target" --network none --no-healthcheck --security-opt no-new-privileges \
+  docker run --pull=never --rm -d --name "$target" --network none --no-healthcheck --security-opt no-new-privileges \
     --label harbourview.recovery=hv002-isolated \
     -e POSTGRES_PASSWORD=fixture-only -e PGPASSWORD=fixture-only -e PGPORT=5432 -e POSTGRES_PORT=5432 \
     --entrypoint /bin/sh "$image" -c 'sleep infinity' >/dev/null || fail target_creation

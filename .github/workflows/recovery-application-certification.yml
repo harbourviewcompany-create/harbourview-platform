@@ -20,7 +20,7 @@ concurrency:
 jobs:
   application-checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -31,16 +31,18 @@ jobs:
           cache: npm
       - name: Install dependencies (no lifecycle scripts or production secrets)
         run: npm ci --ignore-scripts
-      - name: Pull local check runtime
-        run: docker pull node:24-bookworm
+      - uses: ./.github/actions/recovery-image
+        with:
+          image: node
+          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || '0' }}
       - name: Run offline application checks
         run: |
-          docker run --rm --network none -v "$PWD:/work" -w /work \
+          docker run --pull=never --rm --network none -v "$PWD:/work" -w /work \
             -e CI=true -e NEXT_TELEMETRY_DISABLED=1 \
             -e NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
             -e NEXT_PUBLIC_SUPABASE_ANON_KEY=fixture-only-anon-key \
             -e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=fixture-only-publishable-key \
-            node:24-bookworm bash -c '
+            "$(python3 tests/recovery/acquire_ci_image.py acquire node)" bash -c '
               status=0
               check() {
                 label="$1"; shift

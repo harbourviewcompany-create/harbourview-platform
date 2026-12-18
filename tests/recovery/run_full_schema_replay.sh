@@ -34,10 +34,12 @@ cp -a supabase/migrations supabase/release-controls "$work/supabase/"
 cp scripts/prepare-production-faithful-migration-replay.mjs "$work/scripts/"
 (cd "$work" && node scripts/prepare-production-faithful-migration-replay.mjs --apply)
 # Only the image pull uses runner networking; the database always uses network none.
-docker pull "$image"
-docker pull "$storage_image"
-docker image inspect --format 'REPLAY_STORAGE_IMAGE={{index .RepoDigests 0}}' "$storage_image"
-docker image inspect --format 'REPLAY_IMAGE={{index .RepoDigests 0}}' "$image"
+runtime_image="$(python3 tests/recovery/acquire_ci_image.py acquire supabase-postgres)"
+storage_runtime_image="$(python3 tests/recovery/acquire_ci_image.py acquire storage)"
+echo "REPLAY_IMAGE=$image"
+echo "REPLAY_STORAGE_IMAGE=$storage_image"
+echo "REPLAY_IMAGE_CONFIG=$runtime_image"
+echo "REPLAY_STORAGE_IMAGE_CONFIG=$storage_runtime_image"
 export LC_ALL=C
 mapfile -t files < <(find "$work/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print | sort)
 test "${#files[@]}" -eq "$expected_migrations"
@@ -51,11 +53,11 @@ node tests/recovery/replay_ledger_proof.mjs --self-test
 run_replay() {
   local attempt="$1" count=0 ready=false file
   # Retain the disposable source across a clean shutdown for cold checkpoints.
-  docker run -d --name "$name" --network none --no-healthcheck \
+  docker run --pull=never -d --name "$name" --network none --no-healthcheck \
     --security-opt no-new-privileges --label harbourview.recovery=hv002-isolated \
     -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=postgres \
     -e PGPORT=5432 -e POSTGRES_PORT=5432 -e PGPASSWORD=fixture-only \
-    "$image" postgres -c config_file=/etc/postgresql/postgresql.conf \
+    "$runtime_image" postgres -c config_file=/etc/postgresql/postgresql.conf \
     -c cron.launch_active_jobs=off > /dev/null
   test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
   for i in $(seq 1 120); do
@@ -139,14 +141,14 @@ SQL
   }
   anon_key="$(make_fixture_token anon)"
   service_key="$(make_fixture_token service_role)"
-  docker run -d --name "$storage_name" --network "container:$name" --no-healthcheck \
+  docker run --pull=never -d --name "$storage_name" --network "container:$name" --no-healthcheck \
     --security-opt no-new-privileges \
     -e DATABASE_URL=postgres://supabase_storage_admin:fixture-only@127.0.0.1:5432/postgres \
     -e ANON_KEY="$anon_key" -e SERVICE_KEY="$service_key" -e AUTH_JWT_SECRET="$fixture_jwt_secret" \
     -e STORAGE_PUBLIC_URL=http://127.0.0.1:5000 -e STORAGE_BACKEND=file \
     -e GLOBAL_S3_BUCKET=fixture -e FILE_STORAGE_BACKEND_PATH=/var/lib/storage \
     -e TENANT_ID=fixture -e REGION=local -e FILE_SIZE_LIMIT=52428800 -e ENABLE_IMAGE_TRANSFORMATION=false \
-    "$storage_image" > /dev/null
+    "$storage_runtime_image" > /dev/null
   test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$name")" = none
   local storage_ready=false
   for i in $(seq 1 120); do
