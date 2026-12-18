@@ -23,6 +23,14 @@ jobs:
   npm-audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: platform
+            directory: .
+          - name: studio
+            directory: tools/intelligence-engine-studio
     steps:
       - name: Checkout exact source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,20 +42,34 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
+          cache-dependency-path: ${{ matrix.directory }}/package-lock.json
 
       - name: Capture npm dependency audit
         shell: bash
+        env:
+          AUDIT_DIRECTORY: ${{ matrix.directory }}
         run: |
           set -euo pipefail
           mkdir -p artifacts/dependency-audit
-          npm audit --json > artifacts/dependency-audit/npm-audit.json || true
+          (cd "$AUDIT_DIRECTORY" && npm audit --json) > artifacts/dependency-audit/npm-audit.json || true
           node <<'NODE'
           const fs = require('node:fs')
           const reportPath = 'artifacts/dependency-audit/npm-audit.json'
           const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'))
-          const counts = report.metadata?.vulnerabilities ?? {}
+          if (report.error || !report.metadata?.vulnerabilities) {
+            throw new Error('Dependency audit did not return valid vulnerability metadata')
+          }
+          const counts = report.metadata.vulnerabilities
+          for (const key of ['total', 'critical', 'high', 'moderate', 'low', 'info']) {
+            if (!Number.isSafeInteger(counts[key]) || counts[key] < 0) {
+              throw new Error('Invalid dependency audit count: ' + key)
+            }
+          }
+          if (counts.total !== counts.critical + counts.high + counts.moderate + counts.low + counts.info) {
+            throw new Error('Inconsistent dependency audit counts')
+          }
           const summary = {
             generatedAt: new Date().toISOString(),
             total: Number(counts.total ?? 0),
@@ -94,7 +116,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: dependency-security-audit-${{ github.run_id }}
+          name: dependency-security-audit-${{ matrix.name }}-${{ github.run_id }}
           path: artifacts/dependency-audit/
           if-no-files-found: error
           retention-days: 14
