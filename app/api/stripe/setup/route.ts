@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdminApiAuth } from '@/lib/auth/adminApiAuth'
 import {
@@ -17,6 +18,7 @@ async function stripeRequest(path: string, method = 'GET', body?: Record<string,
     headers: {
       Authorization: `Bearer ${key}`,
       'Content-Type': 'application/x-www-form-urlencoded',
+      ...(method === 'POST' ? { 'Idempotency-Key': `harbourview-setup-v2-${createHash('sha256').update(path + JSON.stringify(body)).digest('hex')}` } : {}),
     },
     body: body ? new URLSearchParams(body).toString() : undefined,
   })
@@ -30,11 +32,12 @@ async function setVercelEnv(key: string, value: string, vercelToken: string) {
     `https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/env?teamId=${VERCEL_TEAM_ID}`,
     { headers: { Authorization: `Bearer ${vercelToken}` } }
   )
+  if (!check.ok) throw new Error(`Vercel environment lookup rejected (HTTP ${check.status})`)
   const existing = await check.json()
   const found = existing.envs?.find((e: { key: string }) => e.key === key)
 
   if (found) {
-    await fetch(
+    const write = await fetch(
       `https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/env/${found.id}?teamId=${VERCEL_TEAM_ID}`,
       {
         method: 'PATCH',
@@ -42,8 +45,9 @@ async function setVercelEnv(key: string, value: string, vercelToken: string) {
         body: JSON.stringify({ value, target: ['production', 'preview'] }),
       }
     )
+    if (!write.ok) throw new Error(`Vercel environment update rejected (HTTP ${write.status})`)
   } else {
-    await fetch(
+    const write = await fetch(
       `https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/env?teamId=${VERCEL_TEAM_ID}`,
       {
         method: 'POST',
@@ -51,6 +55,7 @@ async function setVercelEnv(key: string, value: string, vercelToken: string) {
         body: JSON.stringify({ key, value, type: 'encrypted', target: ['production', 'preview'] }),
       }
     )
+    if (!write.ok) throw new Error(`Vercel environment creation rejected (HTTP ${write.status})`)
   }
 }
 
@@ -134,6 +139,7 @@ export async function POST(req: NextRequest) {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${stripeKey}`,
+          'Idempotency-Key': `harbourview-webhook-v2-${createHash('sha256').update(webhookUrl).digest('hex')}`,
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: webhookParams.toString(),
@@ -169,23 +175,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    try {
-      await fetch(
-        `https://api.vercel.com/v13/deployments?teamId=${VERCEL_TEAM_ID}`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${vercelToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: 'harbourview-platform',
-            gitSource: { type: 'github', ref: 'main', repoId: '958888474' },
-          }),
-        }
-      )
-    } catch {
-      errors.push('Redeploy trigger failed — redeploy manually in Vercel')
-    }
+    if (errors.length) return NextResponse.json({ ok: false, results, errors }, { status: 502 })
 
-    return NextResponse.json({ ok: true, results, errors: errors.length ? errors : null })
+    // Deployment belongs to the reviewed release pipeline, which validates the
+    // exact commit and production target before activating these settings.
+    return NextResponse.json({
+      ok: true, results, errors: null,
+      deploymentRequired: true,
+      action: 'Configuration saved. Publish the reviewed commit through the controlled production release workflow to activate these settings.',
+    })
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : 'Unknown error' }, { status: 500 })
   }

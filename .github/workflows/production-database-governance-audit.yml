@@ -26,6 +26,7 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       GITHUB_TOKEN: ${{ github.token }}
       PYTHONUNBUFFERED: '1'
     steps:
@@ -34,6 +35,9 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
       - name: Resolve production database credential without exposing secrets
         # Protected main only. Reuse the same database password secret as the
         # existing migration reconciliation workflow if the URL secret is unset.
@@ -47,8 +51,10 @@ jobs:
             # libpq reads PGPASSWORD directly; the DSN contains no password.
             echo 'SUPABASE_DB_URL=postgresql://postgres.zvxdgdkukjrrwamdpqrg@aws-1-us-west-2.pooler.supabase.com:5432/postgres?sslmode=require' >> "${GITHUB_ENV}"
             echo "Using existing protected database password with session pooler."
+          elif [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            echo "Using configured read-only Management API migration ledger path."
           else
-            echo "::error::Set SUPABASE_DB_URL or SUPABASE_DB_PASSWORD for production governance."
+            echo "::error::Set SUPABASE_DB_URL, SUPABASE_DB_PASSWORD or SUPABASE_ACCESS_TOKEN for production governance."
             exit 1
           fi
       - name: Verify production governance and migration attribution

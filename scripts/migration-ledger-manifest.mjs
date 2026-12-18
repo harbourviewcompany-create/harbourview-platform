@@ -161,7 +161,7 @@ export function loadLiveVersionEquivalences(equivalencePath, { allowMissing = fa
     throw new Error('Migration live-version equivalence manifest must define an equivalences array')
   }
 
-  const liveVersions = new Set()
+  const liveVersions = new Map()
   const repositoryVersions = new Set()
   for (const entry of entries) {
     if (!VERSION_RE.test(entry.live_version ?? '')) {
@@ -217,13 +217,17 @@ export function loadLiveVersionEquivalences(equivalencePath, { allowMissing = fa
       }
     }
 
-    if (liveVersions.has(entry.live_version)) {
-      throw new Error(`Duplicate live migration equivalence: ${entry.live_version}`)
+    const previous = liveVersions.get(entry.live_version)
+    if (previous && (
+      previous.git_blob_sha !== entry.git_blob_sha ||
+      (previous.repository_version_state ?? null) !== repositoryVersionState
+    )) {
+      throw new Error(`Conflicting live migration equivalence: ${entry.live_version}`)
     }
     if (repositoryVersions.has(entry.repository_version)) {
       throw new Error(`Duplicate repository migration equivalence: ${entry.repository_version}`)
     }
-    liveVersions.add(entry.live_version)
+    liveVersions.set(entry.live_version, entry)
     repositoryVersions.add(entry.repository_version)
   }
 

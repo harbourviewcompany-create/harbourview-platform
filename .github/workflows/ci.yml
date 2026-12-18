@@ -14,6 +14,23 @@ env:
   NODE_VERSION: '24'
 
 jobs:
+  env-check:
+    name: Critical Env Secrets
+    # Production secrets are never exposed to pull requests or fork code.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+      - name: Validate live Vercel production integration credentials
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/check-vercel-production-env.mjs
+
   install:
     name: Install
     runs-on: ubuntu-latest

@@ -28,7 +28,7 @@ const versions = {
 
 const failures = []
 const nodeMajor = parse(versions.node)[0]
-if (nodeMajor !== 22) failures.push(`Node.js must be 22.x; resolved ${versions.node}`)
+if (nodeMajor !== 24) failures.push(`Node.js must be 24.x; resolved ${versions.node}`)
 if (!gte(versions.next, '16.2.11')) failures.push(`Next.js security floor is 16.2.11; resolved ${versions.next}`)
 if (!gte(versions.playwright, '1.62.0')) failures.push(`Playwright baseline is 1.62.0; resolved ${versions.playwright}`)
 if (!gte(versions.typescript, '5.0.0')) failures.push(`TypeScript floor is 5.0.0; resolved ${versions.typescript}`)

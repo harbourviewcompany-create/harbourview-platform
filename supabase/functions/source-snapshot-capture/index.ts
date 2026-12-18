@@ -1,26 +1,11 @@
 import { withSupabase } from "npm:@supabase/server";
+import { fetchPublicSource, sourceHtmlToText } from "../_shared/safe-source-fetch.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://harbourview.vercel.app",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-function htmlToText(html: string): string {
-  return html
-    .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
-    .replace(/<noscript[\\s\\S]*?<\\/noscript>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&#39;/gi, "'")
-    .replace(/&quot;/gi, '"')
-    .replace(/\\s+/g, " ")
-    .trim();
-}
 
 async function sha256Hex(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value);
@@ -54,23 +39,12 @@ Deno.serve(
       return Response.json({ error: "source_not_crawlable" }, { status: 409, headers: cors });
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
-
-    let response: Response;
+    let response: Awaited<ReturnType<typeof fetchPublicSource>>;
     let html = "";
     try {
-      response = await fetch(source.source_url, {
-        redirect: "follow",
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "Harbourview-Regulatory-Source-Capture/1.0",
-          "Accept": "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.5",
-        },
-      });
-      html = await response.text();
+      response = await fetchPublicSource(source.source_url);
+      html = response.text;
     } catch (error) {
-      clearTimeout(timeout);
       const message = error instanceof Error ? error.message : String(error);
       await ctx.supabaseAdmin.from("source_snapshots").insert({
         source_id: source.id,
@@ -82,10 +56,9 @@ Deno.serve(
       });
       return Response.json({ error: "fetch_failed", detail: message }, { status: 502, headers: cors });
     }
-    clearTimeout(timeout);
 
     const capturedAt = new Date().toISOString();
-    const text = htmlToText(html);
+    const text = sourceHtmlToText(html);
     const hash = await sha256Hex(html);
 
     const { data: previous } = await ctx.supabaseAdmin
@@ -109,7 +82,7 @@ Deno.serve(
         fetch_status: response.ok ? "success" : "http_error",
         error_message: response.ok ? null : `HTTP ${response.status}`,
         language_detected: "unknown",
-        word_count: text ? text.split(/\\s+/).length : 0,
+        word_count: text ? text.split(/\s+/).length : 0,
         requires_translation: false,
         previous_hash: previous?.raw_html_hash ?? null,
         changed: previous?.raw_html_hash ? previous.raw_html_hash !== hash : true,

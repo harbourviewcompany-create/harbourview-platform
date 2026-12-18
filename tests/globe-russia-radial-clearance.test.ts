@@ -74,11 +74,12 @@ describe('Russia radial clearance (Siberia void regression)', () => {
   })
 
   it('refines long Russia-like diagonals to ≤ MAX_TOP_FACE_SPHERICAL_EDGE_DEG with geodesic midpoints', () => {
-    // Synthetic 40° diagonal at ~65°N (Siberia latitude band)
+    // A 120° longitude span at 65°N has a spherical arc of about 43°.
+    // Longitude separation alone is not the great-circle distance at high latitude.
     const points: [number, number][] = [
-      [90, 65],
-      [130, 65],
-      [110, 55],
+      [30, 65],
+      [150, 65],
+      [90, 55],
     ]
     const triangles: [number, number, number][] = [[0, 1, 2]]
     expect(sphericalAngularDistanceDeg(points[0], points[1])).toBeGreaterThan(35)

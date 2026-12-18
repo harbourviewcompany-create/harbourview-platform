@@ -329,3 +329,7 @@ Control rule: no new writes until this project is classified. Export schema and 
 - Keep `harbourview-network` private and non-production until a replacement decision is made.
 - Keep `chatbot` separate from Harbourview platform release control unless explicitly integrated.
 - Keep this registry current before additional launch execution.
+
+## Production audit remediation — 2026-12-14
+
+Existing Harbourview Platform systems: billing consistency and profile field ownership, persistent source-search quotas, source capture network limits, dashboard rendering, service worker behavior and release verification are being repaired on `fix/production-audit-20261214`. New service-only billing leases and source-search counters remain in the canonical Supabase project; no new external service is introduced. See `PRODUCTION_AUDIT_REMEDIATION_20261214.md` and the migration reconciliation control for verification and activation status. This entry does not assert deployment or migration completion.
