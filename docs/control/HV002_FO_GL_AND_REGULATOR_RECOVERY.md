@@ -70,3 +70,14 @@ YAML syntax and git diff checks passed. Actual native FO/GL and cross-runner
 package acceptance pending exact-head isolated CI. Rollback: revert this
 recovery-branch change, leaving canonical migration history and checkpoint
 unchanged. No production deployment authorized.
+
+Exact 2af55a4 run 50336122574: registry-cache producer and consumer
+were skipped at scheduler admission; the alternate/pull-offline proof
+passed, the existing cache quota endpoint still returned 402, and private
+registry lookup was unsuccessful. Move branch/repository/explicit opt-out
+checks to the runner before authentication or persistence; preserve the
+strict guard and permissions. Classify Docker/registry errors without
+printing their raw responses; test billing restriction prohibits acquisition
+and push. The paused project dashboard redirects to sign-in; no backup was
+retrieved or inspected. No new ordered checkpoint or persistent-cache
+certificate claimed by this follow-up.

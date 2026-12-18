@@ -322,7 +322,6 @@ jobs:
 
   image-cache-registry-seed:
     needs: image-acquisition-contract
-    if: github.ref == 'refs/heads/recovery/snapshot-security-20261205' && vars.HV_RECOVERY_CACHE_ENABLED != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -341,10 +340,13 @@ jobs:
         id: seed
         env:
           GH_TOKEN: ${{ github.token }}
+          CACHE_ENABLED: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
         run: |
           set -euo pipefail
-          test "$GITHUB_REPOSITORY" = harbourviewcompany-create/harbourview-platform
-          test "$GITHUB_REF" = refs/heads/recovery/snapshot-security-20261205
+          if [[ "$GITHUB_REPOSITORY" != harbourviewcompany-create/harbourview-platform || "$GITHUB_REF" != refs/heads/recovery/snapshot-security-20261205 || "$CACHE_ENABLED" == 0 ]]; then
+            echo RECOVERY_REGISTRY_CACHE_SKIPPED=branch_or_explicit_opt_out
+            exit 0
+          fi
           export DOCKER_CONFIG="$(mktemp -d)"
           trap 'rm -rf "$DOCKER_CONFIG"' EXIT
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
@@ -355,7 +357,6 @@ jobs:
 
   image-cache-cross-runner:
     needs: image-cache-registry-seed
-    if: github.ref == 'refs/heads/recovery/snapshot-security-20261205' && vars.HV_RECOVERY_CACHE_ENABLED != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -369,8 +370,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CACHE_REF: ${{ needs.image-cache-registry-seed.outputs.manifest }}
+          CACHE_ENABLED: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY" != harbourviewcompany-create/harbourview-platform || "$GITHUB_REF" != refs/heads/recovery/snapshot-security-20261205 || "$CACHE_ENABLED" == 0 ]]; then
+            echo RECOVERY_REGISTRY_CACHE_SKIPPED=branch_or_explicit_opt_out
+            exit 0
+          fi
           test -n "$CACHE_REF"
           export DOCKER_CONFIG="$(mktemp -d)"
           trap 'docker rm -f hv-cross-runner-proof >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT

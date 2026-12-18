@@ -57,6 +57,23 @@ def repo_digest(ref):
     return matches[0]
 
 
+def failure_class(error):
+    """Classify diagnostic output without logging raw registry responses."""
+    if not isinstance(error, subprocess.CalledProcessError):
+        return type(error).__name__
+    detail = error.stderr or ""
+    for kind, pattern in (
+        ("billing", r"payment required|\b402\b|billing"),
+        ("authorization", r"unauthorized|authentication required|denied|forbidden|\b40[13]\b"),
+        ("missing", r"manifest unknown|name unknown|not found|\b404\b"),
+        ("rate_limit", r"too many requests|rate limit|\b429\b"),
+        ("transport", r"timeout|connection refused|network|TLS|no such host"),
+    ):
+        if re.search(pattern, detail, re.I):
+            return kind
+    return "docker_command_failed"
+
+
 def publish(spec):
     ref = cache_ref(spec)
     # A valid previous package is reused rather than rewritten. A failed
@@ -70,9 +87,9 @@ def publish(spec):
     except subprocess.CalledProcessError as error:
         # Never proceed to a write if the registry itself reports a billing
         # restriction; the Actions-cache service's 402 is separate.
-        if re.search(r"payment required|\b402\b|billing", error.stderr or "", re.I):
+        if failure_class(error) == "billing":
             raise RuntimeError("registry billing restriction") from error
-        log("REGISTRY_CACHE_MISS_OR_REJECTED")
+        log("REGISTRY_CACHE_MISS_OR_REJECTED " + failure_class(error))
     except (ValueError, RuntimeError, subprocess.SubprocessError, OSError, KeyError,
             TypeError, AttributeError, EOFError):
         log("REGISTRY_CACHE_MISS_OR_REJECTED")
@@ -108,7 +125,7 @@ def main():
     except Exception as error:
         # The error can contain remote messages and private runner paths;
         # never print credentials, raw registry output, or the archive.
-        log("REGISTRY_CACHE_BLOCKED " + type(error).__name__)
+        log("REGISTRY_CACHE_BLOCKED " + failure_class(error))
         return 75
     return 0
 
