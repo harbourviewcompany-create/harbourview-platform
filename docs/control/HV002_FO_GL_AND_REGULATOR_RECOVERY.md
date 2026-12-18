@@ -81,3 +81,57 @@ printing their raw responses; test billing restriction prohibits acquisition
 and push. The paused project dashboard redirects to sign-in; no backup was
 retrieved or inspected. No new ordered checkpoint or persistent-cache
 certificate claimed by this follow-up.
+
+## Native execution receipts
+
+- Exact 2af55a4c4f382caacefaf2656d53c9868ae07fc9, run 50336122574,
+  job 155276256536: HV002_FO_GL_EVIDENCE_COMPATIBILITY=PASS, independently
+  restored 1206, original regulator gate P0001 observedCount=0. The
+  diagnostic then successfully executed all 22 subsequent migrations,
+  including 20260926032000 (FO/GL), ending with
+  HV002_BLOCKED_SUFFIX_DIAGNOSTIC_STOP=all_probes_executed_not_certified.
+  The true ordered count remains 1206/1229; none of the 22 diagnostic
+  executions constitute ledger advancement or database certification.
+- Exact 6fe0554884e76fbf0506aa2b5c7457d5c1e4f945, run 50336845275:
+  registry seed job 155279305866 successfully published the lock-verified
+  AWS ECR fixture at
+  ghcr.io/harbourviewcompany-create/harbourview-platform/hv002-postgres-cache@sha256:b86568d3e0fe1dfaeff52714f9da36f206a30e4c49131b82bf96982d78627409.
+  Separate read-only runner 155279743426 retrieved the exact digest,
+  validated config SHA256 50903ccdcab597707a1f61c7ae016a06b0b548da53a6f7ad716d56b072bedba0
+  and every rootfs layer, loaded the normalized image, ran native
+  PostgreSQL 17 with network none and --pull=never, and emitted
+  RECOVERY_CACHE_CROSS_RUNNER=PASS. The Actions-cache 402 is unchanged,
+  but no longer prevents cross-runner caching of this one fixture.
+- Native pgvector 0.8.2 (job 155276256763) and pg_net 0.20.4 compiled
+  HTTPS transaction (job 155276256793) pass; offline application run
+  50336122739 passes. None constitutes final database-backed application
+  certification. Governance run 50336122871 fails unavailable or incomplete
+  main ruleset; no governance change or release authorized.
+
+## Remaining authoritative blocker and handoff
+
+An authenticated owner may inspect the inactive recovery project's
+downloadable backup without resuming it:
+https://supabase.com/dashboard/project/vxosexkwpqbswusapook
+(official paused-project documentation:
+https://supabase.com/kb/troubleshooting/restore-project-after-90-days-pause).
+The existence/date/content of an appropriate archive is not established.
+
+If an original private archive is located, record original acquisition
+metadata and obtain SHA-256 before any unpacking. Keep it outside Git,
+Actions artifacts, GHCR, and public storage. Restore to a separate
+network-isolated PostgreSQL instance with no hosted credentials, no
+scheduled jobs, and read-only provenance inspection. Reconcile the actual
+primary-source, registry, and snapshot identifiers and URL/hash joins,
+the source date/review timestamps, authoritative source status, and
+original raw-byte hashes against contemporaneous archive data. Preserve
+original captures, row identities, review metadata, and source lineage;
+mismatches are review failures, not automatic repairs. The original gate
+requires 55 distinct provenance-backed legacy-v2 jurisdictions; no
+current-day, transformed, synthetic, or merely similarly named canonical
+records may supply historical proof. Only once validated, design the
+content-bound narrowly scoped recovery input for the ordered checkpoint,
+replay the unchanged original gate and suffix, then require both clean
+replays, a separate cold restore, evaluator and ledger proofs, actual
+anon/authenticated app-loader HTTP probes and governance checks.
+No archive has been obtained or admitted; production HOLD.
