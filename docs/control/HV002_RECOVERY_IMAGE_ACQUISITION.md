@@ -59,3 +59,15 @@ to prove the real alternative pull and offline PostgreSQL execution.
 
 Use a new independently verified run on the exact resulting commit before
 updating any certification or advancing the ordered ledger.
+
+### First exact-head CI result and compatibility correction
+
+Run 50308068872 at d06521a18345855a7347f683ac2799a7b810326a:
+the Docker pull returned successfully at both registries, but the strict
+config-only daemon ID assumption rejected the image and prevented the native
+jobs from starting. The image-acquisition unit tests and migration preparation
+passed. The follow-up targets the exact reviewed platform manifest directly,
+accepts only the pinned config, platform manifest or index identity from Docker,
+and verifies a reconstructed local tag by saving and revalidating its config
+and rootfs. Actual runtime identity is used for disconnected containers.
+The failed run is not successful native certification.

@@ -48,12 +48,62 @@ def run(*args, timeout=180):
                           stderr=subprocess.PIPE, timeout=timeout, check=True).stdout.strip()
 
 
-def installed(spec, ref=None):
+def cache_tag(spec):
+    return "localhost/hv-recovery-cache:" + spec["config"][7:]
+
+
+def observed(spec, ref):
     try:
-        return run("image", "inspect", "--format", "{{.Id}} {{.Os}}/{{.Architecture}}",
-                   ref or spec["config"], timeout=15) == f'{spec["config"]} {spec["platform"]}'
-    except (subprocess.SubprocessError, OSError):
-        return False
+        value = run("image", "inspect", "--format", "{{.Id}} {{.Os}}/{{.Architecture}}",
+                    ref, timeout=15)
+        identity, platform = value.split()
+        if not SHA.fullmatch(identity) or platform != spec["platform"]:
+            log(f"IDENTITY_REJECTED {value}")
+            return None
+        return identity
+    except (ValueError, subprocess.SubprocessError, OSError):
+        return None
+
+
+def installed(spec, ref=None):
+    # Legacy graphdriver uses config IDs; the containerd image store can use
+    # the OCI target (index or platform manifest) ID. All three are locked.
+    allowed = {spec["config"], spec.get("manifest"), spec.get("canonical", "").rsplit("@", 1)[-1]}
+    platform_refs = [s.rsplit("@", 1)[0] + "@" + spec["manifest"]
+                     for s in spec["sources"]] if spec.get("manifest") else []
+    for candidate in ([ref] if ref else [spec["config"], spec.get("manifest"),
+                                        *platform_refs, *spec["sources"]]):
+        if not candidate:
+            continue
+        actual = observed(spec, candidate)
+        if actual in allowed and actual is not None:
+            return actual
+        if actual is not None:
+            log(f"IDENTITY_REJECTED {actual} expected one of {sorted(x for x in allowed if x)}")
+    return None
+
+
+def local_identity(spec):
+    identity = installed(spec)
+    if identity:
+        return identity
+    # A normalized archive loaded by the containerd image store can receive a
+    # new manifest ID. Never accept a mutable local tag without proving its
+    # exact config and rootfs again. The daemon and runner filesystem are trusted.
+    tag = cache_tag(spec)
+    identity = observed(spec, tag)
+    if identity:
+        try:
+            with tempfile.TemporaryDirectory() as work:
+                raw, safe = Path(work) / "raw.tar", Path(work) / "verified.tar"
+                run("save", "--output", str(raw), tag, timeout=240)
+                normalize_archive(raw, safe, spec)
+                if observed(spec, tag) == identity:
+                    return identity
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError,
+                EOFError, tarfile.TarError, zlib.error, subprocess.SubprocessError):
+            log("LOCAL_RECONSTRUCTED_IMAGE_REJECTED")
+    return None
 
 
 def add_bytes(archive, name, data):
@@ -137,7 +187,7 @@ def normalize_archive(source, destination, spec):
                 normalized.append(name)
         add_bytes(outgoing, "manifest.json", json.dumps([{
             "Config": "config.json",
-            "RepoTags": ["localhost/hv-recovery-cache:" + spec["config"][7:]],
+            "RepoTags": [cache_tag(spec)],
             "Layers": normalized,
         }]).encode())
 
@@ -145,9 +195,11 @@ def normalize_archive(source, destination, spec):
 def acquire(name, spec, alternate_only=False, offline=False):
     directory = os.environ.get("HV_CI_IMAGE_CACHE_DIR")
     # Alternate-only deliberately cannot be satisfied by a previous local or cache hit.
-    if not alternate_only and installed(spec):
-        log(f"{name} verified local {spec['config']}")
-        return spec["config"]
+    if not alternate_only:
+        identity = local_identity(spec)
+        if identity:
+            log(f"{name} verified local {identity}")
+            return identity
     with contextlib.ExitStack() as stack:
         cache = None
         if directory:
@@ -165,10 +217,13 @@ def acquire(name, spec, alternate_only=False, offline=False):
                         safe = Path(work) / "verified.tar"
                         normalize_archive(cache, safe, spec)
                         run("load", "--input", str(safe), timeout=240)
-                    if not installed(spec):
+                    # The sanitized archive was config/layer-verified before
+                    # load. Docker may derive a new manifest ID on import.
+                    identity = observed(spec, cache_tag(spec))
+                    if not identity:
                         raise ValueError("loaded image identity mismatch")
-                    log(f"{name} CACHE_VERIFIED {spec['config']}")
-                    return spec["config"]
+                    log(f"{name} CACHE_VERIFIED config={spec['config']} runtime={identity}")
+                    return identity
                 except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, EOFError, tarfile.TarError, zlib.error,
                         subprocess.SubprocessError) as error:
                     log(f"{name} CACHE_REJECTED {type(error).__name__}")
@@ -177,22 +232,27 @@ def acquire(name, spec, alternate_only=False, offline=False):
             raise RuntimeError("verified offline image unavailable")
         sources = spec["sources"][1:] if alternate_only else spec["sources"]
         for attempt in range(2):
-            for source in sources:
+            for registry_ref in sources:
+                # Pull the platform-specific manifest itself, not a multi-platform
+                # index, to make the runtime identity independent of the host store.
+                source = (registry_ref.rsplit("@", 1)[0] + "@" + spec["manifest"]
+                          if spec.get("manifest") else registry_ref)
                 try:
                     log(f"{name} PULL {source}")
                     run("pull", "--platform", spec["platform"], source, timeout=120)
-                    if not installed(spec, source):
+                    identity = installed(spec, source)
+                    if not identity:
                         raise ValueError("pulled image identity mismatch")
                 except (OSError, ValueError, subprocess.SubprocessError) as error:
                     log(f"{name} SOURCE_FAILED {type(error).__name__}")
                     continue
-                log(f"{name} VERIFIED_SOURCE {source} {spec['config']}")
+                log(f"{name} VERIFIED_SOURCE {source} config={spec['config']} runtime={identity}")
                 if cache is not None:
                     try:
                         with tempfile.TemporaryDirectory(dir=folder) as work:
                             raw = Path(work) / "raw.tar"
                             safe = Path(work) / "verified.tar"
-                            run("save", "--output", str(raw), spec["config"], timeout=240)
+                            run("save", "--output", str(raw), source, timeout=240)
                             normalize_archive(raw, safe, spec)
                             os.chmod(safe, 0o600)
                             os.replace(safe, cache)
@@ -200,7 +260,7 @@ def acquire(name, spec, alternate_only=False, offline=False):
                     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, EOFError, tarfile.TarError, zlib.error,
                             subprocess.SubprocessError) as error:
                         log(f"{name} CACHE_WRITE_SKIPPED {type(error).__name__}")
-                return spec["config"]
+                return identity
             if attempt == 0:
                 time.sleep(2)
         raise RuntimeError("all locked image sources unavailable")
@@ -208,7 +268,7 @@ def acquire(name, spec, alternate_only=False, offline=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["acquire", "id", "canonical"])
+    parser.add_argument("command", choices=["acquire", "id", "local-id", "canonical"])
     parser.add_argument("image", choices=json.loads(LOCK.read_text()))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--alternate-only", action="store_true")
@@ -216,8 +276,14 @@ def main():
     args = parser.parse_args()
     spec = spec_for(args.image)
     try:
-        print(acquire(args.image, spec, args.alternate_only, args.offline)
-              if args.command == "acquire" else spec["config" if args.command == "id" else "canonical"])
+        if args.command == "local-id":
+            identity = local_identity(spec)
+            if not identity:
+                raise RuntimeError("verified local image unavailable")
+            print(identity)
+        else:
+            print(acquire(args.image, spec, args.alternate_only, args.offline)
+                  if args.command == "acquire" else spec["config" if args.command == "id" else "canonical"])
     except (RuntimeError, ValueError, OSError) as error:
         log(f"{args.image} ACQUISITION_BLOCKED {error}")
         return 75

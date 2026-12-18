@@ -10,7 +10,7 @@ source="${2:?isolated source container}"
 target="${source}-restored"
 identity="${3:?expected checkpoint identity JSON}"
 directory="${4:?private local archive directory}"
-image="$(python3 "$(dirname "$0")/acquire_ci_image.py" id supabase-postgres)"
+image="$(python3 "$(dirname "$0")/acquire_ci_image.py" local-id supabase-postgres)"
 [[ "$source" =~ ^hv-schema-replay-[0-9]+$ ]]
 [[ "$mode" = create || "$mode" = restore ]]
 [[ "$directory" = /* && "$directory" != / ]]

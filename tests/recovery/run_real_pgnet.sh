@@ -15,7 +15,7 @@ python_id="$(python3 tests/recovery/acquire_ci_image.py acquire python)"
 base_tag="localhost/hv-recovery-pgbase:${base_id#sha256:}"
 docker tag "$base_id" "$base_tag"
 test "$(docker image inspect --format '{{.Id}}' "$base_tag")" = "$base_id"
-DOCKER_BUILDKIT=0 docker build --pull=false --build-arg BASE_IMAGE="$base_tag" -f tests/recovery/Dockerfile.pgnet -t hv-pgnet-fixture:0.20.4 tests/recovery
+docker build --pull=false --build-arg BASE_IMAGE="$base_tag" -f tests/recovery/Dockerfile.pgnet -t hv-pgnet-fixture:0.20.4 tests/recovery
 fixture_id="$(docker image inspect --format '{{.Id}}' hv-pgnet-fixture:0.20.4)"
 docker network create --internal hv-recovery-internal
 openssl req -x509 -nodes -newkey rsa:2048 -days 1 \

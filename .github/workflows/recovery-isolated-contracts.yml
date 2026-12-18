@@ -294,14 +294,14 @@ jobs:
         run: |
           set -euo pipefail
           helper=tests/recovery/acquire_ci_image.py
-          expected="$(python3 "$helper" id postgres)"
-          if docker image inspect "$expected" >/dev/null 2>&1; then docker image rm -f "$expected"; fi
+          if expected="$(python3 "$helper" local-id postgres)"; then docker image rm -f "$expected"; fi
           image="$(python3 "$helper" acquire postgres --alternate-only)"
-          test "$image" = "$expected"
+          test "$image" = "$(python3 "$helper" local-id postgres)"
           test -s "$HV_CI_IMAGE_CACHE_DIR/postgres.tar"
           docker image rm -f "$image"
           if docker image inspect "$image" >/dev/null 2>&1; then exit 1; fi
-          test "$(python3 "$helper" acquire postgres --offline)" = "$image"
+          image="$(python3 "$helper" acquire postgres --offline)"
+          test "$image" = "$(python3 "$helper" local-id postgres)"
           docker run --rm -d --pull=never --network none --name hv-image-proof -e POSTGRES_PASSWORD=fixture-only "$image"
           trap 'docker rm -f hv-image-proof >/dev/null 2>&1 || true' EXIT
           for i in $(seq 1 60); do
