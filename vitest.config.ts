@@ -21,7 +21,6 @@ const QUARANTINED_SUITES = [
   'tests/clinical/evidenceV11Operations.test.ts',
   'tests/dashboard/dashboardMarketplaceRows.test.ts',
   'tests/dashboard/marketplaceMediaMergeReadiness.test.ts',
-  'tests/dashboard/mobileCommandCentreV2.test.ts',
   'tests/dashboard/mobileIntelInstitutional.test.tsx',
   'tests/globe-russia-radial-clearance.test.ts',
   'tests/harbourview/p0-identity-org-context.test.ts',
