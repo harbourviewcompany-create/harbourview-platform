@@ -1098,6 +1098,47 @@ export function planHV002CaptureVersionCompatibility({migrationFiles,readFile}){
    return patches
  }
 
+// FO/GL repair used a claims-only evidence_status column on the evidence
+// relation. Preserve immutable source bytes, the historical evidence identity,
+// active-direct uniqueness, and the claim verification status in its own table.
+export function planHV002FoGlEvidenceCompatibility({migrationFiles,readFile}){
+  const file='20260926032000_repair_fo_gl_regulatory_evidence_fk.sql'
+  if(!migrationFiles.includes(file))return []
+  const raw=readFile(file)
+  if(gitBlobHash(raw)!=='e1ded2c1a9ff0494a46e0675f5bb437933850918')throw Error('HV002 FO/GL source hash mismatch')
+  const sql=raw.toString('utf8')
+  const start=sql.indexOf('insert into public.regulatory_market_access_evidence(')
+  const end=sql.indexOf('\n\ninsert into public.regulatory_market_access_claims(',start)
+  if(start<0||end<=start)throw Error('HV002 FO/GL evidence insert boundary mismatch')
+  const insert=sql.slice(start,end)
+  const pairs=[...insert.matchAll(/^\s*'(hv-mkt-complete-(?:fo|gl)-20260913)','([A-Z]{2})',/gm)].map(m=>[m[2],m[1]])
+  if(JSON.stringify(pairs)!==JSON.stringify([['FO','hv-mkt-complete-fo-20260913'],['GL','hv-mkt-complete-gl-20260913']])||!insert.endsWith("expires_at=excluded.expires_at,evidence_status=excluded.evidence_status,active=true;")||insert.split(",'verified',true").length!==3||insert.split('expires_at,evidence_status,active').length!==2)throw Error('HV002 FO/GL evidence contract mismatch')
+  const values=pairs.map(([iso,key])=>"('"+iso+"','"+key+"')").join(',')
+  const guard=`do $hv002_fo_gl$
+begin
+  if exists(select 1 from pg_catalog.pg_attribute where attrelid='public.regulatory_market_access_evidence'::regclass and attname='evidence_status' and not attisdropped)
+    or not exists(select 1 from pg_catalog.pg_attribute where attrelid='public.regulatory_market_access_claims'::regclass and attname='evidence_status' and not attisdropped)
+    then raise exception 'HV002 unexpected FO/GL evidence status contract'; end if;
+  if not exists(select 1 from pg_catalog.pg_index i join pg_catalog.pg_class x on x.oid=i.indexrelid where i.indrelid='public.regulatory_market_access_evidence'::regclass and x.relname='regulatory_market_access_evidence_one_active_direct' and i.indisunique and i.indisvalid and i.indisready and i.indnkeyatts=1 and pg_catalog.pg_get_indexdef(i.indexrelid,1,true)='jurisdiction_iso2' and regexp_replace(pg_catalog.pg_get_expr(i.indpred,i.indrelid),'[()[:space:]]','','g')='active=trueANDparent_iso2ISNULL')
+    then raise exception 'HV002 unexpected FO/GL direct evidence index'; end if;
+  if exists(select 1 from public.regulatory_market_access_evidence e join (values ${values}) incoming(iso,evidence_key) on e.evidence_key=incoming.evidence_key where e.jurisdiction_iso2 is distinct from incoming.iso or e.parent_iso2 is not null)
+    then raise exception 'HV002 incompatible FO/GL evidence identity'; end if;
+  if exists(select 1 from public.regulatory_market_access_claims c join (values ${values}) incoming(iso,evidence_key) on c.claim_key='primary-evidence-claim:'||incoming.evidence_key where c.jurisdiction_iso2 is distinct from incoming.iso or c.product_class is distinct from 'any' or c.jurisdiction_scope is distinct from 'jurisdiction')
+    then raise exception 'HV002 incompatible FO/GL claim identity'; end if;
+end
+$hv002_fo_gl$;
+update public.regulatory_market_access_evidence e set active=false from (values ${values}) incoming(iso,evidence_key) where e.jurisdiction_iso2=incoming.iso and e.parent_iso2 is null and e.active=true and e.evidence_key<>incoming.evidence_key;
+`
+  const corrected=insert.replace('expires_at,evidence_status,active','expires_at,active').replaceAll(",'verified',true",',true').replace('expires_at=excluded.expires_at,evidence_status=excluded.evidence_status,active=true;','expires_at=excluded.expires_at,active=true;')
+  // The original simple INSERT SELECT has literals in date position. Type
+  // them explicitly without changing the historical dates or claim status.
+  const claims=sql.slice(end)
+  if(claims.split("','2026-05-26',now()").length!==2||claims.split("',null,now()").length!==2||claims.split("evidence_status='verified'").length!==3)throw Error('HV002 FO/GL claim contract mismatch')
+  const typedClaims=claims.replace("','2026-05-26',now()","',date '2026-05-26',now()").replace("',null,now()","',null::date,now()")
+  const anchor=sql.slice(start)
+  return [{file,anchor,replacement:guard+corrected+typedClaims}]
+}
+
 export function planReplayContentPatches({ migrationFiles }) {
   const fileSet = new Set(migrationFiles)
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
@@ -1368,7 +1409,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   if (migrationFiles.includes('20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql'))) !== 'ec71b573270c0493109d268135c633b44a8b1281') throw new Error('HV002 adjudication tranche 2 source hash mismatch')
   if (migrationFiles.includes('20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'))) !== '4559c38527b85c9e34280a065ec798f53b4a885c') throw new Error('HV002 adjudication tranche 3 source hash mismatch')
   if (migrationFiles.includes('20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'))) !== 'a7c5a760947ef3085625ccfdff741e267609b2e0') throw new Error('HV002 seven-jurisdiction source registry source hash mismatch')
-  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002DirectEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ClaimCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002IntegrityViewCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002CaptureVersionCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002LatePathwayIdentity({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002HeatmapEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002DirectEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ClaimCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002IntegrityViewCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002CaptureVersionCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002LatePathwayIdentity({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002HeatmapEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002FoGlEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })

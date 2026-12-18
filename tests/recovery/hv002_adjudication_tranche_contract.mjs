@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
-import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility,planHV002CaptureVersionCompatibility,planHV002LatePathwayIdentity,planHV002HeatmapEvidenceCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
+import {planReplayContentPatches,planHV002BatchCompatibility,planHV002ExtendedTaxonomy,planHV002PathwayCompatibility,planHV002SupplementalCompatibility,planHV002DirectEvidenceCompatibility,planHV002ClaimCompatibility,planHV002IntegrityViewCompatibility,planHV002CaptureVersionCompatibility,planHV002LatePathwayIdentity,planHV002HeatmapEvidenceCompatibility,planHV002FoGlEvidenceCompatibility} from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 const root=process.argv[2]
 const file='20260923073000_authoritative_market_access_adjudication_tranche_20260923.sql'
 const raw=fs.readFileSync(path.join(root,'supabase/migrations',file))
@@ -560,3 +560,80 @@ console.log(setup+corrected+'\n'+corrected+'\n'+verify)
  rollback;
  \echo HV002_HEATMAP_EVIDENCE_COMPATIBILITY=PASS
  `)
+
+// Native FO/GL regression against the historical evidence and claim DDL.
+// Only the disposable fixture is mutated. The original missing-column error,
+// replacement FK, uniqueness, identity guards, retained rows and rerun are tested.
+const foGlFile='20260926032000_repair_fo_gl_regulatory_evidence_fk.sql'
+const [foGlPatch]=planHV002FoGlEvidenceCompatibility({migrationFiles:[foGlFile],readFile:readSuffix})
+if(!foGlPatch)throw Error('FO/GL patch missing')
+let foGlTamperRejected=false
+try{planHV002FoGlEvidenceCompatibility({migrationFiles:[foGlFile],readFile:f=>Buffer.concat([readSuffix(f),Buffer.from('changed')])})}
+catch(e){if(!String(e).includes('source hash mismatch'))throw e;foGlTamperRejected=true}
+if(!foGlTamperRejected)throw Error('FO/GL source tampering not rejected')
+const foEvidenceRaw=readSuffix('20260831130000_evidence_backed_market_access_authority.sql')
+const foEvidenceAlterRaw=readSuffix('20260923060000_jurisdiction_evidence_depth_291.sql')
+for(const [raw,hash] of [[foEvidenceRaw,'65887982164ecb31ad9d2bfe7e5fdc371be08f78'],[foEvidenceAlterRaw,'8f0d763dd859003e52a43cfb46a7d58882dd62ee']]){
+  if(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex')!==hash)throw Error('FO/GL historical evidence DDL source changed')
+}
+const foEvidenceDDL=foEvidenceRaw.toString('utf8').match(/create table if not exists public\.regulatory_market_access_evidence \([\s\S]*?\n\);/)
+const foEvidenceAlter=foEvidenceAlterRaw.toString('utf8').match(/alter table public\.regulatory_market_access_evidence\n[\s\S]*?;/)
+if(!foEvidenceDDL||!foEvidenceAlter)throw Error('FO/GL evidence fixture DDL unavailable')
+const mapFo=s=>s.replaceAll('public.','hv002_fo_gl_fixture.')
+const fixedFo=mapFo(foGlPatch.replacement)
+const oldFo=mapFo(foGlPatch.anchor.split('\n\ninsert into public.regulatory_market_access_claims(')[0])
+console.log(String.raw`
+begin;
+create schema hv002_fo_gl_fixture;
+create table hv002_fo_gl_fixture.countries(iso_alpha2 text primary key);
+insert into hv002_fo_gl_fixture.countries values ('FO'),('GL'),('DK');
+`+mapFo(foEvidenceDDL[0])+'\n'+mapFo(foEvidenceAlter[0])+'\n'+mapFo(indexDDL[0])+'\n'+mapFo(claimDDL[0])+String.raw`
+insert into hv002_fo_gl_fixture.regulatory_market_access_evidence
+(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,verified_at,expires_at,parent_iso2,inheritance_scope,active)
+values ('old-fo','FO','medical_limited_trade','fixture','fixture','https://fixture.invalid','2026-01-01','2027-01-01',null,null,true),
+('old-gl','GL','medical_limited_trade','fixture','fixture','https://fixture.invalid','2026-01-01','2027-01-01',null,null,true),
+('inherited-fo','FO','medical_limited_trade','fixture','fixture','https://fixture.invalid','2026-01-01','2027-01-01','DK','national_licensed_pathway',true),
+('unrelated-dk','DK','medical_limited_trade','fixture','fixture','https://fixture.invalid','2026-01-01','2027-01-01',null,null,true);
+insert into hv002_fo_gl_fixture.regulatory_market_access_claims(evidence_key,jurisdiction_iso2,claim_key,claim_text,product_class,jurisdiction_scope,authority_name,authority_url)
+values ('old-fo','FO','primary-evidence-claim:hv-mkt-complete-fo-20260913','fixture','any','jurisdiction','fixture','https://fixture.invalid');
+do $negative_fo$
+begin
+  begin
+    execute $original$`+oldFo+String.raw`$original$;
+    raise exception 'original missing evidence_status column not reproduced';
+  exception when undefined_column then
+    if sqlerrm not like '%evidence_status%' then raise; end if;
+  end;
+  if (select count(*) from hv002_fo_gl_fixture.regulatory_market_access_evidence where active)<>4 then
+    raise exception 'original failed insert changed history';
+  end if;
+end
+$negative_fo$;
+`+fixedFo+'\n'+fixedFo+String.raw`
+do $verify_fo$
+begin
+  if (select count(*) from hv002_fo_gl_fixture.regulatory_market_access_evidence)<>6
+    or (select count(*) from hv002_fo_gl_fixture.regulatory_market_access_evidence where evidence_key in ('old-fo','old-gl') and not active)<>2
+    or (select count(*) from hv002_fo_gl_fixture.regulatory_market_access_evidence where evidence_key in ('inherited-fo','unrelated-dk') and active)<>2
+    or (select count(*) from hv002_fo_gl_fixture.regulatory_market_access_evidence where evidence_key in ('hv-mkt-complete-fo-20260913','hv-mkt-complete-gl-20260913') and active and parent_iso2 is null)<>2
+    or (select count(*) from hv002_fo_gl_fixture.regulatory_market_access_claims c join hv002_fo_gl_fixture.regulatory_market_access_evidence e on e.evidence_key=c.evidence_key and e.jurisdiction_iso2=c.jurisdiction_iso2 where c.claim_key='primary-evidence-claim:'||e.evidence_key and c.evidence_status='verified' and c.product_class='any' and c.jurisdiction_scope='jurisdiction')<>2
+    or not exists(select 1 from hv002_fo_gl_fixture.regulatory_market_access_evidence where evidence_key='hv-mkt-complete-fo-20260913' and source_effective_date=date '2026-05-26')
+    or not exists(select 1 from hv002_fo_gl_fixture.regulatory_market_access_evidence where evidence_key='hv-mkt-complete-gl-20260913' and source_effective_date is null)
+  then raise exception 'FO/GL evidence and claim identity contract failed'; end if;
+end
+$verify_fo$;
+-- Reject mismatched claim identity before superseding an active evidence row.
+do $negative_identity$
+begin
+  begin
+    update hv002_fo_gl_fixture.regulatory_market_access_claims set jurisdiction_iso2='DK' where claim_key='primary-evidence-claim:hv-mkt-complete-fo-20260913';
+    execute $guard$`+fixedFo.slice(0,fixedFo.indexOf('update hv002_fo_gl_fixture.regulatory_market_access_evidence'))+String.raw`$guard$;
+    raise exception 'FO/GL mismatched claim identity unexpectedly accepted';
+  exception when raise_exception then
+    if sqlerrm<>'HV002 incompatible FO/GL claim identity' then raise; end if;
+  end;
+end
+$negative_identity$;
+rollback;
+\echo HV002_FO_GL_EVIDENCE_COMPATIBILITY=PASS
+`)

@@ -51,6 +51,25 @@ runs:
       with:
         path: ${{ runner.temp }}/hv-ci-images/${{ inputs.image }}.tar
         key: hv-recovery-image-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/recovery/ci-image-lock.json', 'tests/recovery/acquire_ci_image.py') }}-${{ inputs.image }}
+    - name: Attempt verified private registry cache of PostgreSQL
+      if: inputs.image == 'postgres' && inputs.cache-enabled != '0' && inputs.cache-only != 'true' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        export DOCKER_CONFIG="$(mktemp -d)"
+        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+        if printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin; then
+          unset GH_TOKEN
+          if python3 tests/recovery/recovery_registry_cache.py restore; then
+            echo RECOVERY_REGISTRY_CACHE_HIT=PASS
+          else
+            echo RECOVERY_REGISTRY_CACHE_MISS=upstream_fallback
+          fi
+        else
+          echo RECOVERY_REGISTRY_CACHE_MISS=registry_auth_unavailable
+        fi
     - name: Acquire and verify image
       id: acquire
       shell: bash

@@ -6,6 +6,7 @@ on:
 permissions:
   contents: read
   actions: read
+  packages: read
 jobs:
   isolated-recovery:
     runs-on: ubuntu-latest
@@ -250,7 +251,7 @@ jobs:
           node --check scripts/prepare-production-faithful-migration-replay.mjs
           for file in tests/recovery/*.mjs; do node --check "$file"; done
           node tests/recovery/hv002_adjudication_tranche_contract.mjs "$PWD" > /tmp/hv002-adjudication-preflight.sql
-          test "$(grep -c '^ *\\echo HV002_' /tmp/hv002-adjudication-preflight.sql)" -eq 12
+          test "$(grep -c '^ *\\echo HV002_' /tmp/hv002-adjudication-preflight.sql)" -eq 13
           rm /tmp/hv002-adjudication-preflight.sql
       - name: Validate full-schema replay runner syntax
         run: bash -n tests/recovery/run_full_schema_replay.sh
@@ -319,16 +320,69 @@ jobs:
           image: postgres
           cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
 
-  image-cache-cross-runner:
+  image-cache-registry-seed:
     needs: image-acquisition-contract
+    if: github.ref == 'refs/heads/recovery/snapshot-security-20261205' && vars.HV_RECOVERY_CACHE_ENABLED != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: hv002-postgres-registry-cache
+      cancel-in-progress: false
+    outputs:
+      manifest: ${{ steps.seed.outputs.manifest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/recovery-image
+      - name: Persist only the locked public PostgreSQL image in Container Registry
+        id: seed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = harbourviewcompany-create/harbourview-platform
+          test "$GITHUB_REF" = refs/heads/recovery/snapshot-security-20261205
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          unset GH_TOKEN
+          python3 -m unittest discover -s tests/recovery -p test_recovery_registry_cache.py
+          manifest="$(python3 tests/recovery/recovery_registry_cache.py publish)"
+          echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
+
+  image-cache-cross-runner:
+    needs: image-cache-registry-seed
+    if: github.ref == 'refs/heads/recovery/snapshot-security-20261205' && vars.HV_RECOVERY_CACHE_ENABLED != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          image: postgres
-          cache-enabled: ${{ vars.HV_RECOVERY_CACHE_ENABLED || 'auto' }}
-          cache-only: 'true'
+          persist-credentials: false
+      - name: Restore and validate image from the independent registry cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_REF: ${{ needs.image-cache-registry-seed.outputs.manifest }}
+        run: |
+          set -euo pipefail
+          test -n "$CACHE_REF"
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker rm -f hv-cross-runner-proof >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          unset GH_TOKEN
+          image="$(python3 tests/recovery/recovery_registry_cache.py restore --ref "$CACHE_REF")"
+          docker run --rm -d --pull=never --network none --name hv-cross-runner-proof -e POSTGRES_PASSWORD=fixture-only "$image"
+          for i in $(seq 1 60); do
+            if docker exec -e PGPASSWORD=fixture-only hv-cross-runner-proof psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc "select current_setting('server_version_num')::int between 170000 and 179999" | grep -qx t; then
+              echo RECOVERY_CACHE_CROSS_RUNNER=PASS
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
