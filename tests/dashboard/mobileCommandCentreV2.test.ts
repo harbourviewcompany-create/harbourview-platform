@@ -1,4 +1,4 @@
-import { createElement } from 'react'
+import { createElement, type ComponentType } from 'react'
 import { renderToReadableStream } from 'react-dom/server'
 import { parseHTML } from 'linkedom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -33,6 +33,18 @@ const navigation = vi.hoisted(() => ({
   replace: vi.fn(),
   search: { value: 'country=CA&role=exporter' },
 }))
+
+// Model Next's split loading boundary with real React lazy/Suspense. Awaiting
+// the server stream then exercises the actual section rather than its boot UI.
+vi.mock('next/dynamic', async () => {
+  const { createElement, lazy, Suspense } = await import('react')
+  return {
+    default: (loader: () => Promise<{ default: ComponentType<Record<string, unknown>> }>) => {
+      const Section = lazy(loader)
+      return (props: Record<string, unknown>) => createElement(Suspense, { fallback: null }, createElement(Section, props))
+    },
+  }
+})
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -131,14 +143,14 @@ beforeEach(() => {
 })
 
 describe('Mobile Command Centre operator architecture', () => {
-  it('defines exactly the approved four primary platform modes', () => {
+  it('defines exactly the approved four primary platform modes', async () => {
     expect(PRIMARY_NAV.map(item => item.label)).toEqual(['Command', 'Market', 'Intel', 'Actions'])
     expect(PRIMARY_NAV.map(item => item.id)).toEqual(['overview', 'marketplace', 'weekly-signals', 'next-actions'])
     expect(PRIMARY_NAV.some(item => item.label === 'Clinical')).toBe(false)
     expect(PRIMARY_NAV.some(item => item.label === 'Context')).toBe(false)
   })
 
-  it('keeps every section mapped exactly once with operational domains owned by Command', () => {
+  it('keeps every section mapped exactly once with operational domains owned by Command', async () => {
     const grouped = Object.values(SECTION_GROUPS).flat()
     const sectionIds = SECTION_NAV.map(section => section.id)
 
@@ -184,8 +196,8 @@ describe('Mobile Command Centre operator architecture', () => {
     const pulse = [...document.querySelectorAll('.hvm-op-pulse strong')].map(node => node.textContent)
 
     // Attention counts operator exceptions only. The two corridor launchers are
-    // `kind: 'tool'` and are excluded. The reviewed signal also contributes a
-    // priority action alongside the three pipeline exceptions — see
+    // `kind: 'tool'` and are excluded. Three workflow exceptions plus the
+    // fixture's high-confidence signal produce four attention items — see
     // docs/COMMAND_SURFACE_SPEC.md 4.2. Before that change a Doctor/Prescriber's
     // two highest-priority items were "Open corridor execution plan" and "Run
     // landed cost + sensitivity".
@@ -283,13 +295,13 @@ describe('Mobile Command Centre operator architecture', () => {
     ])
   })
 
-  it('normalizes marketplace confidence without conflating stored percentages and fractions', () => {
+  it('normalizes marketplace confidence without conflating stored percentages and fractions', async () => {
     expect(normalizeListing(supplyListing, 0, 'cannabis', 'Canada').confidence).toBe(78)
     expect(parseConfidence('78')).toBe(78)
     expect(confidenceFractionToPercent(0.82)).toBe(82)
   })
 
-  it('keeps query and contained-tool helpers stable', () => {
+  it('keeps query and contained-tool helpers stable', async () => {
     expect(parseMobileCommandTool('corridor-plan')).toBe('corridor-plan')
     expect(parseMobileCommandTool('external-checkout')).toBeNull()
     expect(defaultListingTypeForView('equipment')).toBe('Used / Surplus Equipment')
