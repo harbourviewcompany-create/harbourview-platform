@@ -135,3 +135,32 @@ replay the unchanged original gate and suffix, then require both clean
 replays, a separate cold restore, evaluator and ledger proofs, actual
 anon/authenticated app-loader HTTP probes and governance checks.
 No archive has been obtained or admitted; production HOLD.
+
+## 2026-12-19 correction to ledger and digest findings
+
+The earlier version-only search missed the deployed regulator backfill.
+The hosted ledger maps version 20260925101233 to the name
+20260924162000_regulator_evidence_depth_backfill. Its sole statement
+matches the previously recorded 3385-byte SHA-256 fingerprint in
+HV002_LIVE_MIGRATION_SOURCE_COMPARISON_20261205.json. Supplying the
+unmodified statement as UTF-8 on stdin to
+`python3 tests/recovery/test_regulator_ledger.py` confirmed 555 matching
+tokens after ignoring formatting, line comments and six optional alias
+keywords. Both versions retain the legacy v2 threshold. This narrow
+comparison is bound to these two fingerprints and does not authorize
+migration substitution or prove the execution inputs.
+
+The read-only regulator_historical_integrity.sql query verifies 55/55
+linked canonical snapshots using the source-engine-fetch composite digest.
+The earlier raw-HTML assumption does not apply to those records. All 55
+historical review payloads are internally consistent with the backfill
+projection. The quote field stores the source title. Two capture URLs differ
+from the recorded authority URLs. The current primary-source join is a
+different population. Of 105 matched jurisdictions only one has a matching
+composite hash and capture URL, and zero have both that match and success
+status. Do not reinterpret a failed extraction as a successful fetch or
+infer original timestamp precision from a date. For independent historical
+validation seek the dated registry, snapshots and primary-source records
+as of the original backfill, including source_snapshot_sha256 and expires_at.
+The complete private database is unnecessary if those records and their
+provenance are available separately.

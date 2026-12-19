@@ -26,3 +26,12 @@ The production governance audit also verifies repository CODEOWNERS, immutable w
 The canonical administrator application manifest is `docs/control/MAIN_RULESET_PAYLOAD.json`.
 
 The connected GitHub integration used by the remediation tooling exposes rulesets as read-only. Creating or editing this ruleset therefore requires a repository administrator through GitHub repository settings/API administration access. The ruleset must be applied to the repository before this governance PR can receive a PASS.
+
+Both audit entry points use scripts/verify_main_ruleset.py. The checker
+retrieves each ruleset's detail, requires the reviewed explicit main
+scope without exclusions, and compares each status provider to GitHub
+Actions (15368). A hidden bypass list is unverifiable. The GitHub
+[ruleset detail API](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)
+may omit bypass_actors for read-only callers. Keep the CI token read-only.
+A complete review of bypass actors requires an independently authorized
+administrator. No manifest test substitutes for live policy verification.

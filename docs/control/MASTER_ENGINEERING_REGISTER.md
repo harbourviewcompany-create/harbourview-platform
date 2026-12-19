@@ -833,3 +833,40 @@ Inspected actual SQL object operations for all 19 files in nine duplicate-versio
 Read-only aggregate inspection of the active database using tests/recovery/regulator_capture_lineage.sql found 55 original reviews. Of these, 37 have a consecutive same-source, matching-URL successor whose previous_hash agrees with the preceding capture. For 29, a consecutive chain reaches a current primary-regulator hash. These links document change history only. The raw HTML and contemporaneous primary-source bindings remain unverified. No matches to the review hashes in the 426 secondary regulatory_signals snapshots or hv_artifacts content hashes, and no primary-source change rows or audit events in the two checked logs.
 
 The diagnostic clone now probes application SQL permissions and the real Globe SDK through loopback PostgREST after all 22 suffix probes. The HTTP runner requires the isolated label, verified image, no binds and no published ports for restored targets too. Run the client as a non-root user with read-only filesystem and all capabilities dropped. Diagnostic execution retains the failed gate, never issues certification receipts, and always exits unsuccessfully. Native verification pending. Production HOLD.
+
+## HV-002 — 2026-12-19 historical integrity correction and governance
+
+The earlier raw-HTML-only assumption was incorrect for these 55 reviews.
+tests/recovery/regulator_historical_integrity.sql ran read-only against
+Harbourview. All 55 unique canonical jurisdictions and authority URLs
+have matching retained URL/title/body SHA-256 using source-engine-fetch's
+newline-separated representation. All 55 have linked source and snapshot
+identities, matching payload structure, regulator class and source title,
+capture before or at verification and a later expiry date. These are
+internal consistency checks on the linked records. The projected source
+fields derive from the reviews themselves. They cannot independently
+prove the missing primary-source versions. The migration uses source title
+as quote (6 verbatim in body), 53 capture URLs match, and zero rows have
+current success status. No status rewrite, historical expiry-time inference,
+canonical-to-legacy promotion or private export. Original 1206 boundary retained.
+
+Both governance scripts now inspect individual ruleset details and require
+the exact reviewed check provider, explicit branch scope and visible bypass
+list. Local manifest and rejection tests passed. Live list empty, main
+reports protected, classic protection detail denied (403). No GitHub
+settings changed. A read-only check may lack bypass visibility even after
+an administrator installs the ruleset. Production HOLD.
+
+Correction to earlier ledger absence claim. The hosted statement at
+20260925101233 carries the repository version in its name. Its pinned
+body matched all 555 normalized SQL tokens in the repository backfill,
+including the legacy threshold. See HV002_FO_GL_AND_REGULATOR_RECOVERY.md.
+No hosted statement or source payload was committed.
+
+766648b isolated run 50532352428 job 155921488428 reproduced 0/55 and
+22 downstream probes. Its first application SQL probe failed 42501 and
+HTTP probe failed. Offline application 50532352325 passed. Read-only
+hosted checks confirm both roles have SELECT on both API projections,
+underlying tables and user_roles. Test only a limited seven-column
+api.signals SELECT on the disconnected diagnostic clone if 42501 occurs,
+and repeat the original read contract. No hosted or canonical grants.

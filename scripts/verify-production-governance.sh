@@ -53,69 +53,10 @@ fi
 # 2. Main must have an active ruleset with the controls required for protected
 #    production delivery. Any missing control is a hard failure. A read failure
 #    is also a hard failure; the gate never converts inability to verify into PASS.
-if rulesets="$(curl --fail --silent --show-error --retry 3 --retry-delay 1 \
-  -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-  -H 'Accept: application/vnd.github+json' \
-  -H 'X-GitHub-Api-Version: 2022-11-28' \
-  "https://api.github.com/repos/harbourviewcompany-create/harbourview-platform/rulesets")"; then
-  if RULESETS="$rulesets" python3 <<'PY'
-import json, os, sys
-rulesets = json.loads(os.environ["RULESETS"])
-main_rulesets = []
-for rule in rulesets:
-    if rule.get("enforcement") != "active":
-        continue
-    refs = ((rule.get("conditions") or {}).get("ref_name") or {}).get("include") or []
-    if "refs/heads/main" in refs or "main" in refs:
-        main_rulesets.append(rule)
-
-if not main_rulesets:
-    raise SystemExit("no active ruleset targets main")
-
-errors = []
-for rule in main_rulesets:
-    name = rule.get("name", "<unnamed>")
-    rules = rule.get("rules") or []
-    types = {r.get("type") for r in rules}
-    required_types = {"pull_request", "required_status_checks", "non_fast_forward", "deletion"}
-    missing = sorted(required_types - types)
-    if missing:
-        errors.append(f"{name}: missing rules {', '.join(missing)}")
-        continue
-
-    pr = next(r for r in rules if r.get("type") == "pull_request")
-    params = pr.get("parameters") or {}
-    if params.get("required_approving_review_count", 0) < 1:
-        errors.append(f"{name}: fewer than 1 required approval")
-    if not params.get("require_code_owner_review", False):
-        errors.append(f"{name}: CODEOWNERS review not required")
-    if not params.get("dismiss_stale_reviews_on_push", False):
-        errors.append(f"{name}: stale approvals are not dismissed")
-    if not params.get("required_review_thread_resolution", False):
-        errors.append(f"{name}: unresolved review threads are permitted")
-
-    checks = next(r for r in rules if r.get("type") == "required_status_checks")
-    if not (checks.get("parameters") or {}).get("required_status_checks"):
-        errors.append(f"{name}: no required status checks configured")
-
-    # Bypass must not silently permit arbitrary users/teams/integrations to skip
-    # production controls. Organization-admin bypass is the only accepted class.
-    for actor in rule.get("bypass_actors") or []:
-        actor_type = actor.get("actor_type")
-        if actor_type not in ("OrganizationAdmin",):
-            errors.append(f"{name}: unauthorized bypass actor type {actor_type!r}")
-
-if errors:
-    raise SystemExit("; ".join(errors))
-print(f"validated {len(main_rulesets)} active main ruleset(s)")
-PY
-  then
-    pass_check "active main ruleset enforces review, status, deletion, and non-fast-forward controls"
-  else
-    fail_check "active main ruleset is missing or does not enforce the required controls"
-  fi
+if python3 scripts/verify_main_ruleset.py; then
+  pass_check "active main ruleset matches the canonical governance policy"
 else
-  fail_check "GitHub ruleset API could not be queried"
+  fail_check "main ruleset is missing, incomplete, or unverifiable"
 fi
 
 # 3. Every external GitHub Action reference must be immutable. Local actions are
