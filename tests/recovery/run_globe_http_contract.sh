@@ -6,7 +6,10 @@ target="${1:?disposable database container required}"
 bundle="${2:?local bundled application probe required}"
 [[ "$target" =~ ^hv-schema-replay-[0-9]+(-restored)?$ ]]
 test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$target")" = none
-test "$(docker inspect --format '{{index .Config.Labels "harbourview.recovery"}}' "$target")" = hv002-isolated || [[ "$target" = *-restored ]]
+test "$(docker inspect --format '{{index .Config.Labels "harbourview.recovery"}}' "$target")" = hv002-isolated
+test "$(docker inspect --format '{{len .HostConfig.Binds}}' "$target")" = 0
+test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$target")" = 0
+test "$(docker inspect --format '{{.Image}}' "$target")" = "$(python3 tests/recovery/acquire_ci_image.py local-id supabase-postgres)"
 test -s "$bundle"
 rest="$target-postgrest"
 cleanup(){ docker rm -f -v "$rest" >/dev/null 2>&1 || true; }
@@ -31,5 +34,5 @@ for i in $(seq 1 60); do
   sleep 1
 done
 if [[ "$ready" != true ]]; then echo HV002_GLOBE_HTTP_BLOCKED=postgrest_readiness; exit 1; fi
-docker run --pull=never --rm -i --network "container:$target" --security-opt no-new-privileges \
+docker run --pull=never --rm -i --read-only --cap-drop ALL --user node --network "container:$target" --security-opt no-new-privileges \
   "$client_image" node - < "$bundle"

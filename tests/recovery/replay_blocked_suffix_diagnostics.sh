@@ -59,5 +59,32 @@ for file in "${files[@]:1207}"; do
 done
 echo "HV002_BLOCKED_SUFFIX_DIAGNOSTIC_EXECUTED_COUNT=$count"
 echo 'HV002_BLOCKED_SUFFIX_DIAGNOSTIC_STOP=all_probes_executed_not_certified'
+# Keep diagnostic output disjoint from certification receipts. Only the
+# disposable clone has the suffix, and the failed gate must remain absent.
+test "$count" = 22
+test "$(ledger)" = "$before"
+if sql -v VERBOSITY=sqlstate -f - < "$root/tests/recovery/replay_application_database_contract.sql" >"$log" 2>&1 &&
+   grep -qx 'HV002_APPLICATION_DATABASE_CONTRACT=PASS' "$log"; then
+  echo HV002_DIAGNOSTIC_APP_SQL=roles_and_invoker_verified
+else
+  echo HV002_DIAGNOSTIC_APP_SQL=failed
+  grep -Eo 'ERROR: +[0-9A-Z]{5}' "$log" | sort -u || true
+fi
+probe_dir="$(mktemp -d)"
+trap 'rm -f "$log"; rm -rf "$probe_dir"' EXIT
+cd "$root"
+if ! npm ci --ignore-scripts --no-audit --no-fund >"$log" 2>&1; then
+  echo HV002_DIAGNOSTIC_APP_HTTP=install_failed
+elif ! ./node_modules/.bin/esbuild tests/recovery/replay_globe_http_contract.ts --bundle --platform=node --target=node24 --format=cjs --outfile="$probe_dir/probe.cjs" >"$log" 2>&1; then
+  echo HV002_DIAGNOSTIC_APP_HTTP=bundle_failed
+elif timeout 240s bash tests/recovery/run_globe_http_contract.sh "$target" "$probe_dir/probe.cjs" >"$log" 2>&1 &&
+     grep -qx HV002_GLOBE_HTTP_CONTRACT=PASS "$log" &&
+     test "$(ledger)" = "$before"; then
+  echo HV002_DIAGNOSTIC_APP_HTTP=both_roles_executed_uncertified
+else
+  echo HV002_DIAGNOSTIC_APP_HTTP=failed
+fi
+# Only permit bounded diagnostic identifiers and integer counts.
+sed -nE 's/^HV002_GLOBE_HTTP_ROLE=(\{"role":"(anon|authenticated)","jurisdictions":[0-9]+,"markers":[0-9]+,"signals":[0-9]+\})$/HV002_DIAGNOSTIC_ROLE=\1/p;s/^HV002_GLOBE_HTTP_BLOCKED=([a-z_]+)$/HV002_DIAGNOSTIC_BLOCKED=\1/p' "$log"
 # Deliberately never return success to any caller, even if all probes execute.
 exit 1
