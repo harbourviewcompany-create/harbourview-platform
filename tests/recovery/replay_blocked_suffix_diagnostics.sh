@@ -69,17 +69,7 @@ if sql -v VERBOSITY=sqlstate -f - < "$root/tests/recovery/replay_application_dat
 else
   echo HV002_DIAGNOSTIC_APP_SQL=failed
   grep -Eo 'ERROR: +[0-9A-Z]{5}|HV002_APP_[A-Z_]+=PASS' "$log" | sed 's/HV002_APP_/HV002_DIAGNOSTIC_BEFORE_/' || true
-  if grep -Eq 'ERROR: +42501' "$log" &&
-     sql -f - < "$root/tests/recovery/diagnose_globe_permissions.sql" >"$log" 2>&1; then
-    grep -Eo 'HV002_(MISSING_TABLE_SELECT|DIAGNOSTIC_SIGNAL_COLUMNS)=(anon|authenticated)(/(api|public)\.(countries|signals|user_roles))?$' "$log" || true
-    if sql -v VERBOSITY=sqlstate -f - < "$root/tests/recovery/replay_application_database_contract.sql" >"$log" 2>&1 &&
-        grep -qx 'HV002_APPLICATION_DATABASE_CONTRACT=PASS' "$log"; then
-      echo HV002_DIAGNOSTIC_SQL_AFTER_COLUMN_GRANT=both_roles_verified
-    else
-      echo HV002_DIAGNOSTIC_SQL_AFTER_COLUMN_GRANT=failed
-      grep -Eo 'ERROR: +[0-9A-Z]{5}' "$log" || true
-    fi
-  fi
+
 fi
 probe_dir="$(mktemp -d)"
 trap 'rm -f "$log"; rm -rf "$probe_dir"' EXIT

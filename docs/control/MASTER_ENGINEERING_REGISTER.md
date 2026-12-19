@@ -870,3 +870,27 @@ hosted checks confirm both roles have SELECT on both API projections,
 underlying tables and user_roles. Test only a limited seven-column
 api.signals SELECT on the disconnected diagnostic clone if 42501 occurs,
 and repeat the original read contract. No hosted or canonical grants.
+
+## HV-002 — 2026-12-19 private projection rehearsal
+
+Read-only cross-table checks linked all 55 retained composite hashes to
+same-jurisdiction claims and evidence, with an earlier or concurrent
+expiry-date match. Only 23 exact metadata combinations. The pinned
+migration SELECT on candidate inputs reproduced 55/55 across 13 shared
+fields. Negative controls returned 54 with one candidate withheld and 0
+with invalid digests. See HV002_FO_GL_AND_REGULATOR_RECOVERY.md for scope.
+This is a derived reconstruction, with no original primary-source table
+imported or ordered checkpoint advancement. Production HOLD.
+
+feca1f0 run 50532915863 job 155923285557 isolated SQLSTATE 42501 after
+anonymous countries passed. Only anon/api.signals lacked SELECT among
+the five tested relations. The seven-column grant on the diagnostic clone
+restored both SQL roles and the actual Supabase SDK / Globe loader through
+PostgREST (291 unique countries and 291 markers per role, zero signals).
+Offline application run 50532915860 and all ten supporting jobs passed.
+Governance 50532915837 failed the active ruleset check. Replace the
+diagnostic retry with a source-pinned, atomic prepared-workspace patch
+at the final Globe projection. Require invoker security, signals RLS,
+the signals_select policy and exact anonymous column visibility. No
+hosted ACL change, no authenticated or service-role expansion. Local
+66 Node and 42 Python tests passed. Integrated native run pending.

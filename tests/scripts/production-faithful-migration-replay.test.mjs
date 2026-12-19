@@ -860,3 +860,18 @@ test('HV002 adjudication tranche 3 pins source and preserves the scoped direct a
   assert.doesNotMatch(patch.replacement,/delete from|drop index|disable row level security/i)
   assert.equal((corrected.match(/select \* from api\.refresh_verified_market_access_tiers/g)||[]).length,3)
 })
+
+test('Globe replay pins the projection and limits anonymous access to seven signal columns', async () => {
+  const {planGlobeSignalAccess} = await import('../../scripts/prepare-production-faithful-migration-replay.mjs')
+  const {readFileSync} = await import('node:fs')
+  const file = '20260926230000_expose_legacy_tier_fields_on_api_countries.sql'
+  const raw = readFileSync(new URL('../../supabase/migrations/'+file,import.meta.url))
+  const plan = bytes => planGlobeSignalAccess({migrationFiles:[file],readFile:()=>bytes})
+  assert.throws(()=>plan(Buffer.concat([raw,Buffer.from(' ')])),/source mismatch/)
+  const [patch] = plan(raw)
+  assert.equal(raw.toString().split(patch.anchor).length,2)
+  assert.match(patch.replacement,/grant select \(id,headline,score,cat,country,country_iso2,created_at\) on api\.signals to anon;/)
+  assert.match(patch.replacement,/relrowsecurity/)
+  assert.match(patch.replacement,/security_invoker/)
+  assert.doesNotMatch(patch.replacement,/grant select on api\.signals/i)
+})

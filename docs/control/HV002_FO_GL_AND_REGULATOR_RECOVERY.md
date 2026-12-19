@@ -164,3 +164,40 @@ validation seek the dated registry, snapshots and primary-source records
 as of the original backfill, including source_snapshot_sha256 and expires_at.
 The complete private database is unnecessary if those records and their
 provenance are available separately.
+
+## Read-only reconstruction of the September regulator projection
+
+Run tests/recovery/regulator_crosscheck.sql against an authorized private
+restore to cross-check source hashes in market access claims and evidence.
+The 2026-12-19 aggregate inspection linked all 55 composite digests to
+same-jurisdiction claims and evidence by evidence_key. Each review had an
+earlier or concurrent evidence row with the same expiry date and a single
+candidate timestamp on that date. Evidence metadata agreed on 48 authority
+URLs, 47 verification times, 28 effective dates (including null matches),
+41 authority names and 23 complete combinations. Claims and evidence may
+share an upstream data source. The September hosted migration statements
+contained six of the 55 hashes as literals before the backfill.
+
+Generate the read-only comparison with
+`python3 tests/recovery/regulator_projection.py`. Inspect the generated
+SQL and execute only in an authorized private database. It pins the
+repository migration blob, extracts its SELECT and substitutes four CTEs
+for the primary sources, registry, snapshots and empty destination. It
+never invokes the write statements. This isolates the projection from
+later duplicate snapshots and existing legacy rows. It compares the 13
+shared fields exactly and separately checks the emitted legacy version.
+
+Observed 55 original reviews, 55 candidate sources, 55 projected
+jurisdictions, 55 matches and zero missing provenance identifiers or
+non-HTTPS source URLs. Omitting one candidate produced 54 matches.
+Invalidating the digest comparison produced zero. All three transactions
+were read-only. The projection reuses the review's authority metadata and
+verification time and cannot prove the exact earlier primary-source table
+or raw transport status. No reconstructed candidate was written, exported
+or certified. The date-only expiry check is sufficient to compare this
+projection and cannot prove the original time of day.
+
+The unresolved input is a private, independently attributable set of
+historical primary-source rows or an equivalent change ledger. Compare
+those rows to the 55 candidates before admitting the subset to an isolated
+replay. Do not copy a live database into the registry or into CI output.

@@ -1101,6 +1101,33 @@ export function planHV002CaptureVersionCompatibility({migrationFiles,readFile}){
 // FO/GL repair used a claims-only evidence_status column on the evidence
 // relation. Preserve immutable source bytes, the historical evidence identity,
 // active-direct uniqueness, and the claim verification status in its own table.
+// Recover only the missing Globe read projection in the disposable workspace.
+export function planGlobeSignalAccess({migrationFiles,readFile}) {
+  const file='20260926230000_expose_legacy_tier_fields_on_api_countries.sql'
+  if (!migrationFiles.includes(file)) return []
+  if (gitBlobHash(readFile(file)) !== 'a9d8519e48ac04a9c45f642ee86be489c7476f02')
+    throw Error('HV002 Globe projection source mismatch')
+  const anchor='grant select on api.countries to anon, authenticated, service_role;'
+  const replacement=anchor+`
+
+do $globe_access$
+begin
+  if not exists(select from pg_class where oid='api.signals'::regclass and relkind='v'
+      and exists(select from pg_options_to_table(reloptions) where option_name='security_invoker' and option_value in ('true','on')))
+    or not exists(select from pg_class where oid='public.signals'::regclass and relrowsecurity)
+    or not exists(select from pg_policy where polrelid='public.signals'::regclass and polname='signals_select')
+    or has_table_privilege('anon','api.signals','SELECT,INSERT,UPDATE,DELETE')
+  then raise exception 'unexpected Globe permission boundary'; end if;
+  grant select (id,headline,score,cat,country,country_iso2,created_at) on api.signals to anon;
+  if exists(select from pg_attribute where attrelid='api.signals'::regclass and attnum>0 and not attisdropped
+    and has_column_privilege('anon',attrelid,attnum,'SELECT') is distinct from
+      (attname in ('id','headline','score','cat','country','country_iso2','created_at')))
+  then raise exception 'unexpected Globe signal column visibility'; end if;
+end
+$globe_access$;`
+  return [{file,anchor,replacement}]
+}
+
 export function planHV002FoGlEvidenceCompatibility({migrationFiles,readFile}){
   const file='20260926032000_repair_fo_gl_regulatory_evidence_fk.sql'
   if(!migrationFiles.includes(file))return []
@@ -1409,7 +1436,7 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   if (migrationFiles.includes('20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923074500_authoritative_market_access_adjudication_tranche_2_20260923.sql'))) !== 'ec71b573270c0493109d268135c633b44a8b1281') throw new Error('HV002 adjudication tranche 2 source hash mismatch')
   if (migrationFiles.includes('20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923080000_authoritative_market_access_adjudication_tranche_3_20260923.sql'))) !== '4559c38527b85c9e34280a065ec798f53b4a885c') throw new Error('HV002 adjudication tranche 3 source hash mismatch')
   if (migrationFiles.includes('20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql') && gitBlobHash(fs.readFileSync(path.join(migrationDirectory,'20260923100000_primary_evidence_batch_ph_ps_py_qa_rw_sa_sc.sql'))) !== 'a7c5a760947ef3085625ccfdff741e267609b2e0') throw new Error('HV002 seven-jurisdiction source registry source hash mismatch')
-  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002DirectEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ClaimCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002IntegrityViewCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002CaptureVersionCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002LatePathwayIdentity({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002HeatmapEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002FoGlEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
+  const contentPatches = [...planReplayContentPatches({ migrationFiles }), ...planHV002BatchCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ExtendedTaxonomy({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002PathwayCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002SupplementalCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002DirectEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002ClaimCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002IntegrityViewCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002CaptureVersionCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002LatePathwayIdentity({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002HeatmapEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planGlobeSignalAccess({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002FoGlEvidenceCompatibility({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory,file)) }), ...planHV002EvaluatorDependencies({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })]
   const referenceRepairs = planHV002AdditionalReferenceRepairs({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const tuvaluRepair = planHV002TuvaluReferenceRepair({ migrationFiles, readFile: file => fs.readFileSync(path.join(migrationDirectory, file)) })
   const evidenceRecovery = planHV002EvidenceRecovery({ migrationFiles, readCanonical: file => fs.readFileSync(path.join(migrationDirectory, file)), readArchive: file => fs.readFileSync(path.join(repositoryRoot, 'supabase/release-controls/recovered-migration-sources', file)) })
