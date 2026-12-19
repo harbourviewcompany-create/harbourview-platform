@@ -21,6 +21,13 @@ import {
 import type { MobileCommandCentreProps } from '@/components/dashboard/mobile-command/props'
 import type { MarketRow } from '@/components/dashboard/CommandCentre'
 
+// Resolve the real section modules through Suspense instead of asserting on
+// next/dynamic's synchronous server loading placeholders.
+vi.mock('next/dynamic', async () => {
+  const { lazy } = await import('react')
+  return { default: (loader: Parameters<typeof lazy>[0]) => lazy(loader) }
+})
+
 const navigation = vi.hoisted(() => ({
   push: vi.fn(),
   replace: vi.fn(),
@@ -195,6 +202,9 @@ describe('Mobile Command Centre operator architecture', () => {
     // two highest-priority items were "Open corridor execution plan" and "Run
     // landed cost + sensitivity".
     expect(pulse).toEqual(['4', '1', '1'])
+    // Removing the signal removes its priority item, not the pipeline exceptions.
+    const withoutSignal = await renderMobileCommand({ signals: [] })
+    expect(withoutSignal.querySelector('.hvm-op-pulse strong')?.textContent).toBe('3')
     expect(document.body.textContent).toContain('German import requirements updated')
     expect(document.body.textContent).toContain('EU-GMP export requirement')
     expect(document.querySelectorAll('.hvm-op-compact-zero')).toHaveLength(0)
