@@ -38,7 +38,9 @@ jobs:
         run: git diff --exit-code -- package-lock.json
 
       - name: Verify checkout and setup-node immutable pins
-        run: node scripts/verify-github-action-pins.mjs
+        run: |
+          node --test tests/scripts/github-action-pins.test.mjs
+          node scripts/verify-github-action-pins.mjs
 
       - name: Record exact runtime and dependency versions
         run: |

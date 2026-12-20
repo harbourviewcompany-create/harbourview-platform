@@ -46,3 +46,25 @@ Never substitute the historical regulator evidence or waive its original gate.
 Separate audit branch correction must be integrated only after independent review
 and native replay certification. No PR opening or production-impacting workflow
 dispatch as part of this candidate.
+
+## Independent baseline action-pin correction
+
+[Production Baseline Verification run 50629446582](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/50629446582)
+failed at the immutable pin checker: 82 references used setup-node v7.2.0
+while the checker expected v7.0.0. The upstream release tag resolves to
+`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, and its action metadata declares
+Node 24. Advance the exact allowlist and align the three remaining v7.0.0
+references. The baseline step runs the new regression tests before inventory
+verification. No allowed mutable references, no gate suppression. Combined
+focused tests: 61 passed; repository pin inventory: all 201 pass.
+
+Two other exact-head failed native workflows (Subnational Regulatory Tier
+50629446888 and Regulatory Tier Authority 50629446626) report the same duplicate
+migration version as the security workflow. They require native reruns.
+Separate clinical corpus service-role privilege, authenticated browser failures,
+Elite Digest assertion wiring, and governance ruleset visibility remain open.
+
+The isolated candidate ref observed one invalid PR Agent workflow record
+(50643167967), with zero jobs; no workflow dispatch or PR creation. The existing
+malformed YAML is unrelated and remains unchanged to avoid enabling paid
+advisory review without authorization.
