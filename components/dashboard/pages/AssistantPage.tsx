@@ -116,7 +116,7 @@ export const AssistantPage = React.memo(function AssistantPage({
   }
 
   return (
-    <div className="cc-page ast-root">
+    <div className="ast-root">
       <style>{CSS}</style>
 
       {/* Header */}

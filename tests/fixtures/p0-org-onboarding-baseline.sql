@@ -69,9 +69,7 @@ create table if not exists public.hv_passports (
   public_snapshot jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now(),
   recall_exposure_flag boolean not null default false,
-  public_snapshot jsonb,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.hv_licences (
