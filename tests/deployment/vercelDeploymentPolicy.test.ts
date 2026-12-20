@@ -60,6 +60,10 @@ describe('Vercel deployment admission policy', () => {
     expect(deploymentEnabledFor(branch)).toBe(expected)
   })
 
+  it('keeps main disabled so production can only be created by the verified promotion workflow', () => {
+    expect(deploymentEnabledFor('main')).toBe(false)
+  })
+
   it('preserves the explicit manual preview workflow contract', () => {
     expect(manualPreviewWorkflow).toContain('workflow_dispatch:')
     expect(manualPreviewWorkflow).toContain("SAFE_BRANCH=$(echo \"$SOURCE_BRANCH\" | tr '/' '-')")

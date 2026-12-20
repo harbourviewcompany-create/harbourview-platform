@@ -6,7 +6,6 @@
     {
       "id": "workflow-local-plain",
       "names": [
-        "APPLY_OUTCOME",
         "ARTIFACT_DIR",
         "AUDIT_DIRECTORY",
         "ASSERTION_FILE",
@@ -22,7 +21,6 @@
         "CLINICAL_CALCULATOR_REVIEW_APPROVED",
         "CLINICAL_RECONCILIATION_SOURCE_SHA",
         "CLINICAL_TEST_API_URL",
-        "COMMITTED_BASELINE_FILE",
         "CONFIRMATION",
         "CONTROL_FILE",
         "DEBR_NAME",
@@ -50,7 +48,6 @@
         "HARBOURVIEW_SCAN_DOMAINS",
         "HARBOURVIEW_SCAN_FETCH_TIMEOUT_MS",
         "HARBOURVIEW_SCAN_MAX_DISCOVERED_ROUTES",
-        "HAS_SQL_POSTFLIGHT",
         "HEAD_SHA",
         "HV_SIGNAL_RUNTIME_VERIFY",
         "HV_SIGNAL_VERIFY_OUTPUT",
@@ -84,10 +81,8 @@
         "PGCONNECT_TIMEOUT",
         "PHASE",
         "PLAYWRIGHT_BASE_URL",
-        "POSTFLIGHT_SQL",
         "POSTGRES_DB",
         "POSTGRES_HOST_AUTH_METHOD",
-        "PREFLIGHT_SQL",
         "PREVIEW_URL",
         "PRIMARY_BASE_URL",
         "PRODUCTION_URL",
@@ -159,7 +154,9 @@
     },
     {
       "id": "pr-review-third-party-secrets",
-      "names": ["OPENAI_KEY"],
+      "names": [
+        "OPENAI_KEY"
+      ],
       "stage": "CI/Deploy only",
       "sensitivity": "Secret",
       "provider": "openai",
