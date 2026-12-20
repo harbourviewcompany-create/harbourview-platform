@@ -275,7 +275,7 @@ jobs:
 
       - name: Install Supabase CLI for read-only post-deploy drift verification
         if: steps.freshness.outputs.deploy == 'true'
-        uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
         with:
           version: 2.109.1
 
