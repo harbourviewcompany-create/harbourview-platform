@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_DB_SCHEMA } from '@/lib/supabase/env'
 import { SYNTHESIS_MARKETS } from '@/lib/intelligence/jurisdictionSynthesis'
 import { flagEmoji } from '@/lib/utils/flagEmoji'
+import { MarketEconomicsSnapshot } from '@/components/markets/MarketEconomicsSnapshot'
 
 export const metadata: Metadata = {
   title: 'Global Cannabis Markets — Weekly Intelligence Briefings | Harbourview',
@@ -50,15 +51,6 @@ const LEGAL_LABEL: Record<string, string> = {
   unknown:       'Unknown',
 }
 
-function deriveMaturity(programStatus: string | null): string {
-  const value = (programStatus ?? '').toLowerCase()
-  if (value.includes('prohibit') || value.includes('illegal')) return 'restricted'
-  if (value.includes('adult') || value.includes('recreational')) return 'mature'
-  if (value.includes('medical')) return 'developing'
-  if (value.includes('decrim') || value.includes('cbd')) return 'emerging'
-  return 'unknown'
-}
-
 type BriefingLoadResult = {
   briefings: Briefing[]
   degraded: boolean
@@ -70,6 +62,8 @@ async function getAllBriefings(): Promise<BriefingLoadResult> {
   if (process.env.NEXT_PHASE === 'phase-production-build') return { briefings: [], degraded: false }
   if (!url || !key) return { briefings: [], degraded: true }
 
+  // This is a force-dynamic public route: a transient database outage must
+  // not convert the entire public markets page into HTTP 500.
   try {
     const svc = createClient(url, key, {
       auth: { persistSession: false },
@@ -77,39 +71,41 @@ async function getAllBriefings(): Promise<BriefingLoadResult> {
     })
     const { data, error } = await svc
       .from('cc_jurisdiction_briefings')
-      .select('country_iso2,jurisdiction_slug,program_status,public_summary,market_dynamics,last_reviewed_date,review_state')
+      .select('country_iso2,program_status,public_summary,market_dynamics,last_reviewed_date')
       .eq('jurisdiction_type', 'country')
       .eq('review_state', 'reviewed')
       .order('last_reviewed_date', { ascending: false })
 
     if (error) {
-      console.error('[markets] cc_jurisdiction_briefings degraded:', error.message)
+      console.error('[markets] reviewed country briefings unavailable', { message: error.message })
       return { briefings: [], degraded: true }
     }
 
+    // The current reviewed briefing contract has no maturity or signal count.
+    // Do not invent either metric or display draft/unreviewed records.
     const seen = new Set<string>()
-    const result: Briefing[] = []
+    const briefings: Briefing[] = []
     for (const row of data ?? []) {
       if (!row.country_iso2 || seen.has(row.country_iso2)) continue
       seen.add(row.country_iso2)
-      const headline = row.market_dynamics?.trim()
-        || row.public_summary?.trim()
-        || row.program_status?.trim()
-        || 'Reviewed market briefing available.'
-      result.push({
+      briefings.push({
         country_iso2: row.country_iso2,
         country_name: null,
-        headline,
-        legal_status: row.program_status ?? 'Status under review',
-        market_maturity: deriveMaturity(row.program_status),
-        summary: row.public_summary ?? '',
-        week_ending: row.last_reviewed_date ?? '',
+        headline: row.market_dynamics?.trim()
+          || row.public_summary?.trim()
+          || 'Reviewed briefing available.',
+        legal_status: row.program_status || 'Status under review',
+        market_maturity: 'unknown',
+        summary: row.public_summary || '',
+        week_ending: row.last_reviewed_date || '',
         signal_count: null,
       })
     }
-    return { briefings: result, degraded: false }
+    return { briefings, degraded: false }
   } catch (error) {
-    console.error('[markets] briefing source unavailable:', error)
+    console.error('[markets] reviewed country briefing fetch failed', {
+      message: error instanceof Error ? error.message : 'unknown database error',
+    })
     return { briefings: [], degraded: true }
   }
 }
@@ -135,8 +131,8 @@ export default async function MarketsPage() {
             {hasBriefings
               ? ` Last updated ${briefings[0]?.week_ending ?? ''}.`
               : degraded
-                ? ' Live briefing data is temporarily unavailable; market routing remains available.'
-                : ' Briefings are generated every Monday — check back soon.'}
+                ? ' Live reviewed briefings are temporarily unavailable; you can still explore market destinations.'
+                : ' Reviewed briefings are being prepared — check back soon.'}
           </p>
           {hasBriefings && (
             <div className="mkt-legend">
@@ -149,6 +145,8 @@ export default async function MarketsPage() {
             </div>
           )}
         </header>
+
+        <MarketEconomicsSnapshot />
 
         {/* Market grid */}
         <div className="mkt-grid">
@@ -167,7 +165,7 @@ export default async function MarketsPage() {
                 <div className="mkt-card-top">
                   <span className="mkt-flag">{flag}</span>
                   <span className="mkt-iso">{market.iso2}</span>
-                  {briefing && (
+                  {briefing && briefing.market_maturity !== 'unknown' && (
                     <span className="mkt-maturity" style={{ color: maturityColor, borderColor: `${maturityColor}40` }}>
                       {briefing.market_maturity}
                     </span>
@@ -183,13 +181,13 @@ export default async function MarketsPage() {
                     </div>
                     <p className="mkt-headline">{briefing.headline}</p>
                     <div className="mkt-footer">
-                      <span className="mkt-signals">{briefing.signal_count === null ? 'reviewed brief' : `${briefing.signal_count} signals`}</span>
-                      <span className="mkt-week">{briefing.week_ending ? `reviewed ${briefing.week_ending}` : 'review date pending'}</span>
+                      <span className="mkt-signals">{briefing.signal_count === null ? 'Reviewed briefing' : `${briefing.signal_count} signals`}</span>
+                      <span className="mkt-week">{briefing.week_ending ? `Reviewed ${briefing.week_ending}` : 'Review date pending'}</span>
                     </div>
                   </>
                 ) : (
                   <p className="mkt-pending">
-                    {degraded ? 'Live briefing temporarily unavailable.' : 'Briefing pending — first synthesis runs Monday 03:00 UTC'}
+                    {degraded ? 'Live briefing temporarily unavailable.' : 'Reviewed briefing pending.'}
                   </p>
                 )}
 

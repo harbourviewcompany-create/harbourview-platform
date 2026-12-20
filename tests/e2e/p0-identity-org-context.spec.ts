@@ -157,9 +157,8 @@ test.describe.serial('authenticated organization onboarding', () => {
       await expect(page.locator('[data-mobile-command-version="2"]')).toBeVisible({ timeout: 30_000 })
 
       const createAction = page.getByRole('link', { name: /Create an organization profile/i })
-      const joinAction = page.getByRole('link', { name: /Join an organization/i })
       await expect(createAction).toBeVisible()
-      await expect(joinAction).toBeVisible()
+      // Join is available through organization context, not a second priority CTA.
 
       await createAction.click()
       await page.waitForURL(url => url.pathname === '/organization/new', { timeout: 20_000 })
@@ -168,8 +167,8 @@ test.describe.serial('authenticated organization onboarding', () => {
       expect(new URL(page.url()).searchParams.get('returnTo')).toBe(COMMAND_RETURN)
 
       const legalName = `Harbourview E2E ${Date.now()}`
-      await page.getByRole('textbox', { name: /Legal name/i }).fill(legalName)
-      await expect(page.getByRole('combobox', { name: /Country required/i })).toHaveValue('MX')
+      await page.getByRole('textbox', { name: /Legal name/ }).fill(legalName)
+      await expect(page.getByRole('combobox', { name: /Country/ })).toHaveValue('MX')
       await page.getByRole('button', { name: 'Create organization', exact: true }).click()
 
       await page.waitForURL(url =>
@@ -283,12 +282,12 @@ test.describe.serial('authenticated organization onboarding', () => {
 
       const tokenInput = page.getByPlaceholder('Paste invitation token')
       await tokenInput.fill('f'.repeat(64))
+      // Invalid preview must fail before an acceptance write can be submitted.
+      await expect(page.getByRole('button', { name: 'Accept invitation', exact: true })).toBeDisabled()
       await expect(page.getByRole('alert').filter({ hasText: 'could not be found' })).toContainText('could not be found')
 
       await tokenInput.fill(INVITE_TOKEN)
-      const acceptInvitation = page.getByRole('button', { name: 'Accept invitation', exact: true })
-      await expect(acceptInvitation).toBeEnabled({ timeout: 20_000 })
-      await acceptInvitation.click()
+      await page.getByRole('button', { name: 'Accept invitation', exact: true }).click()
       await expect(page.getByRole('status')).toContainText('Organization joined')
       await page.waitForURL(url => `${url.pathname}${url.search}` === COMMAND_RETURN, { timeout: 30_000 })
 

@@ -33,7 +33,7 @@ if (!vercel) {
   note(
     'error',
     'vercel-git-policy-not-fail-closed',
-    'Vercel Git deployment admission must deny automatic main deployments and allow only deliberate preview/* Git deployments',
+    'Vercel Git deployment admission must deny production main and all branches by default, allowing only preview/*; production is owned by the exact-SHA promotion workflow',
   )
 }
 

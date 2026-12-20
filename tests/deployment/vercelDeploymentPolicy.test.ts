@@ -12,6 +12,7 @@ type VercelConfig = {
 
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8')) as VercelConfig
 const manualPreviewWorkflow = fs.readFileSync('.github/workflows/deploy-preview.yml', 'utf8')
+const productionPromotionWorkflow = fs.readFileSync('.github/workflows/promote-production.yml', 'utf8')
 
 const expectedRules: Record<string, boolean> = {
   '**': false,
@@ -40,7 +41,7 @@ function deploymentEnabledFor(branch: string): boolean {
 }
 
 describe('Vercel deployment admission policy', () => {
-  it('is fail-closed and allows only explicit one-level preview/* branches', () => {
+  it('is fail-closed and allows only one-level preview/* branches to auto-deploy', () => {
     expect(config.git?.deploymentEnabled).toEqual(expectedRules)
   })
 
@@ -67,6 +68,20 @@ describe('Vercel deployment admission policy', () => {
     expect(manualPreviewWorkflow).toContain('workflow_dispatch:')
     expect(manualPreviewWorkflow).toContain("SAFE_BRANCH=$(echo \"$SOURCE_BRANCH\" | tr '/' '-')")
     expect(manualPreviewWorkflow).toContain('PREVIEW_BRANCH="preview/${SAFE_BRANCH}"')
+  })
+
+  it('requires production to flow through the exact-SHA promotion workflow', () => {
+    expect(productionPromotionWorkflow).toContain('vars.HARBOURVIEW_PRODUCTION_RELEASE_AUTHORIZED')
+    expect(productionPromotionWorkflow).toContain('"$RELEASE_AUTHORIZED" != "true"')
+    expect(productionPromotionWorkflow).toContain("node-version: '24'")
+    expect(productionPromotionWorkflow).toContain('"https://api.vercel.com/v13/deployments?teamId=${TEAM_ID}&forceNew=1"')
+    expect(productionPromotionWorkflow).toContain('gitSource:{type:"github",repoId:1214598473,ref:$ref}')
+    expect(productionPromotionWorkflow).toContain('target:"production"')
+    expect(productionPromotionWorkflow).toContain('Compare repository and live migration ledgers')
+    expect(productionPromotionWorkflow).not.toContain('"Critical Env Secrets"')
+    expect(productionPromotionWorkflow).toContain('npm run check:critical-env')
+    expect(productionPromotionWorkflow).toContain('HF_TOKEN_SERVER: ${{ secrets.HF_TOKEN_SERVER }}')
+    expect(productionPromotionWorkflow).toContain('SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}')
   })
 
   it('keeps ignoreCommand only as a second-layer build control', () => {

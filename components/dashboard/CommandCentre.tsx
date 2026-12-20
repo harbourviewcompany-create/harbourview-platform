@@ -2506,7 +2506,7 @@ const OrganizationPage = React.memo(function OrganizationPage({
   }
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .org-header { margin-bottom: 18px; }
@@ -2645,7 +2645,7 @@ const OrganizationDashboard = React.memo(function OrganizationDashboard({
   }
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .org-title { font-size: 1.3rem; font-weight: 700; color: #f5f0e8; }
@@ -7352,6 +7352,17 @@ const BankingDirectoryPage = React.memo(function BankingDirectoryPage({
     })
     return () => { active = false }
   }, [])
+  if (!bankingData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <BankingDirectoryPageContent country={country} region={region} role={role} onPageChange={onPageChange} bankingData={bankingData} />
+})
+
+function BankingDirectoryPageContent({ country, region, role, onPageChange, bankingData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; bankingData: typeof import('./data/bankingProviders') }) {
+  const BANKING_PROVIDERS = bankingData.BANKING_PROVIDERS
+  const PROVIDER_TYPE_LABELS = bankingData.PROVIDER_TYPE_LABELS
+  const PROVIDER_TYPE_COLORS = bankingData.PROVIDER_TYPE_COLORS
+  const STANCE_LABELS = bankingData.STANCE_LABELS
+  const STANCE_COLORS = bankingData.STANCE_COLORS
+
   const [search,      setSearch]      = useState('')
   const [filterType,  setFilterType]  = useState<BankingProvider['type'] | 'all'>('all')
   const [filterStance, setFilterStance] = useState<BankingProvider['stance'] | 'all'>('all')
@@ -7359,12 +7370,9 @@ const BankingDirectoryPage = React.memo(function BankingDirectoryPage({
   const [filterMyRole, setFilterMyRole] = useState(false)
   const [expanded,    setExpanded]    = useState<string | null>(null)
 
-  // Keep the hook count stable while the asynchronously-loaded provider module
-  // resolves. Returning before these hooks caused React #310 on first visit.
-  const roleTypes = BANKING_ROLE_TYPES_MAP[role] ?? []
-  const BANKING_PROVIDERS = bankingData?.BANKING_PROVIDERS ?? []
+  const roleTypes = useMemo<BankingProvider['type'][]>(() => BANKING_ROLE_TYPES_MAP[role] ?? [], [role])
 
-  const filtered = (() => {
+  const filtered = useMemo(() => {
     const ql = search.toLowerCase()
     return BANKING_PROVIDERS
       .filter(p => {
@@ -7384,32 +7392,26 @@ const BankingDirectoryPage = React.memo(function BankingDirectoryPage({
         if (b.featured && !a.featured) return 1
         return 0
       })
-  })()
+  }, [search, filterType, filterStance, filterRegion, filterMyRole, roleTypes])
 
-  const featured = BANKING_PROVIDERS.filter(p => p.featured)
+  const featured = useMemo(() => BANKING_PROVIDERS.filter(p => p.featured), [])
 
-  const regionCounts = (() => {
+  const regionCounts = useMemo(() => {
     const m: Record<string, number> = {}
     for (const p of BANKING_PROVIDERS) for (const r of p.regions) m[r] = (m[r] ?? 0) + 1
     return m
-  })()
+  }, [])
 
-  const typeCounts = (() => {
+  const typeCounts = useMemo(() => {
     const m: Record<string, number> = {}
     for (const p of BANKING_PROVIDERS) m[p.type] = (m[p.type] ?? 0) + 1
     return m
-  })()
+  }, [])
 
   const regions = ['Europe', 'Americas', 'Asia-Pacific', 'Africa', 'Oceania']
 
-  if (!bankingData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
-  const PROVIDER_TYPE_LABELS = bankingData.PROVIDER_TYPE_LABELS
-  const PROVIDER_TYPE_COLORS = bankingData.PROVIDER_TYPE_COLORS
-  const STANCE_LABELS = bankingData.STANCE_LABELS
-  const STANCE_COLORS = bankingData.STANCE_COLORS
-
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .bnk-header { margin-bottom: 18px; }
@@ -7658,7 +7660,7 @@ const BankingDirectoryPage = React.memo(function BankingDirectoryPage({
       </div>
     </div>
   )
-})
+}
 
 // ── Notification Centre page ───────────────────────────────────────────────────
 
@@ -7928,7 +7930,7 @@ const NotificationCentrePage = React.memo(function NotificationCentrePage({
   }, [allNotifs, readIds])
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .nc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
@@ -8410,7 +8412,7 @@ const KybVerificationPage = React.memo(function KybVerificationPage({
   const categories = Object.keys(KYB_CATEGORY_LABELS) as KybCategory[]
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .kyb-header { margin-bottom: 18px; }
@@ -8740,6 +8742,17 @@ const PriceIntelligencePage = React.memo(function PriceIntelligencePage({
     })
     return () => { active = false }
   }, [])
+  if (!priceData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <PriceIntelligencePageContent country={country} role={role} onPageChange={onPageChange} priceData={priceData} />
+})
+
+function PriceIntelligencePageContent({ country, role, onPageChange, priceData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; priceData: typeof import('./data/priceIntelligence') }) {
+  const PRICE_BENCHMARKS = priceData.PRICE_BENCHMARKS
+  const PRODUCT_TYPE_LABELS = priceData.PRODUCT_TYPE_LABELS
+  const PRODUCT_TYPE_ICONS = priceData.PRODUCT_TYPE_ICONS
+  const TIER_LABELS = priceData.TIER_LABELS
+  const TIER_COLORS = priceData.TIER_COLORS
+
   const [filterProduct,  setFilterProduct]  = useState<string>('all')
   const [filterTier,     setFilterTier]     = useState<string>('all')
   const [filterRegion,   setFilterRegion]   = useState<string>('all')
@@ -8763,8 +8776,7 @@ const PriceIntelligencePage = React.memo(function PriceIntelligencePage({
   const roleChannel   = PRICE_ROLE_CHANNEL_MAP[role] ?? ''
 
   const filtered = useMemo(() => {
-    if (!priceData) return [] as PriceBenchmark[]
-    let list = priceData.PRICE_BENCHMARKS.slice()
+    let list = PRICE_BENCHMARKS.slice()
     if (filterProduct !== 'all') list = list.filter(b => b.product === filterProduct)
     if (filterTier    !== 'all') list = list.filter(b => b.tier    === filterTier)
     if (filterRegion  !== 'all') list = list.filter(b => b.region  === filterRegion)
@@ -8790,19 +8802,9 @@ const PriceIntelligencePage = React.memo(function PriceIntelligencePage({
       })
     }
     return list
-  }, [priceData, filterProduct, filterTier, filterRegion, filterChannel, sortBy, country, roleProducts])
+  }, [filterProduct, filterTier, filterRegion, filterChannel, sortBy, country, roleProducts])
 
-  const compareItems = useMemo(
-    () => priceData ? priceData.PRICE_BENCHMARKS.filter(b => compareIds.has(b.id)) : [],
-    [priceData, compareIds],
-  )
-
-  if (!priceData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
-  const PRICE_BENCHMARKS = priceData.PRICE_BENCHMARKS
-  const PRODUCT_TYPE_LABELS = priceData.PRODUCT_TYPE_LABELS
-  const PRODUCT_TYPE_ICONS = priceData.PRODUCT_TYPE_ICONS
-  const TIER_LABELS = priceData.TIER_LABELS
-  const TIER_COLORS = priceData.TIER_COLORS
+  const compareItems = useMemo(() => PRICE_BENCHMARKS.filter(b => compareIds.has(b.id)), [compareIds])
 
   const toggleCompare = (id: string) => {
     setCompareIds(prev => {
@@ -8827,7 +8829,7 @@ const PriceIntelligencePage = React.memo(function PriceIntelligencePage({
   const tiers    = Object.keys(TIER_LABELS)    as (keyof typeof TIER_LABELS)[]
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .pi-header { margin-bottom: 16px; }
@@ -9144,7 +9146,7 @@ const PriceIntelligencePage = React.memo(function PriceIntelligencePage({
       </div>
     </div>
   )
-})
+}
 
 // ── Logistics Directory page ───────────────────────────────────────────────────
 
@@ -9192,6 +9194,10 @@ const LogisticsDirectoryPage = React.memo(function LogisticsDirectoryPage({
     return () => { active = false }
   }, [])
   if (!logisticsData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <LogisticsDirectoryPageContent country={country} role={role} onPageChange={onPageChange} logisticsData={logisticsData} />
+})
+
+function LogisticsDirectoryPageContent({ country, role, onPageChange, logisticsData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; logisticsData: typeof import('./data/logisticsProviders') }) {
   const LOGISTICS_PROVIDERS = logisticsData.LOGISTICS_PROVIDERS
   const LOGISTICS_TYPE_LABELS = logisticsData.LOGISTICS_TYPE_LABELS
   const LOGISTICS_TYPE_COLORS = logisticsData.LOGISTICS_TYPE_COLORS
@@ -9235,7 +9241,7 @@ const LogisticsDirectoryPage = React.memo(function LogisticsDirectoryPage({
   const regions  = ['Europe', 'Americas', 'Asia-Pacific', 'Africa']
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .log-header { margin-bottom: 16px; }
@@ -9439,7 +9445,7 @@ const LogisticsDirectoryPage = React.memo(function LogisticsDirectoryPage({
       </div>
     </div>
   )
-})
+}
 
 // ── Jobs Board page ────────────────────────────────────────────────────────────
 
@@ -9477,6 +9483,10 @@ const JobsBoardPage = React.memo(function JobsBoardPage({
     return () => { active = false }
   }, [])
   if (!jobsData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <JobsBoardPageContent country={country} role={role} onPageChange={onPageChange} jobsData={jobsData} />
+})
+
+function JobsBoardPageContent({ country, role, onPageChange, jobsData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; jobsData: typeof import('./data/jobsBoard') }) {
   const JOB_LISTINGS = jobsData.JOB_LISTINGS
   const JOB_TYPE_LABELS = jobsData.JOB_TYPE_LABELS
   const JOB_TYPE_COLORS = jobsData.JOB_TYPE_COLORS
@@ -9528,7 +9538,7 @@ const JobsBoardPage = React.memo(function JobsBoardPage({
   const types     = Object.keys(JOB_TYPE_LABELS)   as JobType[]
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <div className="cc-two-main">
         <style>{`
 .jb-header { margin-bottom: 16px; }
@@ -9739,7 +9749,7 @@ const JobsBoardPage = React.memo(function JobsBoardPage({
       </div>
     </div>
   )
-})
+}
 
 // ── Insurance Directory page ──────────────────────────────────────────────────
 
@@ -9835,6 +9845,10 @@ const InsuranceDirectoryPage = React.memo(function InsuranceDirectoryPage({
     return () => { active = false }
   }, [])
   if (!insuranceData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <InsuranceDirectoryPageContent country={country} role={role} onPageChange={onPageChange} insuranceData={insuranceData} />
+})
+
+function InsuranceDirectoryPageContent({ country, role, onPageChange, insuranceData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; insuranceData: typeof import('./data/insuranceProviders') }) {
   const INSURANCE_PROVIDERS = insuranceData.INSURANCE_PROVIDERS
   const INSURANCE_LINE_LABELS = insuranceData.INSURANCE_LINE_LABELS
   const INSURANCE_ROLE_LABELS = insuranceData.INSURANCE_ROLE_LABELS
@@ -9874,7 +9888,7 @@ const InsuranceDirectoryPage = React.memo(function InsuranceDirectoryPage({
   const homeCountry = country.iso2
 
   return (
-    <div className="cc-page cc-two-col-page">
+    <div className="cc-two-col-page">
       <style>{`
         .ins-card { background: rgba(255,255,255,.04); border-radius: 12px; border: 1px solid rgba(255,255,255,.08); padding: 18px 20px; margin-bottom: 14px; transition: border-color .15s; }
         .ins-card:hover { border-color: rgba(212,168,75,.35); }
@@ -10022,7 +10036,7 @@ const InsuranceDirectoryPage = React.memo(function InsuranceDirectoryPage({
       </div>
     </div>
   )
-})
+}
 
 // ── Licence Tracker page ───────────────────────────────────────────────────────
 
@@ -10150,7 +10164,7 @@ const LicenceTrackerPage = React.memo(function LicenceTrackerPage({
   }
 
   return (
-    <div className="cc-page" style={{ display: 'block', padding: '20px 24px', maxWidth: 1080, margin: '0 auto' }}>
+    <div style={{ padding: '20px 24px', maxWidth: 1080, margin: '0 auto' }}>
       <style>{`
         .lt-stat { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 14px 18px; flex: 1; cursor: pointer; transition: border-color .15s; }
         .lt-stat:hover { border-color: rgba(212,168,75,.3); }
@@ -10417,6 +10431,10 @@ const LandedCostPage = React.memo(function LandedCostPage({
     return () => { active = false }
   }, [])
   if (!landedData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
+  return <LandedCostPageContent country={country} region={region} role={role} onPageChange={onPageChange} landedData={landedData} />
+})
+
+function LandedCostPageContent({ country, region, role, onPageChange, landedData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; landedData: typeof import('./data/landedCostData') }) {
   const EXPORTER_ORIGINS = landedData.EXPORTER_ORIGINS
   const DESTINATION_MARKETS = landedData.DESTINATION_MARKETS
   const FREIGHT_CORRIDORS = landedData.FREIGHT_CORRIDORS
@@ -10460,7 +10478,7 @@ const LandedCostPage = React.memo(function LandedCostPage({
   const customMarginHigh = sell && result.totalLandedPerKg.low  > 0 ? ((sell - result.totalLandedPerKg.low ) / sell) * 100 : null
 
   return (
-    <div className="cc-page" style={{ display: 'block', padding: '20px 24px' }}>
+    <div style={{ padding: '20px 24px' }}>
       <style>{`
         .tc-panel { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 18px 20px; }
         .tc-inp { width: 100%; box-sizing: border-box; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 7px; padding: 8px 11px; color: #f5f0e8; font-size: .82rem; outline: none; }
@@ -10741,7 +10759,7 @@ const LandedCostPage = React.memo(function LandedCostPage({
       </div>
     </div>
   )
-})
+}
 
 // ── Events page ───────────────────────────────────────────────────────────────
 

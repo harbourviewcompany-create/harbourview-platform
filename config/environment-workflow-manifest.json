@@ -7,6 +7,7 @@
       "id": "workflow-local-plain",
       "names": [
         "ARTIFACT_DIR",
+        "AUDIT_DIRECTORY",
         "ASSERTION_FILE",
         "BASE_NAME",
         "BASE_SHA",
@@ -89,6 +90,7 @@
         "PROSE_NAME",
         "PROSE_VERSION",
         "PYTHONUNBUFFERED",
+        "RELEASE_AUTHORIZED",
         "RELEASE_EVIDENCE_SHA",
         "RELEASE_WORKFLOW_SHA",
         "RESOLVED_PROBE_BASE_URL",
@@ -142,6 +144,15 @@
       }
     },
     {
+      "id": "production-release-authorization",
+      "names": ["HARBOURVIEW_PRODUCTION_RELEASE_AUTHORIZED"],
+      "stage": "CI/Deploy only",
+      "sensitivity": "Plain variable",
+      "provider": "github-actions/repository-variable",
+      "requirement": "Explicit owner authorization for controlled production promotion. Unset or false denies promotion; never set true during production HOLD or copy into application runtime.",
+      "status": "live"
+    },
+    {
       "id": "pr-review-third-party-secrets",
       "names": [
         "OPENAI_KEY"
@@ -149,7 +160,7 @@
       "stage": "CI/Deploy only",
       "sensitivity": "Secret",
       "provider": "openai",
-      "requirement": "Consumed by .github/workflows/pr-agent.yml's 'AI PR review' job (the-pr-agent/pr-agent action) for auto-review/auto-describe on pull_request and issue_comment events. Confirmed live: repeated successful completed runs observed 2026-09-17 (e.g. run 35171675212). Not an application runtime secret.",
+      "requirement": "Consumed by .github/workflows/pr-agent.yml's 'AI PR review' job (the-pr-agent/pr-agent action) for auto-review/auto-describe on pull_request and issue_comment events. Optional advisory integration: when the credential is absent, the review step is explicitly skipped with a notice; no review is claimed. Not an application runtime secret.",
       "status": "live",
       "cloudflare": {
         "intelligenceHealthWorker": "Not used",
