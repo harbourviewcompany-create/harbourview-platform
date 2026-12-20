@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -377,34 +378,6 @@ on conflict (evidence_key) do nothing;
 `,
   },
   {
-    destination: '20260922111959_replay_fo_gl_market_access_evidence.sql',
-    before: '20260922112000_depth_primary_reconciliation_fo_gl_territories.sql',
-    required: [
-      '20260922112000_depth_primary_reconciliation_fo_gl_territories.sql',
-      '20260926032000_repair_fo_gl_regulatory_evidence_fk.sql',
-    ],
-    content: `-- Replay-only reconstruction of the FO/GL evidence parents that existed
--- before the recorded 20260922112000 claim insert ran in production.
---
--- The canonical repository history contains the forward repair at
--- 20260926032000, but a zero-state replay reaches the FK-dependent claims first.
--- Materialize only the missing parent rows in the temporary replay workspace;
--- checked-in migration bodies and the production ledger remain immutable.
-insert into public.regulatory_market_access_evidence
-(evidence_key,jurisdiction_iso2,tier,rationale,authority_name,authority_url,source_effective_date,verified_at,expires_at,active)
-values
-('hv-mkt-complete-fo-20260913','FO','medical_limited_trade',
- 'Faroe Islands Regulation No. 495 of 26 May 2026 lists cannabis in the controlled-substance schedules; authorized activity is within the medical/scientific framework and no general adult-use retail pathway is established by the cited instrument.',
- 'Lógasavn / Faroe Islands — Regulation No. 495 of 26 May 2026 on controlled substances',
- 'https://www.logir.fo/Bekendtgorelse/495-af-26-05-2026-for-Faeroerne-om-euforiserende-stoffer',
- date '2026-05-26',now(),now()+interval '1 year',true),
-('hv-mkt-complete-gl-20260913','GL','medical_limited_trade',
- 'Greenland controlled-substance law places cannabis within an authorization-based medical/scientific framework; no general adult-use commercial retail pathway is established by the cited framework.',
- 'Greenland Self-Government — Regulation No. 61 of 22 August 2025 on controlled substances',
- 'https://nalunaarutit.gl/groenlandsk-lovgivning/2025/selvstyrets-bekendtgørelse-nr-61-af-01_09_2025?sc_lang=da',
- null,now(),now()+interval '1 year',true)
-on conflict (evidence_key) do nothing;
-`,
     destination: '20260922101715_replay_jurisdiction_data_depth_subnational_source_alignment_v2.sql',
     before: '20260922110000_jurisdiction_dimension_coverage.sql',
     required: [
@@ -1503,6 +1476,49 @@ export function planReplayContentPatches({ migrationFiles }) {
   return REPLAY_CONTENT_PATCHES.filter((item) => fileSet.has(item.file))
 }
 
+// HV-002: the main/audit history now contains the same recovered SQL body
+// under its production version. Pin both exact artifacts (their headers differ).
+// Only the reviewed canonical copy may suppress the replay-only foundation.
+function reconcileRecoveredDepthFoundation({ foundations, migrationFiles, repositoryRoot }) {
+  const canonical = '20260922101715_drop_view_if_exists_public_v_jurisdiction_data_d.sql'
+  const target = '20260922101715_replay_jurisdiction_data_depth_subnational_source_alignment_v2.sql'
+  const canonicalHash = '8811b241e1822f2fc10f6fd6f3b8f8cf9d246ec15c3fef96903bd2c6b17e3938'
+  const archiveHash = '0dd658302975698969c08f21c3354a0c8422586fcd762c7b03d967e95db85008'
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+  return foundations.flatMap(item => {
+    if (item.destination !== target) return [item]
+    const archive = fs.readFileSync(path.join(repositoryRoot, item.sourceArtifact))
+    if (hash(archive) !== archiveHash) throw new Error('Recovered depth migration archive hash mismatch')
+    if (!migrationFiles.includes(canonical)) return [{ ...item, content: archive.toString('utf8') }]
+    const present = fs.readFileSync(path.join(repositoryRoot, MIGRATIONS_DIR, canonical))
+    if (hash(present) !== canonicalHash) throw new Error('Canonical depth migration hash mismatch')
+    return []
+  })
+}
+
+// Reuse the recovery branch's complete-workspace invariant, including generated
+// foundations: validate before any file is renamed or patched.
+export function assertUniqueReplayVersions({ migrationFiles, removed, moved, added }) {
+  const files = new Set(migrationFiles)
+  for (const file of removed) files.delete(file)
+  for (const item of moved) {
+    if (!files.delete(item.source)) throw new Error('Replay source not available: ' + item.source)
+    if (files.has(item.destination)) throw new Error('Replay destination already exists: ' + item.destination)
+    files.add(item.destination)
+  }
+  for (const file of added) {
+    if (files.has(file)) throw new Error('Replay foundation already exists: ' + file)
+    files.add(file)
+  }
+  const versions = new Map()
+  for (const file of files) {
+    const version = migrationVersion(file)
+    if (!version) throw new Error('Invalid replay migration filename: ' + file)
+    if (versions.has(version)) throw new Error('Unresolved replay version collision: ' + versions.get(version) + ' / ' + file)
+    versions.set(version, file)
+  }
+}
+
 export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = false } = {}) {
   const decisions = JSON.parse(fs.readFileSync(path.join(repositoryRoot, DECISIONS_FILE), 'utf8'))
   const equivalences = JSON.parse(fs.readFileSync(path.join(repositoryRoot, EQUIVALENCE_FILE), 'utf8'))
@@ -1513,8 +1529,19 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   const liveVersionShadows = planReplayLiveVersionShadows({ decisions: equivalences, migrationFiles })
   const relocations = planReplayRelocations({ migrationFiles })
   const versionCollisionRenames = planReplayVersionCollisionRenames({ migrationFiles })
-  const syntheticFoundations = planReplaySyntheticFoundations({ migrationFiles })
+  const syntheticFoundations = reconcileRecoveredDepthFoundation({
+    foundations: planReplaySyntheticFoundations({ migrationFiles }),
+    migrationFiles,
+    repositoryRoot,
+  })
   const contentPatches = planReplayContentPatches({ migrationFiles })
+
+  assertUniqueReplayVersions({
+    migrationFiles,
+    removed: [...exclusions.map(item => item.file), ...liveVersionShadows.map(item => item.file), ...zeroStateSkips],
+    moved: [...relocations, ...versionCollisionRenames],
+    added: syntheticFoundations.map(item => item.destination),
+  })
 
   if (apply) {
     for (const item of exclusions) {

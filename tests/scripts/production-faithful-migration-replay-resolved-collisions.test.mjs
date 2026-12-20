@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import test from 'node:test'
 import {
   planReplayVersionCollisionRenames,
   planReplayZeroStateSkips,
+  runReplayPreparation,
 } from '../../scripts/prepare-production-faithful-migration-replay.mjs'
 
 const root = process.cwd()
@@ -100,4 +102,77 @@ test('historical duplicate-version replay rules still activate only for the exac
       },
     ],
   )
+})
+
+const canonicalDepthFile = '20260922101715_drop_view_if_exists_public_v_jurisdiction_data_d.sql'
+const archiveDepthFile = '20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql'
+const replayDepthFile = '20260922101715_replay_jurisdiction_data_depth_subnational_source_alignment_v2.sql'
+
+function withReplayWorkspace(t) {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'hv-replay-'))
+  t.after(() => fs.rmSync(workspace, { recursive: true, force: true }))
+  for (const dir of ['migrations', 'release-controls']) {
+    fs.cpSync(path.join(root, 'supabase', dir), path.join(workspace, 'supabase', dir), { recursive: true })
+  }
+  return workspace
+}
+
+test('actual replay preparation keeps one ledger entry for the already-restored historical depth migration', (t) => {
+  const workspace = withReplayWorkspace(t)
+  const directory = path.join(workspace, 'supabase/migrations')
+  const canonical = path.join(directory, canonicalDepthFile)
+  const original = fs.readFileSync(canonical)
+  const plan = runReplayPreparation({ repositoryRoot: workspace, apply: true })
+  const files = fs.readdirSync(directory).filter(file => file.endsWith('.sql'))
+  const versions = files.map(file => file.slice(0, 14))
+  assert.equal(new Set(versions).size, versions.length)
+  assert.deepEqual(files.filter(file => file.startsWith('20260922101715_')), [canonicalDepthFile])
+  assert.deepEqual(fs.readFileSync(canonical), original)
+  assert.ok(!plan.syntheticFoundations.some(item => item.destination === replayDepthFile))
+})
+
+test('the same pinned historical migration is still materialized on a branch lacking the canonical copy', (t) => {
+  const workspace = withReplayWorkspace(t)
+  const directory = path.join(workspace, 'supabase/migrations')
+  fs.unlinkSync(path.join(directory, canonicalDepthFile))
+  const archive = fs.readFileSync(path.join(workspace, 'supabase/release-controls/recovered-migration-sources', archiveDepthFile))
+  runReplayPreparation({ repositoryRoot: workspace, apply: true })
+  assert.deepEqual(fs.readFileSync(path.join(directory, replayDepthFile)), archive)
+})
+
+test('a changed canonical depth migration fails closed before the workspace is modified', (t) => {
+  const workspace = withReplayWorkspace(t)
+  const directory = path.join(workspace, 'supabase/migrations')
+  const file = path.join(directory, canonicalDepthFile)
+  fs.appendFileSync(file, '\nselect 123;\n')
+  const before = fs.readdirSync(directory)
+  assert.throws(() => runReplayPreparation({ repositoryRoot: workspace, apply: true }), /depth migration.*hash mismatch/i)
+  assert.deepEqual(fs.readdirSync(directory), before)
+})
+
+test('an unreviewed version collision fails in both dry-run and apply before modifications', (t) => {
+  const workspace = withReplayWorkspace(t)
+  const directory = path.join(workspace, 'supabase/migrations')
+  fs.writeFileSync(path.join(directory, '20260922101715_unreviewed.sql'), 'select 1;')
+  const before = fs.readdirSync(directory)
+  for (const apply of [false, true]) {
+    assert.throws(() => runReplayPreparation({ repositoryRoot: workspace, apply }), /Unresolved replay version collision/)
+    assert.deepEqual(fs.readdirSync(directory), before)
+  }
+})
+
+test('a modified archive is rejected even while a canonical copy exists', (t) => {
+  const workspace = withReplayWorkspace(t)
+  const directory = path.join(workspace, 'supabase/migrations')
+  const archive = path.join(workspace, 'supabase/release-controls/recovered-migration-sources', archiveDepthFile)
+  fs.appendFileSync(archive, '\nselect 123;\n')
+  const before = fs.readdirSync(directory)
+  assert.throws(() => runReplayPreparation({ repositoryRoot: workspace, apply: true }), /depth migration archive hash mismatch/i)
+  assert.deepEqual(fs.readdirSync(directory), before)
+})
+
+test('canonical and archival SQL bodies match byte-for-byte after their four provenance header lines', () => {
+  const canonical = fs.readFileSync(path.join(root, 'supabase/migrations', canonicalDepthFile), 'utf8')
+  const archived = fs.readFileSync(path.join(root, 'supabase/release-controls/recovered-migration-sources', archiveDepthFile), 'utf8')
+  assert.equal(canonical.split('\n').slice(4).join('\n'), archived.split('\n').slice(4).join('\n'))
 })
