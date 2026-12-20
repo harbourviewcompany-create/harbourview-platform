@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const migration = readFileSync(
-  'supabase/migrations/20260912103805_harden_eval_labels_and_alert_delivery.sql',
-  'utf8',
-).toLowerCase()
+const migrationPath = 'supabase/migrations/20260912103805_harden_eval_labels_and_alert_delivery.sql'
+const migration = readFileSync(migrationPath, 'utf8').toLowerCase()
 
 describe('pipeline hardening migration', () => {
+  it('runs the native PostgreSQL fixture and CI trigger against the canonical migration', () => {
+    const fixture = readFileSync('tests/sql/pr1224_pipeline_hardening_dry_run.sql', 'utf8')
+    const workflow = readFileSync('.github/workflows/pr1224-pipeline-migration-dry-run.yml', 'utf8')
+    expect(fixture.match(/^\\i (supabase\/migrations\/[^\s]+)$/gm)).toEqual([`\\i ${migrationPath}`])
+    expect(workflow).toContain(`- '${migrationPath}'`)
+  })
   it('restricts the ground-truth mutation and preserves an admin/operator wrapper', () => {
     expect(migration).toContain(
       'revoke execute on function api.add_signal_to_eval_set(text,text,text,text,text,text)\n  from public, anon, authenticated',

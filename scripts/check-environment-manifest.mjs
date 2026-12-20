@@ -86,7 +86,7 @@ for (const file of files) {
 // Deployment workflows are part of the environment contract. Capture:
 // 1. keys declared under any YAML `env:` block;
 // 2. `${{ secrets.NAME }}` references even when passed directly to an action;
-// 3. `${{ env.NAME }}` references.
+// 3. `${{ env.NAME }}` and `${{ vars.NAME }}` references.
 const workflowDir = path.join(root, '.github', 'workflows')
 const workflowFiles = walk(workflowDir, (file) => /\.ya?ml$/i.test(file))
 for (const file of workflowFiles) {
@@ -117,6 +117,7 @@ for (const file of workflowFiles) {
   for (const pattern of [
     /\bsecrets\.([A-Z][A-Z0-9_]*)\b/g,
     /\benv\.([A-Z][A-Z0-9_]*)\b/g,
+    /\bvars\.([A-Z][A-Z0-9_]*)\b/g,
   ]) {
     for (const match of text.matchAll(pattern)) addReference(match[1], source)
   }
