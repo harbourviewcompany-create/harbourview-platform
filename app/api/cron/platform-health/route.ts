@@ -4,6 +4,15 @@ import { probePlatformHealth } from '@/lib/ops/platformHealth'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
 
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function serviceSummary(name: string, result: { ok: boolean; status?: number; error?: string }) {
   if (result.ok) return `${name}: healthy`
   const detail = result.status ? `HTTP ${result.status}` : result.error ?? 'unavailable'
@@ -35,7 +44,7 @@ async function sendAlert(summary: string[]) {
         '<h2>Harbourview production health check failed</h2>',
         '<p>The application is reachable, but one or more Supabase data-plane services are unavailable.</p>',
         '<ul>',
-        ...summary.map((line) => `<li>${line}</li>`),
+        ...summary.map((line) => `<li>${escapeHtml(line)}</li>`),
         '</ul>',
         '<p>Check Supabase database disk/compute health before changing credentials or application auth code.</p>',
       ].join(''),

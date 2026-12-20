@@ -72,4 +72,26 @@ describe('platform health cron', () => {
       expect.objectContaining({ method: 'POST' }),
     )
   })
+
+  it('escapes upstream error text in the alert email body', async () => {
+    probePlatformHealth.mockResolvedValue({
+      ok: false,
+      checkedAt: '2026-10-06T12:00:00.000Z',
+      services: {
+        auth: { ok: false, error: '<img src=x onerror=alert(1)>' },
+        database: { ok: false, status: 503, error: 'http' },
+      },
+    })
+    const emailFetch = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 200 }))
+
+    await GET(new Request(
+      'https://harbourview.example/api/cron/platform-health',
+      { headers: { authorization: 'Bearer example-cron-secret' } },
+    ))
+
+    const sent = JSON.parse(String((emailFetch.mock.calls[0]?.[1] as RequestInit).body))
+    expect(sent.html).toContain('&lt;img src=x onerror=alert(1)&gt;')
+    expect(sent.html).not.toContain('<img src=x')
+  })
 })
