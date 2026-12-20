@@ -10,7 +10,7 @@
 
 import type { createSupabaseServiceClient } from '@/lib/supabase/server'
 
-type KybDataClient = Pick<Awaited<ReturnType<typeof createSupabaseServiceClient>>, 'from'>
+type KybDatabase = Awaited<ReturnType<typeof createSupabaseServiceClient>>
 
 export type KybGateParty = {
   userId: string | null | undefined
@@ -29,7 +29,7 @@ export type KybGateResult =
 const VERIFIED_STATUSES = new Set(['verified', 'admin_verified', 'approved', 'source_verified'])
 
 async function userHasVerifiedEvidence(
-  db: KybDataClient,
+  db: KybDatabase,
   userId: string,
 ): Promise<boolean> {
   const { data: membership } = await db
@@ -54,7 +54,7 @@ async function userHasVerifiedEvidence(
 }
 
 export async function assertPartiesKybVerified(
-  db: KybDataClient,
+  db: KybDatabase,
   parties: KybGateParty[],
 ): Promise<KybGateResult> {
   const withIds = parties.filter((p): p is KybGateParty & { userId: string } => Boolean(p.userId))

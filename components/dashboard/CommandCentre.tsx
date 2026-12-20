@@ -7356,7 +7356,7 @@ const BankingDirectoryPage = React.memo(function BankingDirectoryPage({
   return <BankingDirectoryPageContent country={country} region={region} role={role} onPageChange={onPageChange} bankingData={bankingData} />
 })
 
-function BankingDirectoryPageContent({ country, region, role, onPageChange, bankingData }: { country: { iso2: string; label: string }; region: string; role: string; onPageChange?: (page: CommandPage) => void } & { bankingData: typeof import('./data/bankingProviders') }) {
+function BankingDirectoryPageContent({ country, region, role, onPageChange, bankingData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; bankingData: typeof import('./data/bankingProviders') }) {
   const BANKING_PROVIDERS = bankingData.BANKING_PROVIDERS
   const PROVIDER_TYPE_LABELS = bankingData.PROVIDER_TYPE_LABELS
   const PROVIDER_TYPE_COLORS = bankingData.PROVIDER_TYPE_COLORS
@@ -8746,7 +8746,7 @@ const PriceIntelligencePage = React.memo(function PriceIntelligencePage({
   return <PriceIntelligencePageContent country={country} role={role} onPageChange={onPageChange} priceData={priceData} />
 })
 
-function PriceIntelligencePageContent({ country, role, onPageChange, priceData }: { country: { iso2: string; label: string }; role: string; onPageChange?: (page: CommandPage) => void } & { priceData: typeof import('./data/priceIntelligence') }) {
+function PriceIntelligencePageContent({ country, role, onPageChange, priceData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; priceData: typeof import('./data/priceIntelligence') }) {
   const PRICE_BENCHMARKS = priceData.PRICE_BENCHMARKS
   const PRODUCT_TYPE_LABELS = priceData.PRODUCT_TYPE_LABELS
   const PRODUCT_TYPE_ICONS = priceData.PRODUCT_TYPE_ICONS
@@ -9197,7 +9197,7 @@ const LogisticsDirectoryPage = React.memo(function LogisticsDirectoryPage({
   return <LogisticsDirectoryPageContent country={country} role={role} onPageChange={onPageChange} logisticsData={logisticsData} />
 })
 
-function LogisticsDirectoryPageContent({ country, role, onPageChange, logisticsData }: { country: { iso2: string; label: string }; role: string; onPageChange?: (page: CommandPage) => void } & { logisticsData: typeof import('./data/logisticsProviders') }) {
+function LogisticsDirectoryPageContent({ country, role, onPageChange, logisticsData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; logisticsData: typeof import('./data/logisticsProviders') }) {
   const LOGISTICS_PROVIDERS = logisticsData.LOGISTICS_PROVIDERS
   const LOGISTICS_TYPE_LABELS = logisticsData.LOGISTICS_TYPE_LABELS
   const LOGISTICS_TYPE_COLORS = logisticsData.LOGISTICS_TYPE_COLORS
@@ -9486,7 +9486,7 @@ const JobsBoardPage = React.memo(function JobsBoardPage({
   return <JobsBoardPageContent country={country} role={role} onPageChange={onPageChange} jobsData={jobsData} />
 })
 
-function JobsBoardPageContent({ country, role, onPageChange, jobsData }: { country: { iso2: string; label: string }; role: string; onPageChange?: (page: CommandPage) => void } & { jobsData: typeof import('./data/jobsBoard') }) {
+function JobsBoardPageContent({ country, role, onPageChange, jobsData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; jobsData: typeof import('./data/jobsBoard') }) {
   const JOB_LISTINGS = jobsData.JOB_LISTINGS
   const JOB_TYPE_LABELS = jobsData.JOB_TYPE_LABELS
   const JOB_TYPE_COLORS = jobsData.JOB_TYPE_COLORS
@@ -9845,15 +9845,10 @@ const InsuranceDirectoryPage = React.memo(function InsuranceDirectoryPage({
     return () => { active = false }
   }, [])
   if (!insuranceData) return <div className="cc-page-loading" aria-busy="true">Loading…</div>
-  return <InsuranceDirectoryPageContent country={country} region={region} role={role} onPageChange={onPageChange} insuranceData={insuranceData} />
+  return <InsuranceDirectoryPageContent country={country} role={role} onPageChange={onPageChange} insuranceData={insuranceData} />
 })
 
-function InsuranceDirectoryPageContent({ country, region, role, onPageChange, insuranceData }: {
-  country: { iso2: string; label: string }
-  region:  string
-  role:    string
-  onPageChange?: (page: CommandPage) => void
-} & { insuranceData: typeof import('./data/insuranceProviders') }) {
+function InsuranceDirectoryPageContent({ country, role, onPageChange, insuranceData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; insuranceData: typeof import('./data/insuranceProviders') }) {
   const INSURANCE_PROVIDERS = insuranceData.INSURANCE_PROVIDERS
   const INSURANCE_LINE_LABELS = insuranceData.INSURANCE_LINE_LABELS
   const INSURANCE_ROLE_LABELS = insuranceData.INSURANCE_ROLE_LABELS
@@ -10439,12 +10434,7 @@ const LandedCostPage = React.memo(function LandedCostPage({
   return <LandedCostPageContent country={country} region={region} role={role} onPageChange={onPageChange} landedData={landedData} />
 })
 
-function LandedCostPageContent({ country, region, role, onPageChange, landedData }: {
-  country: { iso2: string; label: string }
-  region:  string
-  role:    string
-  onPageChange?: (page: CommandPage) => void
-} & { landedData: typeof import('./data/landedCostData') }) {
+function LandedCostPageContent({ country, region, role, onPageChange, landedData }: { country: { iso2: string; label: string }; region?: string; role: string; onPageChange?: (page: CommandPage) => void; landedData: typeof import('./data/landedCostData') }) {
   const EXPORTER_ORIGINS = landedData.EXPORTER_ORIGINS
   const DESTINATION_MARKETS = landedData.DESTINATION_MARKETS
   const FREIGHT_CORRIDORS = landedData.FREIGHT_CORRIDORS

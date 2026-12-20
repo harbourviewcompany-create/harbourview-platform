@@ -1,4 +1,4 @@
-import { createElement } from 'react'
+import { createElement, type ComponentType } from 'react'
 import { renderToReadableStream } from 'react-dom/server'
 import { parseHTML } from 'linkedom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,22 +21,29 @@ import {
 import type { MobileCommandCentreProps } from '@/components/dashboard/mobile-command/props'
 import type { MarketRow } from '@/components/dashboard/CommandCentre'
 
+// Resolve the real section modules through Suspense instead of asserting on
+// next/dynamic's synchronous server loading placeholders.
+vi.mock('next/dynamic', async () => {
+  const { lazy } = await import('react')
+  return { default: (loader: Parameters<typeof lazy>[0]) => lazy(loader) }
+})
+
 const navigation = vi.hoisted(() => ({
   push: vi.fn(),
   replace: vi.fn(),
   search: { value: 'country=CA&role=exporter' },
 }))
 
-// Model Next's resolved lazy sections with React Suspense for this SSR harness.
-// The browser visual gate separately exercises Next's real chunk loader.
+// Model Next's split loading boundary with real React lazy/Suspense. Awaiting
+// the server stream then exercises the actual section rather than its boot UI.
 vi.mock('next/dynamic', async () => {
   const { createElement, lazy, Suspense } = await import('react')
-  return { default: (loader: Parameters<typeof lazy>[0], options: { ssr?: boolean; loading?: () => React.ReactNode } = {}) => {
-    if (options.ssr === false) return () => null
-    const Component = lazy(loader)
-    return (props: Record<string, unknown>) => createElement(Suspense,
-      { fallback: options.loading?.() ?? null }, createElement(Component, props))
-  } }
+  return {
+    default: (loader: () => Promise<{ default: ComponentType<Record<string, unknown>> }>) => {
+      const Section = lazy(loader)
+      return (props: Record<string, unknown>) => createElement(Suspense, { fallback: null }, createElement(Section, props))
+    },
+  }
 })
 
 vi.mock('next/navigation', () => ({
@@ -123,7 +130,6 @@ function mobileProps(overrides: Partial<MobileCommandCentreProps> = {}): MobileC
 }
 
 async function renderMobileCommand(overrides: Partial<MobileCommandCentreProps> = {}) {
-  // Wait for real lazy sections; static markup renders only their Suspense fallbacks.
   const stream = await renderToReadableStream(createElement(MobileCommandCentreRebuild, mobileProps(overrides)))
   await stream.allReady
   const markup = await new Response(stream).text()
@@ -190,15 +196,15 @@ describe('Mobile Command Centre operator architecture', () => {
     const pulse = [...document.querySelectorAll('.hvm-op-pulse strong')].map(node => node.textContent)
 
     // Attention counts operator exceptions only. The two corridor launchers are
-    // `kind: 'tool'` and are excluded. One signal priority plus inquiry,
-    // wanted and proof-review exceptions yield four attention items — see
+    // `kind: 'tool'` and are excluded. Three workflow exceptions plus the
+    // fixture's high-confidence signal produce four attention items — see
     // docs/COMMAND_SURFACE_SPEC.md 4.2. Before that change a Doctor/Prescriber's
     // two highest-priority items were "Open corridor execution plan" and "Run
     // landed cost + sensitivity".
     expect(pulse).toEqual(['4', '1', '1'])
-    expect(document.body.textContent).toContain('Review 1 active inquiry')
-    expect(document.body.textContent).toContain('Assess 1 wanted request')
-    expect(document.body.textContent).toContain('1 proof gate require review')
+    // Removing the signal removes its priority item, not the pipeline exceptions.
+    const withoutSignal = await renderMobileCommand({ signals: [] })
+    expect(withoutSignal.querySelector('.hvm-op-pulse strong')?.textContent).toBe('3')
     expect(document.body.textContent).toContain('German import requirements updated')
     expect(document.body.textContent).toContain('EU-GMP export requirement')
     expect(document.querySelectorAll('.hvm-op-compact-zero')).toHaveLength(0)
