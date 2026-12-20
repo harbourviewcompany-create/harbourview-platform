@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_DB_SCHEMA } from '@/lib/supabase/env'
 import { SYNTHESIS_MARKETS } from '@/lib/intelligence/jurisdictionSynthesis'
 import { flagEmoji } from '@/lib/utils/flagEmoji'
+import { MarketEconomicsSnapshot } from '@/components/markets/MarketEconomicsSnapshot'
 
 export const metadata: Metadata = {
   title: 'Global Cannabis Markets — Weekly Intelligence Briefings | Harbourview',
@@ -144,6 +145,8 @@ export default async function MarketsPage() {
             </div>
           )}
         </header>
+
+        <MarketEconomicsSnapshot />
 
         {/* Market grid */}
         <div className="mkt-grid">
