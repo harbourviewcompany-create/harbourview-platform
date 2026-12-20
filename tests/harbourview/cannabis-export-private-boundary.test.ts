@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
 
 function readRepoFile(path: string) {
   return readFileSync(join(process.cwd(), path), 'utf8')

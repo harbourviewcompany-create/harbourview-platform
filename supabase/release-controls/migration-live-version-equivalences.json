@@ -221,32 +221,17 @@
       }
     },
     {
-      "live_version": "20260924123109",
-      "repository_version": "20260924130500",
-      "file": "20260924130500_full_depth_v2_capture_control_plane.sql",
-      "git_blob_sha": "67dbc24528c40f68f4793938cbc6c4258a61be4c",
-      "provenance": {
-        "type": "apply_time_alias_read_only_verified",
-        "production_name": "full_depth_v2_capture_control_plane",
-        "production_statement_count": 1,
-        "production_statement_md5": "37fe6be789ce9b0f76d3f2655d2617e1",
-        "production_statement_chars": 10541,
-        "production_apply_evidence": "Read-only verification on 2026-09-25 confirmed production live version 20260924123109 is byte-identical to canonical repository migration 20260924130000. No production history row was changed."
-      }
-    },
-    {
       "live_version": "20260920023351",
       "repository_version": "20260919190000",
       "file": "20260919190000_optimize_talent_candidate_rls_and_function_search_path.sql",
       "git_blob_sha": "883a2c848d914c65e372a73eba0ada78aa0f9dcc",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_talent_candidate_rls_and_function_search_path",
+        "production_statement_count": 1,
         "production_statement_md5": "276c9a952a219df51bbcaf4a4d2db44f",
-        "comparison_method": "byte_exact_md5",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 3333,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920023351 (optimize_talent_candidate_rls_and_function_search_path) is byte-identical to repository migration 20260919190000: statement md5 276c9a952a219df51bbcaf4a4d2db44f, 3333 chars. No production history row was changed."
       }
     },
     {
@@ -256,12 +241,11 @@
       "git_blob_sha": "10a0a57d9b65003ac748bde08dba3122ceaabb12",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "add_missing_digest_foreign_key_indexes",
+        "production_statement_count": 1,
         "production_statement_md5": "65d63b96d41d8af29ade511b10d309f6",
-        "comparison_method": "byte_exact_md5",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 255,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920102919 (add_missing_digest_foreign_key_indexes) is byte-identical to repository migration 20260920063000: statement md5 65d63b96d41d8af29ade511b10d309f6, 255 chars. No production history row was changed."
       }
     },
     {
@@ -271,12 +255,11 @@
       "git_blob_sha": "3333d3aebcc112ce6feeb35689ab6708eb5c0377",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_signals_search_and_reviewed_feed",
+        "production_statement_count": 1,
         "production_statement_md5": "67f6786399fa94155cddb51489ca497c",
-        "comparison_method": "byte_exact_md5",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 356,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920103012 (optimize_signals_search_and_reviewed_feed) is byte-identical to repository migration 20260920064000: statement md5 67f6786399fa94155cddb51489ca497c, 356 chars. No production history row was changed."
       }
     },
     {
@@ -286,12 +269,11 @@
       "git_blob_sha": "6535337233790df08de9eca0622b261815e4344b",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_source_registry_and_entity_job_queues",
+        "production_statement_count": 1,
         "production_statement_md5": "4328b52cf2f5766a58cc3db7537b90ae",
-        "comparison_method": "byte_exact_md5",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 666,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920103108 (optimize_source_registry_and_entity_job_queues) is byte-identical to repository migration 20260920065000: statement md5 4328b52cf2f5766a58cc3db7537b90ae, 666 chars. No production history row was changed."
       }
     },
     {
@@ -316,12 +298,11 @@
       "git_blob_sha": "f4ae96d400e9e7330f9cac01260c01bc48d6b36b",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_pipeline_pending_work_indexes",
+        "production_statement_count": 1,
         "production_statement_md5": "ff758a6790388b7139c64cb8ed17b2c5",
-        "comparison_method": "postgresql18_token_equivalence",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 571,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920111137 (optimize_pipeline_pending_work_indexes) is identical except for one trailing newline to repository migration 20260920193000: statement md5 ff758a6790388b7139c64cb8ed17b2c5, 571 chars. No production history row was changed."
       }
     },
     {
@@ -331,12 +312,11 @@
       "git_blob_sha": "06d2f6fec281fe4c545d20a27741b66e8cfc01be",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_source_failure_quarantine_lookup",
+        "production_statement_count": 1,
         "production_statement_md5": "f1eb5ae242af5510bdf70b7208b1179b",
-        "comparison_method": "postgresql18_token_equivalence",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 180,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920114307 (optimize_source_failure_quarantine_lookup) is identical except for one trailing newline to repository migration 20260920195000: statement md5 f1eb5ae242af5510bdf70b7208b1179b, 180 chars. No production history row was changed."
       }
     },
     {
@@ -346,12 +326,11 @@
       "git_blob_sha": "aa40984a5eabc30ac450327fab8e86088bb67c6e",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_import_promotion_queue",
+        "production_statement_count": 1,
         "production_statement_md5": "a792bb665f1251003f62a0bda997af9c",
-        "comparison_method": "postgresql18_token_equivalence",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 272,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920115632 (optimize_import_promotion_queue) is identical except for one trailing newline to repository migration 20260920200000: statement md5 a792bb665f1251003f62a0bda997af9c, 272 chars. No production history row was changed."
       }
     },
     {
@@ -391,12 +370,11 @@
       "git_blob_sha": "a7fb7aa649e4881ed540610aba2a50d75f4d94cd",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_dedup_pending_target_scan",
+        "production_statement_count": 1,
         "production_statement_md5": "e16f8ff28e82ac9d35238558881f1095",
-        "comparison_method": "postgresql18_token_equivalence",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 157,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920131840 (optimize_dedup_pending_target_scan) is identical except for one trailing newline to repository migration 20260920203000: statement md5 e16f8ff28e82ac9d35238558881f1095, 157 chars. No production history row was changed."
       }
     },
     {
@@ -406,12 +384,11 @@
       "git_blob_sha": "673f5e814ce4c854e576726f6802e00a39612faf",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "optimize_entity_label_lookup",
+        "production_statement_count": 1,
         "production_statement_md5": "ea1240d024614d7c9ab919f86cf6c98e",
-        "comparison_method": "postgresql18_token_equivalence",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 104,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260920132048 (optimize_entity_label_lookup) is identical except for one trailing newline to repository migration 20260920204000: statement md5 ea1240d024614d7c9ab919f86cf6c98e, 104 chars. No production history row was changed."
       }
     },
     {
@@ -481,12 +458,11 @@
       "git_blob_sha": "5c3e2170b1973bef00d56ba7baaa750652759265",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "jurisdiction_depth_integrity_view",
+        "production_statement_count": 1,
         "production_statement_md5": "f6555d75d95a2b835e7c1d44852a0211",
-        "comparison_method": "byte_exact_md5",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 1707,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260922110659 (jurisdiction_depth_integrity_view) is byte-identical to repository migration 20260922113000: statement md5 f6555d75d95a2b835e7c1d44852a0211, 1707 chars. No production history row was changed."
       }
     },
     {
@@ -496,12 +472,11 @@
       "git_blob_sha": "8e3a5d1307bc4a8b56a4d837064190c82d674665",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "full_depth_intelligence_contract",
+        "production_statement_count": 1,
         "production_statement_md5": "153e8e778c4cc68b2da879b991ce4098",
-        "comparison_method": "byte_exact_md5",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 10057,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260924112808 (full_depth_intelligence_contract) is byte-identical to repository migration 20260922230000: statement md5 153e8e778c4cc68b2da879b991ce4098, 10057 chars. No production history row was changed."
       }
     },
     {
@@ -511,27 +486,25 @@
       "git_blob_sha": "81c3f5637d11ecb1a8c79a02b2880fd2907c2f5a",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "reconcile_291x32_coverage_states",
+        "production_statement_count": 1,
         "production_statement_md5": "2579138beeb44b91d4ca961dceb929b2",
-        "comparison_method": "byte_exact_md5",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 2249,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260924113301 (reconcile_291x32_coverage_states) is byte-identical to repository migration 20260924133000: statement md5 2579138beeb44b91d4ca961dceb929b2, 2249 chars. No production history row was changed."
       }
     },
     {
-      "live_version": "20260925183217",
-      "repository_version": "20260925190000",
-      "file": "20260925190000_progressive_depth_cycle_batch_tuning.sql",
-      "git_blob_sha": "57e1df737db878f832a067d7496e3017872403f8",
+      "live_version": "20260924123109",
+      "repository_version": "20260924130500",
+      "file": "20260924130500_full_depth_v2_capture_control_plane.sql",
+      "git_blob_sha": "67dbc24528c40f68f4793938cbc6c4258a61be4c",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
-        "production_name": "progressive_depth_cycle_batch_tuning",
-        "production_statement_md5": "172f6bf6d5b60c310e71dc10150893c8",
-        "comparison_method": "postgresql18_token_equivalence",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_name": "full_depth_v2_capture_control_plane",
+        "production_statement_count": 1,
+        "production_statement_md5": "37fe6be789ce9b0f76d3f2655d2617e1",
+        "production_statement_chars": 10541,
+        "production_apply_evidence": "Read-only verification on 2026-09-25 confirmed production live version 20260924123109 is byte-identical to canonical repository migration 20260924130000. No production history row was changed."
       }
     },
     {
@@ -541,26 +514,25 @@
       "git_blob_sha": "49fbc5990346c5af956832295e1f6d8e4553b333",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
         "production_name": "publish_heatmap_au_de_subnational",
+        "production_statement_count": 1,
         "production_statement_md5": "ecf170cb720399f34927598e6e3bf8e6",
-        "comparison_method": "postgresql18_token_equivalence",
-        "comparison_contract": "Compare newline-joined production ledger statements with the pinned repository SQL. For token equivalence: PostgreSQL18 libpg-query scanner; omit comments/whitespace only; preserve string constants; recursively tokenize dollar-quoted routine bodies. No parameter or literal normalization.",
-        "production_apply_evidence": "Read-only canonical production ledger comparison; no history mutations. See docs/control/PRODUCTION_AUDIT_MIGRATION_RECONCILIATION_20261214.md."
+        "production_statement_chars": 6137,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260925145633 (publish_heatmap_au_de_subnational) is identical except for one trailing newline to repository migration 20260925200000: statement md5 ecf170cb720399f34927598e6e3bf8e6, 6137 chars. No production history row was changed."
       }
     },
     {
-      "live_version": "20260924123109",
-      "repository_version": "20260924130001",
-      "file": "20260924130001_full_depth_v2_capture_control_plane.sql",
-      "git_blob_sha": "67dbc24528c40f68f4793938cbc6c4258a61be4c",
+      "live_version": "20260925183217",
+      "repository_version": "20260925190000",
+      "file": "20260925190000_progressive_depth_cycle_batch_tuning.sql",
+      "git_blob_sha": "57e1df737db878f832a067d7496e3017872403f8",
       "provenance": {
         "type": "apply_time_alias_read_only_verified",
-        "verified_at": "2026-12-14",
-        "comparison_method": "byte_exact_md5",
-        "production_name": "full_depth_v2_capture_control_plane",
-        "production_statement_md5": "37fe6be789ce9b0f76d3f2655d2617e1",
-        "production_apply_evidence": "Exact SQL bytes match live source and identical pinned Git blob of repository alias20260924130500; no production history change."
+        "production_name": "progressive_depth_cycle_batch_tuning",
+        "production_statement_count": 1,
+        "production_statement_md5": "172f6bf6d5b60c310e71dc10150893c8",
+        "production_statement_chars": 3110,
+        "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260925183217 (progressive_depth_cycle_batch_tuning) is identical except for one trailing newline to repository migration 20260925190000: statement md5 172f6bf6d5b60c310e71dc10150893c8, 3110 chars. No production history row was changed."
       }
     }
   ]

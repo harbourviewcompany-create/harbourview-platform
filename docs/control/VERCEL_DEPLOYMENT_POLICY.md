@@ -1,15 +1,48 @@
 # Harbourview Vercel Deployment Policy
 
-Canonical production web project: `harbourview`, `prj_Zp8HBDstqAAOCN6W7LAElahsq3qS`, team `team_0rK4jTvMLlSufR0ZzX4LCKYi`. Canonical domain: https://harbourview.vercel.app. Node runtime: 24.
+## Objective
+Reduce unnecessary Vercel preview deployments while preserving production deployment safety and GitHub Actions verification.
 
-## Admission and production authority
+## Canonical Vercel Project
+Canonical project:
+- harbourview
+- project id: prj_Zp8HBDstqAAOCN6W7LAElahsq3qS
 
-Native Git deployments are disabled for `main` and all branches except one-level `preview/*`. This prevents a merge from deploying application code ahead of migration and credential verification. The explicit preview workflow remains available; `ignoreCommand` is an additional build control, not an authorization gate.
+Observed duplicate deployment linkage in PR status/comments:
+- harbourview
+- harbourviewnetwork
+- harbourviewcannabis-3379s-projects
 
-Production deployment authority is `.github/workflows/promote-production.yml`. It waits for required checks on the exact source SHA, runs release checks, rejects superseded automatic releases, then requests an explicit Vercel API production deployment pinned to that SHA. Disabling native Git deployment does not disable explicit API deployment. Manual dispatch still must pass the same checks; it is not a bypass.
+Recommendation:
+- Keep harbourview as the canonical deployment target.
+- Remove or disable duplicate GitHub/Vercel integrations that deploy the same repository.
 
-Before production deployment, reviewed backward-compatible migrations must be committed and merged, rehearsed against an isolated database, then applied in dependency order with ledger evidence. Destructive changes require their own verified recovery and compatibility plan. Never create placeholder applied records for unapplied SQL, suppress drift, or bypass required checks to release.
+## Deployment Rules
+Production deployment is gated by GitHub Actions. A push to `main` must **not** auto-deploy or auto-alias through Vercel's Git integration.
 
-At the December 2026 repair checkpoint, 107 historical migrations remain unresolved in addition to repair sequencing. Production promotion remains blocked until the exact live-ledger comparison succeeds and all required credentials are verified. This document does not authorize treating pending versions as applied.
+Canonical production path:
+1. `.github/workflows/promote-production.yml` waits for the exact SHA's required checks, critical environment check, and live migration-ledger check.
+2. The workflow reruns the release verification suite and confirms the SHA is still current `main`.
+3. The workflow explicitly creates the exact-SHA Vercel production deployment through the Vercel REST API.
+4. The workflow verifies READY state, exact commit identity, production alias assignment, runtime/leakage, and post-deploy migration drift.
 
-See [Production Promotion Runbook](PRODUCTION_PROMOTION_RUNBOOK.md) for activation and rollback evidence. Preview visibility does not establish production readiness.
+`vercel.json` therefore keeps automatic Git deployment disabled for `main`. This does not disable explicit REST/CLI deployments from the controlled promotion workflow.
+
+Preview deployments require explicit deploy intent.
+
+Allowed branch patterns:
+- deploy/*
+- preview/*
+- *deploy-preview*
+
+Allowed commit markers:
+- [deploy-preview]
+- [vercel-preview]
+- [preview]
+
+All other preview branches skip Vercel deployment and rely on GitHub Actions verification only.
+
+
+### Explicit production HOLD
+
+Automatic Git deployments of `main` remain disabled. The controlled promotion workflow fails before checkout or secret use unless the repository variable `HARBOURVIEW_PRODUCTION_RELEASE_AUTHORIZED` is explicitly `true`. Leave it unset or false until independent database recovery and release certification are complete and the owner authorizes release. No variable is changed by the backlog repair. Manual emergency workflows are not authorized for use during HOLD.

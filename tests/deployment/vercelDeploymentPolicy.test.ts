@@ -12,6 +12,7 @@ type VercelConfig = {
 
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8')) as VercelConfig
 const manualPreviewWorkflow = fs.readFileSync('.github/workflows/deploy-preview.yml', 'utf8')
+const productionPromotionWorkflow = fs.readFileSync('.github/workflows/promote-production.yml', 'utf8')
 
 const expectedRules: Record<string, boolean> = {
   '**': false,
@@ -40,7 +41,7 @@ function deploymentEnabledFor(branch: string): boolean {
 }
 
 describe('Vercel deployment admission policy', () => {
-  it('is fail-closed and allows only one-level preview/* Git deployments; production is controlled', () => {
+  it('is fail-closed and allows only one-level preview/* branches to auto-deploy', () => {
     expect(config.git?.deploymentEnabled).toEqual(expectedRules)
   })
 
@@ -59,26 +60,31 @@ describe('Vercel deployment admission policy', () => {
     expect(deploymentEnabledFor(branch)).toBe(expected)
   })
 
+  it('keeps main disabled so production can only be created by the verified promotion workflow', () => {
+    expect(deploymentEnabledFor('main')).toBe(false)
+  })
+
   it('preserves the explicit manual preview workflow contract', () => {
     expect(manualPreviewWorkflow).toContain('workflow_dispatch:')
     expect(manualPreviewWorkflow).toContain("SAFE_BRANCH=$(echo \"$SOURCE_BRANCH\" | tr '/' '-')")
     expect(manualPreviewWorkflow).toContain('PREVIEW_BRANCH="preview/${SAFE_BRANCH}"')
   })
 
+  it('requires production to flow through the exact-SHA promotion workflow', () => {
+    expect(productionPromotionWorkflow).toContain('vars.HARBOURVIEW_PRODUCTION_RELEASE_AUTHORIZED')
+    expect(productionPromotionWorkflow).toContain('"$RELEASE_AUTHORIZED" != "true"')
+    expect(productionPromotionWorkflow).toContain("node-version: '24'")
+    expect(productionPromotionWorkflow).toContain('"https://api.vercel.com/v13/deployments?teamId=${TEAM_ID}&forceNew=1"')
+    expect(productionPromotionWorkflow).toContain('gitSource:{type:"github",repoId:1214598473,ref:$ref}')
+    expect(productionPromotionWorkflow).toContain('target:"production"')
+    expect(productionPromotionWorkflow).toContain('Compare repository and live migration ledgers')
+    expect(productionPromotionWorkflow).not.toContain('"Critical Env Secrets"')
+    expect(productionPromotionWorkflow).toContain('npm run check:critical-env')
+    expect(productionPromotionWorkflow).toContain('HF_TOKEN_SERVER: ${{ secrets.HF_TOKEN_SERVER }}')
+    expect(productionPromotionWorkflow).toContain('SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}')
+  })
+
   it('keeps ignoreCommand only as a second-layer build control', () => {
     expect(config.ignoreCommand).toBe('bash scripts/vercel-ignore-wbcc-only.sh')
-  })
-})
-
-// Native Git deployment must not race the exact-SHA production workflow.
-describe('controlled production authority', () => {
-  it('requires exact SHA and production gates before the API deployment', () => {
-    const workflow = fs.readFileSync('.github/workflows/promote-production.yml', 'utf8')
-    const deployment = workflow.indexOf('name: Trigger exact-SHA Vercel production deployment')
-    expect(workflow.indexOf('name: Wait for protected required checks on exact SHA')).toBeLessThan(deployment)
-    expect(workflow).toContain('"Compare repository and live migration ledgers"')
-    expect(workflow).toContain('"Critical Env Secrets"')
-    expect(workflow).toContain('ref "$TARGET_SHA"')
-    expect(deployment).toBeGreaterThan(0)
   })
 })

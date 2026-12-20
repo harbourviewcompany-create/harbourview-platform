@@ -7,6 +7,8 @@ on:
     paths:
       - package.json
       - package-lock.json
+      - tools/intelligence-engine-studio/package.json
+      - tools/intelligence-engine-studio/package-lock.json
       - .github/workflows/dependency-security-audit.yml
   workflow_dispatch:
 
@@ -21,6 +23,14 @@ jobs:
   npm-audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: platform
+            directory: .
+          - name: studio
+            directory: tools/intelligence-engine-studio
     steps:
       - name: Checkout exact source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,25 +40,35 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: ${{ matrix.directory }}/package-lock.json
 
       - name: Capture npm dependency audit
         shell: bash
+        env:
+          AUDIT_DIRECTORY: ${{ matrix.directory }}
         run: |
           set -euo pipefail
           mkdir -p artifacts/dependency-audit
-          npm audit --json > artifacts/dependency-audit/npm-audit.json || true
+          (cd "$AUDIT_DIRECTORY" && npm audit --json) > artifacts/dependency-audit/npm-audit.json || true
           node <<'NODE'
           const fs = require('node:fs')
           const reportPath = 'artifacts/dependency-audit/npm-audit.json'
           const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'))
-          if (report.error || !report.metadata?.vulnerabilities) throw new Error('Dependency audit did not return valid vulnerability metadata')
+          if (report.error || !report.metadata?.vulnerabilities) {
+            throw new Error('Dependency audit did not return valid vulnerability metadata')
+          }
           const counts = report.metadata.vulnerabilities
           for (const key of ['total', 'critical', 'high', 'moderate', 'low', 'info']) {
-            if (!Number.isSafeInteger(counts[key]) || counts[key] < 0) throw new Error('Invalid dependency audit count: ' + key)
+            if (!Number.isSafeInteger(counts[key]) || counts[key] < 0) {
+              throw new Error('Invalid dependency audit count: ' + key)
+            }
+          }
+          if (counts.total !== counts.critical + counts.high + counts.moderate + counts.low + counts.info) {
+            throw new Error('Inconsistent dependency audit counts')
           }
           const summary = {
             generatedAt: new Date().toISOString(),
@@ -77,14 +97,26 @@ jobs:
             ].join('\n'),
           )
           console.log(summary)
+          // Report only public package names and advisory identifiers. Keep the
+          // complete machine-readable report in the existing CI artifact.
+          const outstanding = Object.entries(report.vulnerabilities ?? {})
+            .filter(([, detail]) => detail?.severity === 'high' || detail?.severity === 'critical')
+            .map(([name, detail]) => ({
+              name,
+              severity: detail.severity,
+              advisories: (detail.via ?? [])
+                .filter((advisory) => advisory && typeof advisory === 'object')
+                .map((advisory) => advisory.name ?? advisory.url ?? 'unknown'),
+            }))
+          console.log('Blocking dependency vulnerabilities:', JSON.stringify(outstanding))
           if (summary.critical > 0 || summary.high > 0) process.exitCode = 1
           NODE
 
       - name: Upload dependency audit evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dependency-security-audit-${{ github.run_id }}
+          name: dependency-security-audit-${{ matrix.name }}-${{ github.run_id }}
           path: artifacts/dependency-audit/
           if-no-files-found: error
           retention-days: 14
