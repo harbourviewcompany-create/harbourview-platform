@@ -18,12 +18,11 @@ test('worker package includes static shared configuration dependency and locked 
  assert.match(docker,/COPY package.json package-lock.json .npmrc/)
  assert.match(docker,/npm ci --include=dev/)
 })
-test('promotion required environment check has a main-only fail-closed producer',()=>{
+test('CI exposes a main-only live Vercel environment check producer (promotion still uses its inline gate)',()=>{
  const ci=read('.github/workflows/ci.yml')
  assert.match(ci,/name: Critical Env Secrets/)
  assert.match(ci,/if: github.event_name == 'push' && github.ref == 'refs\/heads\/main'/)
  assert.match(ci,/run: node scripts\/check-vercel-production-env.mjs/)
- assert.match(read('.github/workflows/promote-production.yml'),/"Critical Env Secrets"/)
 })
 test('read-only management ledger validates response and never leaks API errors',async()=>{
  const {readLedger,ledgerTsv}=await import('../../scripts/read-production-migration-ledger.mjs')
