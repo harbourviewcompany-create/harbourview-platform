@@ -123,6 +123,7 @@
       "id": "workflow-local-secrets",
       "names": [
         "CLINICAL_TEST_ANON_KEY",
+        "CLINICAL_TEST_DB_URL",
         "CLINICAL_TEST_SERVICE_ROLE_KEY",
         "DATABASE_URL",
         "E2E_INVITER_PASSWORD",

@@ -105,3 +105,42 @@ argument; rely instead on SQL errors under ON_ERROR_STOP and a terminal receipt.
 Native replay, private historical regulator evidence, clinical corpus role
 privileges, browser regressions and production ruleset verification remain
 separate acceptance gates. Production HOLD.
+
+## Clinical interaction service-role read correction
+
+[Clinical Corpus Depth run 50629446787, job 156224685216](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/50629446787/job/156224685216)
+failed with HTTP 403 / SQLSTATE 42501 on
+`public.clinical_medication_interactions`. The base-table creation and
+later read-restoration migrations grant SELECT only to anon/authenticated;
+the later `api` security-invoker view grants service-role SELECT but cannot
+supply its missing underlying table privilege. The application uses the
+service client in the api schema, and explicitly restricts public-facing
+results to published, inspectable records.
+
+- Added one pending-review SQL statement granting only SELECT on the existing
+  table to service_role; no new canonical migration, release authorization,
+  DML grants, public grants, row edits, or RLS-policy changes.
+- The existing zero-state CI workflow explicitly rehearses the exact draft
+  only after local reset and loopback database validation. Its transactional
+  native negative control simulates the missing ACL, tests direct/invoker
+  denial, applies the draft twice, checks effective role privilege equivalence
+  and row preservation, and verifies published-only anonymous/authenticated
+  reads against an under-review fixture. The fixture is rolled back before
+  the draft is applied to the disposable DB for the existing REST checks.
+- The REST proof now rejects omissions, duplicate identities, unpublished rows
+  and unexpected identities in anonymous reads relative to the published
+  service result. Seven executable Node cases exercise this comparison; four
+  additional cases enforce draft scope and isolated verification wiring.
+- Focused combined Node suite: 100/100 passing. Workflow YAML/Bash and JS
+  syntax valid. Environment manifest: 303 variables, 237 static references,
+  101 workflows; release safety shadow 0 errors, warnings or info.
+- Native SQL, PostgREST and the actual application API view are not yet
+  certified: local PostgreSQL/Docker/Supabase tooling unavailable; the fixture
+  models the real invoker boundary, not the full later API migration chain.
+  Draft remains pending explicit release review and independent native
+  acceptance. No hosted read, migration, production deploy or merge.
+
+Latest independently observed main `a0f5dd0b0f67424e9b9281d0e4ffaad3160a0ed7`
+and audit head `bbffc4301d4c4503e123925766fe552cd48f80f2` advanced
+outside this candidate; inspected changes did not overlap these corrections.
+Reconcile and certify exact integrated head before any merge.

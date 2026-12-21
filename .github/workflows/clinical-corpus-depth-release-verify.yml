@@ -21,6 +21,10 @@ on:
       - lib/server/clinicalInteractionQuery.ts
       - components/dashboard/mobile-command/ClinicalEvidenceExplorer.tsx
       - scripts/clinical-corpus-depth-release-verify.mjs
+      - scripts/clinical-corpus-interaction-contract.mjs
+      - supabase/migrations_pending_review/clinical_interaction_service_role_read.sql
+      - tests/sql/clinical_interaction_service_role_read_regression.sql
+      - tests/scripts/clinical-interaction-read-grant.test.mjs
       - tests/clinical/**
       - .github/workflows/clinical-corpus-depth-release-verify.yml
   workflow_dispatch:
@@ -67,6 +71,9 @@ jobs:
           tests/clinical/evidenceV1ProductionFoundation.test.ts
           tests/clinical/evidenceV11Operations.test.ts
           tests/dashboard/mobileClinicalProfessional.test.ts
+
+      - name: Verify pending-review grant scope and rehearsal wiring
+        run: node --test tests/scripts/clinical-interaction-read-grant.test.mjs
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
@@ -142,6 +149,26 @@ jobs:
             echo "CLINICAL_TEST_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY}"
             echo "CLINICAL_TEST_DB_URL=${DB_URL}"
           } >> "$GITHUB_ENV"
+
+      - name: Rehearse pending Clinical interaction ACL correction (local only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            const url = new URL(process.env.CLINICAL_TEST_DB_URL);
+            if (!["postgresql:", "postgres:"].includes(url.protocol) ||
+                !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) ||
+                url.port !== "54322" || url.pathname !== "/postgres" ||
+                url.username !== "postgres" || url.search || url.hash) {
+              throw new Error("Clinical ACL rehearsal requires the isolated local Supabase database");
+            }
+          '
+          psql "$CLINICAL_TEST_DB_URL" -X -v ON_ERROR_STOP=1 \
+            -f tests/sql/clinical_interaction_service_role_read_regression.sql
+          # Only after rollback of the negative-control fixture, apply this
+          # exact draft to the disposable database for the existing REST proof.
+          psql "$CLINICAL_TEST_DB_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
+            -f supabase/migrations_pending_review/clinical_interaction_service_role_read.sql
 
       - name: Prove staging, sources, RLS and publication gate
         run: node scripts/clinical-corpus-depth-release-verify.mjs

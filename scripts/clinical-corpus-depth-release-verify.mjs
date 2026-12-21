@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { assertPublishedInteractionRead } from './clinical-corpus-interaction-contract.mjs'
 
 const base = process.env.CLINICAL_TEST_API_URL
 const anon = process.env.CLINICAL_TEST_ANON_KEY
@@ -129,6 +130,14 @@ const interactions = await get(
   'clinical_medication_interactions?select=id,medication_ingredient,cannabinoid,medication_ingredient_key,cannabinoid_key,primary_source_url,review_status',
 )
 if (interactions.length !== 20) throw new Error(`expected 20 total interaction pairs, got ${interactions.length}`)
+
+// A service-role grant must not widen anonymous access. Compare complete
+// row identities and the published state against the privileged result.
+const anonInteractions = await get(
+  'clinical_medication_interactions?select=id,review_status',
+  anon,
+)
+assertPublishedInteractionRead(interactions, anonInteractions)
 
 const normalized = new Set(
   interactions.map((row) => `${row.medication_ingredient_key}|${row.cannabinoid_key}`),
@@ -270,6 +279,7 @@ const evidence = {
   intended_new_interaction_pairs: newInteractions.length,
   normalized_interaction_pairs: normalized.size,
   original_interaction_pairs_preserved: originalInteractionPairs.size,
+  anon_published_interaction_pairs: anonInteractions.length,
   anon_depth_visible: anonDepth.length,
   publication_gate:
     process.env.CLINICAL_TEST_SKIP_LIFECYCLE === '1'
