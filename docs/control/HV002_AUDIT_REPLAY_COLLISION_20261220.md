@@ -68,3 +68,40 @@ The isolated candidate ref observed one invalid PR Agent workflow record
 (50643167967), with zero jobs; no workflow dispatch or PR creation. The existing
 malformed YAML is unrelated and remains unchanged to avoid enabling paid
 advisory review without authorization.
+
+## Elite Digest release assertion integrity correction
+
+Exact PR #2237 head 29b2d8d failed [Elite Digest Release Control run
+50629446587](https://github.com/harbourviewcompany-create/harbourview-platform/actions/runs/50629446587):
+the generic production activation workflow no longer referenced the Digest SQL
+packets, and the Elite manifest omitted their paths. Reintroducing paths alone
+would reject valid diagnostic output under the existing zero-row convention.
+Also the PostgreSQL 17 psql quit command does not document an exit-code
+argument; rely instead on SQL errors under ON_ERROR_STOP and a terminal receipt.
+
+- Both reviewed dispatch manifests now pin both exact SQL packets by Git blob
+  SHA and project identity; the resolver fails closed before remote access.
+- Elite requires a unique terminal success receipt and same row count plus
+  SHA-256 JSON-framed feedback fingerprint before/after migration; concurrent
+  legitimate changes are also HOLD. Globe retains zero-row assertion behavior.
+- Production stays manually authorized, protected and HOLD by default. Elite
+  requires explicit confirmation of independently reviewed private rollback
+  evidence and paused feedback. This is an attestation, not verified custody.
+  Raw SQL catalog diagnostics never enter public artifacts; the full private
+  rollback packet must be separately preserved before activation.
+- Local combined Node tests 89 passed, including missing/altered/symlink packet,
+  invalid/duplicate/missing receipt, same-count mutation and CLI exit-status
+  checks. Existing Python workflow/payload checks, YAML and shell syntax,
+  migration classification and ordered nine-file sequence passed. Environment
+  manifest 302 variables / 236 static references / 101 workflows; release
+  safety shadow 0 errors, warnings or informational findings.
+- The CI fixture now includes an exact ledger-name failure, a same-count
+  feedback mutation, and a forbidden anonymous grant. PostgreSQL 17 and Docker
+  are absent locally, so these native cases and full CI have not executed.
+- No canonical SQL migration, approved migration list, hosted data, live
+  configuration or credentials were changed. No release dispatch or merge.
+  Rollback is candidate commit reversion; never rewrite ledger history.
+
+Native replay, private historical regulator evidence, clinical corpus role
+privileges, browser regressions and production ruleset verification remain
+separate acceptance gates. Production HOLD.

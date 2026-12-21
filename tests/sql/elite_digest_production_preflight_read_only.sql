@@ -4,7 +4,8 @@
 \pset fieldsep '|'
 \pset tuples_only off
 
-begin transaction read only;
+begin transaction read only, isolation level repeatable read;
+set local timezone to 'UTC';
 
 \echo '=== elite_digest_preflight: platform ==='
 select
@@ -63,13 +64,13 @@ left join supabase_migrations.schema_migrations m
 \if :first_six_applied_exactly
 \else
   \echo 'Preflight failed: one or more prerequisite Elite Digest migration versions or names are absent or mismatched.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \if :approved_three_unapplied
 \else
   \echo 'Preflight failed: the approved three-migration activation is partially or fully applied.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \echo '=== elite_digest_preflight: schema prerequisites ==='
@@ -86,37 +87,37 @@ select
 \if :api_schema_exists
 \else
   \echo 'Preflight failed: api schema is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :auth_schema_exists
 \else
   \echo 'Preflight failed: auth schema is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :signals_table_exists
 \else
   \echo 'Preflight failed: public.signals is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :feedback_table_exists
 \else
   \echo 'Preflight failed: public.signal_relevance_feedback is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :daily_digest_table_exists
 \else
   \echo 'Preflight failed: public.daily_digest is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :auth_uid_exists
 \else
   \echo 'Preflight failed: auth.uid() is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :gen_random_uuid_exists
 \else
   \echo 'Preflight failed: gen_random_uuid() is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 select
@@ -147,65 +148,53 @@ select
 \if :embedding_type_ok
 \else
   \echo 'Preflight failed: signals.embedding_1024 is not vector(1024).'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :hnsw_index_ok
 \else
   \echo 'Preflight failed: required HNSW index is absent or has the wrong operator class.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :dedup_function_exists
 \else
   \echo 'Preflight failed: hv_dedup_assign is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :cluster_helper_exists
 \else
   \echo 'Preflight failed: _digest_cluster_size is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :feedback_score_exists
 \else
   \echo 'Preflight failed: signal_feedback_score is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :rank_helper_exists
 \else
   \echo 'Preflight failed: _digest_rank_score is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :digest_runner_exists
 \else
   \echo 'Preflight failed: run_daily_digest is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \echo '=== elite_digest_preflight: feedback integrity ==='
+-- Exact stable field framing distinguishes NULL, empty strings, delimiters and
+-- embedded newlines. No raw feedback is printed. UTC and repeatable-read keep
+-- the receipt consistent with the other assertions in this transaction.
 select
-  count(*) as row_count,
-  count(distinct user_id) as distinct_users,
-  count(distinct signal_id) as distinct_signals,
-  count(*) filter (where user_id is null) as null_user_rows,
-  max(created_at) as latest_created_at,
-  coalesce(
-    md5(
-      string_agg(
-        concat_ws(
-          '|',
-          id::text,
-          signal_id,
-          coalesce(user_id::text, ''),
-          verdict,
-          coalesce(note, ''),
-          surface,
-          created_at::text
-        ),
-        E'\n' order by id
-      )
-    ),
-    md5('')
-  ) as content_fingerprint
-from public.signal_relevance_feedback;
+  'HV_ELITE_FEEDBACK_FINGERPRINT=' || count(*)::text || ':' ||
+  encode(sha256(convert_to(coalesce(
+    string_agg(jsonb_build_array(
+      id, signal_id, user_id, verdict, note, surface, created_at
+    )::text, E'\n' order by id), ''
+  ), 'UTF8')), 'hex') as hv_feedback_receipt
+from public.signal_relevance_feedback
+\gset
+\echo :hv_feedback_receipt
 
 select count(*) = 0 as no_duplicate_user_signal_groups
 from (
@@ -219,7 +208,7 @@ from (
 \if :no_duplicate_user_signal_groups
 \else
   \echo 'Preflight failed: duplicate (signal_id,user_id) feedback groups exist.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \echo '=== elite_digest_preflight: constraints and indexes ==='
@@ -284,3 +273,4 @@ where p.oid in (
 order by signature;
 
 rollback;
+\echo HV_ELITE_PACKET_GO=preflight

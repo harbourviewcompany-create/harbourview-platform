@@ -127,8 +127,8 @@ object existence, RPC grants, direct-table denial, RLS, HNSW shape and
 one-current-verdict enforcement. CI executes both packets against PostgreSQL 17
 with pgvector.
 
-A separate read-only fingerprint comparison proves that feedback storage did not
-change during activation. Pause feedback submissions for the controlled migration
+The paired terminal SQL receipts and exact row-count/SHA-256 comparison prove
+that the covered feedback fields did not change during an authorized activation. Pause feedback submissions for the controlled migration
 window. The comparison is intentionally strict: a concurrent legitimate feedback
 write returns HOLD rather than producing ambiguous data-preservation evidence.
 
@@ -174,7 +174,10 @@ gates pass:
 3. Obtain independent approval through the protected `production-database`
    environment.
 4. Pause feedback submissions for the controlled migration window.
-5. Preserve the 90-day preflight rollback-forward evidence artifact.
+5. Preserve the full preflight rollback-forward packet in an authorized private
+   archive for 90 days; the independent reviewer confirms evidence custody and
+   paused feedback using the default-false dispatch input. Public Actions
+   artifacts carry sanitized assertion status only.
 6. Apply the approved sequence and require postflight GO.
 7. Resume feedback submissions only after postflight GO.
 8. Verify environment names without exposing values.
@@ -188,8 +191,8 @@ gates pass:
 ## 6. Rollback-forward
 
 Never delete an applied migration ledger row or rewrite migration history. Both
-preflight and activation evidence are retained for 90 days. Use the preflight
-artifact to create a new uniquely versioned repair that restores only the captured
+sanitized preflight and activation evidence are retained for 90 days. Use the
+separately retained private preflight packet to create a new uniquely versioned repair that restores only the captured
 prior grants or definitions. Preserve feedback rows, the HNSW implementation and
 the RPC-only client boundary unless a reviewed production defect requires a
 narrower correction.

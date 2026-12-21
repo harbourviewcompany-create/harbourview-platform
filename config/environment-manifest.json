@@ -1283,9 +1283,11 @@
       "names": [
         "APPLY_OUTCOME",
         "COMMITTED_BASELINE_FILE",
-        "HAS_SQL_POSTFLIGHT",
+        "CONTROL_OUTCOME",
         "POSTFLIGHT_SQL",
-        "PREFLIGHT_SQL"
+        "PREFLIGHT_SQL",
+        "PRIVATE_EVIDENCE_CONFIRMED",
+        "RELEASE_ASSERTION_EVIDENCE_DIR"
       ],
       "stage": "CI/Deploy only",
       "sensitivity": "Plain variable",

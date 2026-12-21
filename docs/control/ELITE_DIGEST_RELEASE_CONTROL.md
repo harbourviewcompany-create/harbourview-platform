@@ -1,6 +1,6 @@
 # Elite Digest release control
 
-Status: **HOLD until the fail-closed production preflight returns GO, the operator explicitly selects `APPLY_PRODUCTION_MIGRATIONS`, and the protected `production-database` environment receives its independent approval.**
+Status: **HOLD until the fail-closed production preflight returns GO, the operator explicitly selects `APPLY_PRODUCTION_MIGRATIONS`, confirms independently reviewed private rollback evidence and paused feedback, and the protected `production-database` environment receives its independent approval.**
 
 Source baseline for this release-control review: `d2e03cb13b61da12d37e0ed128032242570963fb`. This is audit metadata, not an activation-SHA lock; production activation must run from the then-current reviewed `main` commit.
 
@@ -66,10 +66,11 @@ The workflow intentionally has `contents: read`; it cannot auto-generate migrati
 stubs, commit reconciliation files or push to `main`. Both migration workflows use
 the same explicit project reference, `zvxdgdkukjrrwamdpqrg`.
 
-Immediately before `supabase db push --include-all`, the workflow regenerates the
-manifest against the live ledger. `--include-all` is required because the first
-approved forward migration sorts before newer remote history. It is safe only
-after the exact-set gate proves that no other repository migration is pending.
+Immediately before activation, the workflow regenerates the manifest against
+the live ledger, resolves both mandatory content-bound SQL packets, and runs
+the preflight. It applies only the exact approved files, registering each ledger
+row in the same transaction as that migration. No activation is authorized by
+this documentation or by the packet wiring correction.
 
 ## Read-only evidence packet
 
@@ -93,23 +94,41 @@ tests/sql/elite_digest_production_postflight_read_only.sql
 
 It verifies exact ledger names, RPC and internal-function existence, RPC grants,
 direct-table denial, RLS, service-role access, HNSW function shape, the unique
-current-verdict index and feedback integrity. The workflow compares the preflight
-and postflight feedback fingerprints and fails if any stored feedback changes.
+current-verdict index and feedback integrity. The workflow compares both terminal success receipts and the exact feedback
+row count plus SHA-256 fingerprint (ordered, JSON-framed fields, UTC, repeatable
+read). Missing, duplicate, malformed or mismatched receipts fail closed. The
+Globe release retains its independent zero-row assertion protocol.
 
 Run activation in a controlled window with feedback submissions paused. The
 fingerprint is intentionally strict: a concurrent legitimate feedback write also
 causes HOLD rather than allowing ambiguous data-preservation evidence after the
 migration push.
 
-Both SQL packets use read-only transactions. They do not invoke the Digest runner,
-dedup assignment or feedback writer. CI executes both packets against a disposable
-PostgreSQL 17 + pgvector fixture.
+Both SQL packets use read-only repeatable-read transactions. They do not invoke
+the Digest runner, dedup assignment or feedback writer. Each failure branch
+raises a SQL error under `ON_ERROR_STOP`; it does not rely on an exit argument
+to the psql quit command. The manifest pins each packet's Git blob SHA and
+the reviewed protocol. The existing CI fixture now requires real failing exit
+statuses for a wrong migration name and an excess anonymous grant, and a
+failed integrity comparison for a same-count feedback mutation. Native
+execution on the corrected head remains a separate acceptance gate.
+
+Production catalog diagnostics may contain nonpublic metadata. The workflow
+keeps full SQL output in a mode-restricted temporary runner directory and
+publishes only sanitized PASS status; raw diagnostics are not uploaded to
+public GitHub artifacts. Before dispatching APPLY for Elite Digest, obtain
+and preserve the full preflight rollback packet in an authorized private
+location and have an independent reviewer confirm its availability and paused
+feedback. The new default-false confirmation input is an operator attestation,
+not independently verified backup custody. No private archive destination is
+created or assumed. If that evidence is unavailable, retain HOLD.
 
 ## Rollback-forward control
 
 Do not delete migration ledger rows and do not rewrite an applied migration.
-Preflight and activation artifacts are retained for 90 days. Preserve the
-preflight artifact containing:
+Sanitized workflow preflight and activation artifacts are retained for 90 days.
+Independently preserve the full preflight packet for the same period in the
+reviewed private rollback archive, containing:
 
 - exact migration ledger;
 - feedback row count and content fingerprint;

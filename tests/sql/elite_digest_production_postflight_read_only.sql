@@ -4,7 +4,8 @@
 \pset fieldsep '|'
 \pset tuples_only off
 
-begin transaction read only;
+begin transaction read only, isolation level repeatable read;
+set local timezone to 'UTC';
 
 \echo '=== elite_digest_postflight: exact ledger ==='
 with expected(version, expected_name) as (
@@ -36,7 +37,7 @@ where (version, name) in (
 \if :approved_three_applied_exactly
 \else
   \echo 'Postflight failed: approved migration ledger entries are incomplete or mismatched.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 select
@@ -50,55 +51,43 @@ select
 \if :feedback_table_exists
 \else
   \echo 'Postflight failed: public.signal_relevance_feedback is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :writer_exists
 \else
   \echo 'Postflight failed: feedback writer RPC is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :ranking_projection_exists
 \else
   \echo 'Postflight failed: ranking projection RPC is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :dedup_function_exists
 \else
   \echo 'Postflight failed: hv_dedup_assign is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :cluster_helper_exists
 \else
   \echo 'Postflight failed: _digest_cluster_size is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \echo '=== elite_digest_postflight: feedback integrity ==='
+-- Exact stable field framing distinguishes NULL, empty strings, delimiters and
+-- embedded newlines. No raw feedback is printed. UTC and repeatable-read keep
+-- the receipt consistent with the other assertions in this transaction.
 select
-  count(*) as row_count,
-  count(distinct user_id) as distinct_users,
-  count(distinct signal_id) as distinct_signals,
-  count(*) filter (where user_id is null) as null_user_rows,
-  max(created_at) as latest_created_at,
-  coalesce(
-    md5(
-      string_agg(
-        concat_ws(
-          '|',
-          id::text,
-          signal_id,
-          coalesce(user_id::text, ''),
-          verdict,
-          coalesce(note, ''),
-          surface,
-          created_at::text
-        ),
-        E'\n' order by id
-      )
-    ),
-    md5('')
-  ) as content_fingerprint
-from public.signal_relevance_feedback;
+  'HV_ELITE_FEEDBACK_FINGERPRINT=' || count(*)::text || ':' ||
+  encode(sha256(convert_to(coalesce(
+    string_agg(jsonb_build_array(
+      id, signal_id, user_id, verdict, note, surface, created_at
+    )::text, E'\n' order by id), ''
+  ), 'UTF8')), 'hex') as hv_feedback_receipt
+from public.signal_relevance_feedback
+\gset
+\echo :hv_feedback_receipt
 
 select
   count(*) = 0 as no_duplicate_user_signal_groups,
@@ -115,12 +104,12 @@ from (
 \if :no_duplicate_user_signal_groups
 \else
   \echo 'Postflight failed: duplicate feedback groups exist.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :unique_current_verdict_index_exists
 \else
   \echo 'Postflight failed: one-current-verdict unique index is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \echo '=== elite_digest_postflight: function and grant contract ==='
@@ -142,62 +131,62 @@ select
 \if :authenticated_writer_execute
 \else
   \echo 'Postflight failed: authenticated writer EXECUTE is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :anon_writer_denied
 \else
   \echo 'Postflight failed: anon can execute the feedback writer.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :service_writer_denied
 \else
   \echo 'Postflight failed: service_role can execute the client writer.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :service_ranking_execute
 \else
   \echo 'Postflight failed: service_role cannot execute the ranking projection.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :anon_ranking_denied
 \else
   \echo 'Postflight failed: anon can execute the ranking projection.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :authenticated_ranking_denied
 \else
   \echo 'Postflight failed: authenticated can execute the ranking projection.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :service_dedup_execute
 \else
   \echo 'Postflight failed: service_role cannot execute hv_dedup_assign.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :anon_dedup_denied
 \else
   \echo 'Postflight failed: anon can execute hv_dedup_assign.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :authenticated_dedup_denied
 \else
   \echo 'Postflight failed: authenticated can execute hv_dedup_assign.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :service_cluster_execute
 \else
   \echo 'Postflight failed: service_role cannot execute _digest_cluster_size.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :anon_cluster_denied
 \else
   \echo 'Postflight failed: anon can execute _digest_cluster_size.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :authenticated_cluster_denied
 \else
   \echo 'Postflight failed: authenticated can execute _digest_cluster_size.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \echo '=== elite_digest_postflight: direct table boundary ==='
@@ -223,27 +212,27 @@ select
 \if :feedback_rls_enabled
 \else
   \echo 'Postflight failed: feedback-table RLS is disabled.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :anon_direct_table_denied
 \else
   \echo 'Postflight failed: anon retains a direct feedback-table privilege.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :authenticated_direct_table_denied
 \else
   \echo 'Postflight failed: authenticated retains a direct feedback-table privilege.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :service_select_retained
 \else
   \echo 'Postflight failed: service_role SELECT was not retained.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :service_insert_retained
 \else
   \echo 'Postflight failed: service_role INSERT was not retained.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 \echo '=== elite_digest_postflight: HNSW implementation ==='
@@ -261,12 +250,13 @@ select
 \if :hnsw_order_present
 \else
   \echo 'Postflight failed: HNSW ORDER BY shape is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 \if :hnsw_limit_present
 \else
   \echo 'Postflight failed: HNSW neighbour LIMIT is absent.'
-  \quit 1
+  select 1 / 0;
 \endif
 
 rollback;
+\echo HV_ELITE_PACKET_GO=postflight

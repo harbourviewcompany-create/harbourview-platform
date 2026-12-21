@@ -10,5 +10,8 @@
     }
   ],
   "preflight_sql": "tests/sql/globe_client_error_observability_preflight_read_only.sql",
-  "postflight_sql": "tests/sql/globe_client_error_observability_postflight_read_only.sql"
+  "postflight_sql": "tests/sql/globe_client_error_observability_postflight_read_only.sql",
+  "assertion_protocol": "zero-rows-v1",
+  "preflight_sql_git_blob_sha": "b5bb5946754c39082489ed11a60fef8147a697e9",
+  "postflight_sql_git_blob_sha": "df9bc9089e0beb41880c7211356d5b6229492511"
 }

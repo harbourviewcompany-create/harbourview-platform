@@ -8,6 +8,11 @@ on:
       - '.github/workflows/supabase-migrate.yml'
       - '.github/workflows/elite-digest-release-control-verification.yml'
       - 'scripts/migration-ledger-manifest.mjs'
+      - 'scripts/production-release-assertions.mjs'
+      - 'tests/scripts/production-release-assertions.test.mjs'
+      - 'supabase/release-controls/globe-client-error-observability-production-activation.json'
+      - 'tests/sql/globe_client_error_observability_preflight_read_only.sql'
+      - 'tests/sql/globe_client_error_observability_postflight_read_only.sql'
       - 'tests/scripts/migration-ledger-manifest.test.mjs'
       - 'tests/sql/elite_digest_production_preflight_read_only.sql'
       - 'tests/sql/elite_digest_production_postflight_read_only.sql'
@@ -56,7 +61,7 @@ jobs:
         run: npm ci
 
       - name: Verify parser and fail-closed release manifest
-        run: node --test tests/scripts/migration-ledger-manifest.test.mjs
+        run: node --test tests/scripts/migration-ledger-manifest.test.mjs tests/scripts/production-release-assertions.test.mjs
 
       - name: Verify ordered Elite Digest migration sequence
         run: node scripts/check-elite-digest-migration-versions.mjs
@@ -75,8 +80,12 @@ jobs:
               'activation-preflight',
               'activation-postflight',
               'elite-digest-production-activation.json',
-              'elite_digest_production_preflight_read_only.sql',
-              'elite_digest_production_postflight_read_only.sql',
+              'scripts/production-release-assertions.mjs resolve',
+              'scripts/production-release-assertions.mjs preflight',
+              'scripts/production-release-assertions.mjs postflight',
+              'SQL_PREFLIGHT_OUTCOME',
+              'SQL_POSTFLIGHT_OUTCOME',
+              'private_rollback_evidence_confirmed == true',
               'SUPABASE_PROJECT_REF: zvxdgdkukjrrwamdpqrg',
           ]
           missing = [value for value in required if value not in activation]
@@ -103,6 +112,9 @@ jobs:
               raise SystemExit(
                   f'missing={missing}; forbidden_present={present}; absent_files={absent}'
               )
+          assert activation.count('scripts/production-release-assertions.mjs resolve') == 2
+          assert 'if: steps.control.outputs.preflight_sql !=' not in activation
+          assert 'HAS_SQL_POSTFLIGHT' not in activation
           print('Manual, independently approved, content-bound, fail-closed workflow contract verified.')
           PY
 
@@ -245,8 +257,23 @@ jobs:
             ('20260731130000', 'elite_digest_release_hardening');
           SQL
 
-          psql -v ON_ERROR_STOP=1 \
-            -f tests/sql/elite_digest_production_preflight_read_only.sql
+          set -euo pipefail
+          CONTROL=supabase/release-controls/elite-digest-production-activation.json
+          PROJECT_REF=zvxdgdkukjrrwamdpqrg
+          EVIDENCE=$(mktemp -d)
+          trap 'rm -rf "$EVIDENCE"' EXIT
+          node scripts/production-release-assertions.mjs resolve "$CONTROL" "$PROJECT_REF" "$EVIDENCE/resolved"
+          # Native negative control: mismatch must actually return nonzero from
+          # psql, not merely print a failure or exit via an unsupported quit code.
+          psql -X -v ON_ERROR_STOP=1 -c "update supabase_migrations.schema_migrations set name='negative_fixture' where version='20260730230000'"
+          if psql -X -qAt -v ON_ERROR_STOP=1 -f tests/sql/elite_digest_production_preflight_read_only.sql > "$EVIDENCE/negative-preflight.txt"; then
+            echo 'Negative preflight unexpectedly returned success'
+            exit 1
+          fi
+          psql -X -v ON_ERROR_STOP=1 -c "update supabase_migrations.schema_migrations set name='elite_digest_from_pipeline_b' where version='20260730230000'"
+          psql -X -v ON_ERROR_STOP=1 -c "insert into public.signal_relevance_feedback(signal_id, verdict, note, surface) values ('synthetic-signal', 'helpful', 'fixture|note', 'digest')"
+          psql -X -qAt -v ON_ERROR_STOP=1 -f tests/sql/elite_digest_production_preflight_read_only.sql > "$EVIDENCE/preflight.txt"
+          node scripts/production-release-assertions.mjs preflight "$CONTROL" "$PROJECT_REF" "$EVIDENCE/preflight.txt"
 
           psql -v ON_ERROR_STOP=1 <<'SQL'
           \ir supabase/migrations/20260802152500_signal_feedback_api_rpcs.sql
@@ -258,8 +285,22 @@ jobs:
             ('20260802163000', 'elite_digest_rpc_boundary_hardening');
           SQL
 
-          psql -v ON_ERROR_STOP=1 \
-            -f tests/sql/elite_digest_production_postflight_read_only.sql
+          psql -X -qAt -v ON_ERROR_STOP=1 -f tests/sql/elite_digest_production_postflight_read_only.sql > "$EVIDENCE/postflight.txt"
+          node scripts/production-release-assertions.mjs postflight "$CONTROL" "$PROJECT_REF" "$EVIDENCE/preflight.txt" "$EVIDENCE/postflight.txt"
+          # A same-count mutation must be detected by the paired receipts.
+          psql -X -v ON_ERROR_STOP=1 -c "update public.signal_relevance_feedback set note='changed fixture' where signal_id='synthetic-signal'"
+          psql -X -qAt -v ON_ERROR_STOP=1 -f tests/sql/elite_digest_production_postflight_read_only.sql > "$EVIDENCE/changed.txt"
+          if node scripts/production-release-assertions.mjs postflight "$CONTROL" "$PROJECT_REF" "$EVIDENCE/preflight.txt" "$EVIDENCE/changed.txt"; then
+            echo 'Changed feedback unexpectedly passed preservation comparison'
+            exit 1
+          fi
+          # A bad grant must also fail at the native SQL boundary.
+          psql -X -v ON_ERROR_STOP=1 -c "grant select on public.signal_relevance_feedback to anon"
+          if psql -X -qAt -v ON_ERROR_STOP=1 -f tests/sql/elite_digest_production_postflight_read_only.sql > "$EVIDENCE/negative-postflight.txt"; then
+            echo 'Negative postflight unexpectedly returned success'
+            exit 1
+          fi
+          psql -X -v ON_ERROR_STOP=1 -c "revoke select on public.signal_relevance_feedback from anon"
 
       - name: Lint
         run: npm run lint

@@ -17,5 +17,11 @@
       "file": "20260802163000_elite_digest_rpc_boundary_hardening.sql",
       "git_blob_sha": "f9b1cb7c09a6183f8bd1f080df37be9a619ba4eb"
     }
-  ]
+  ],
+  "production_project_ref": "zvxdgdkukjrrwamdpqrg",
+  "assertion_protocol": "elite-feedback-v1",
+  "preflight_sql": "tests/sql/elite_digest_production_preflight_read_only.sql",
+  "preflight_sql_git_blob_sha": "8ecfcd98998188ef4cc87ac0219c3dc037b3ec1d",
+  "postflight_sql": "tests/sql/elite_digest_production_postflight_read_only.sql",
+  "postflight_sql_git_blob_sha": "64a9dfe931ef6f3d69a674b7a88862d0ca6ada9c"
 }
