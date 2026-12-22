@@ -8,4 +8,6 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig([{
     extends: [...next],
+    // eslint-plugin-react cannot auto-detect the version under ESLint 10.
+    settings: { react: { version: '19' } },
 }]);
