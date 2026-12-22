@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 const approved = new Map([
   ['checkout', '3d3c42e5aac5ba805825da76410c181273ba90b1'],
-  ['setup-node', '820762786026740c76f36085b0efc47a31fe5020'],
+  ['setup-node', '8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'],
 ])
 
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })

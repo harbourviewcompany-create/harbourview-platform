@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v4.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4.4.0
         with:
           node-version: '22'
           cache: npm
@@ -75,7 +75,7 @@ jobs:
         run: npm run test:security
 
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520 # v1
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
         with:
           version: 2.109.1
 
@@ -92,6 +92,8 @@ jobs:
             supabase/migrations/00000000000000_p0_org_onboarding_baseline.sql
           cp /tmp/harbourview-production-migrations/20260814122000_p0_identity_org_context.sql \
             supabase/migrations/20260814122000_p0_identity_org_context.sql
+          cp /tmp/harbourview-production-migrations/20260920154810_create_atomic_org_onboarding.sql \
+            supabase/migrations/20260920154810_create_atomic_org_onboarding.sql
           : > supabase/seed.sql
 
       - name: Start isolated local Supabase
@@ -255,7 +257,7 @@ jobs:
 
       - name: Upload P0 organization evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: p0-org-onboarding-${{ github.run_id }}
           path: |

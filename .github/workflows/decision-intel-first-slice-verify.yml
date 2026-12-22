@@ -52,7 +52,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '22'
           cache: npm
@@ -166,14 +166,14 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '22'
           cache: npm
       - name: Install dependencies
         run: npm ci
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
         with:
           version: latest
       - name: Prepare isolated dossier RPC projection
@@ -287,7 +287,7 @@ jobs:
         run: mkdir -p artifacts/decision-intel-first-slice && cp /tmp/decision-intel-next.log artifacts/decision-intel-first-slice/server.log || true
       - name: Upload dossier screenshots and Playwright report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: decision-intel-first-slice-${{ github.run_id }}
           path: |

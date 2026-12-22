@@ -1,26 +1,10 @@
 /*
- * Inventory-first ordering for the Market destination.
+ * Inventory-first density work for the Market destination.
  *
- * The only structural change this file makes to the app chrome is `order`: the
- * section rail moves below the main content so the listing grid, not the rail,
- * is what the operator lands on. Everything else here is density work inside
- * .hvm2-market-section.
- *
- * Do NOT add flex-wrap/overflow overrides to .hvm-op-secondary-nav.
- * MobileCommandOperatorFirst.css sets `flex-wrap: wrap` + `overflow-y: auto`
- * deliberately -- its own comment records that a single-row horizontal rail is
- * what caused the original off-screen-chip bug. The Market rail carries four
- * chips totalling 469px of content, so at a 390px viewport a `nowrap` rail
- * pushes "Market intelligence" to right=453 and
- * tests/e2e/mobile-command-centre-v2.spec.ts fails it via
- * expectHorizontallyOnScreen. Measured in Chromium at 390px: wrap puts every
- * chip on screen, nowrap fails one. Order is all this file needs to change.
+ * The section rail stays under the header, as on every other destination.
+ * Do NOT add flex-wrap/overflow overrides to .hvm-op-secondary-nav: see
+ * MobileCommandOperatorFirst.css.
  */
-.hvm2-root[data-active-destination="marketplace"] .hvm-op-header { order: 0; }
-.hvm2-root[data-active-destination="marketplace"] .hvm-op-main { order: 1; }
-.hvm2-root[data-active-destination="marketplace"] .hvm-op-secondary-nav { order: 2; }
-.hvm2-root[data-active-destination="marketplace"] .hvm-op-bottom-nav { order: 3; }
-
 .hvm2-market-section {
   display: flex;
   flex-direction: column;

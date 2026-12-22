@@ -1,3 +1,4 @@
+import { enforceRateLimit, getClientIp } from '@/lib/network/rateLimit'
 import { NextRequest, NextResponse } from 'next/server'
 import { postMarketplaceInquiry } from '@/lib/marketplace/inquirySubmission'
 
@@ -20,6 +21,10 @@ const VERDICTS = new Set(['helpful', 'incomplete', 'wrong'])
  * Surface + verdict are encoded in the message body for admin triage.
  */
 export async function POST(req: NextRequest) {
+  const rate = await enforceRateLimit({ route: '/api/orientation-feedback', ip: getClientIp(req), limit: 5, windowMs: 60_000 })
+  if (!rate.allowed) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } })
+  }
   let body: { surface?: unknown; verdict?: unknown; context?: unknown; email?: unknown }
   try {
     body = await req.json()
