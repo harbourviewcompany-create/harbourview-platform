@@ -435,10 +435,8 @@ create table if not exists public._claude_push_staging (
   {
     destination: '20260920133005_replay_gemini_embedding_column.sql',
     before: '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql',
-    required: [
-      '20260617191632_signals_embedding_1024.sql',
-      '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql',
-    ],
+    fallbackBefore: '20260920205000_optimize_gemini_embedding_queue_scan.sql',
+    required: ['20260617191632_signals_embedding_1024.sql'],
     content: `-- Replay-only reconstruction of the production Gemini embedding column.
 --
 -- Production has a 1024-dimensional Gemini embedding column on public.signals,
@@ -1457,6 +1455,9 @@ export function planReplaySyntheticFoundations({ migrationFiles }) {
   // canonical copies, while earlier duplicates may contain truncated recovery
   // text. Reverse-filter-reverse keeps the canonical source order intact.
   return [...REPLAY_SYNTHETIC_FOUNDATIONS]
+    .map((item) => !fileSet.has(item.before) && item.fallbackBefore && fileSet.has(item.fallbackBefore)
+      ? { ...item, before: item.fallbackBefore }
+      : item)
     .reverse()
     .filter((item) => {
       if (seenDestinations.has(item.destination)) return false
