@@ -327,33 +327,6 @@ create table if not exists public._claude_push_staging (
 `,
   },
   {
-    destination: '20260920204959_replay_gemini_embedding_column.sql',
-    before: '20260920205000_optimize_gemini_embedding_queue_scan.sql',
-    required: [
-      '20260617191632_signals_embedding_1024.sql',
-      '20260920205000_optimize_gemini_embedding_queue_scan.sql',
-    ],
-    content: `-- Replay-only reconstruction of the production Gemini embedding column.
---
--- Production has a 1024-dimensional Gemini embedding column on public.signals,
--- but the recovered repository migration history contains consumers of that
--- column without a canonical CREATE/ALTER COLUMN migration. This foundation
--- exists only in the temporary production-faithful replay workspace so later
--- historical migrations can execute. It is never a production migration or
--- migration-ledger entry.
-alter table public.signals
-  a then false
-    when ss.captured_at is null then false
-    when ss.fetch_status <> 'success' then false
-    when ss.captured_text is null or length(ss.captured_text)=0 then false
-    when sr.id is null or sr.source_url is null then false
-    else true
-  end qualifying_snapshot
-from public.source_snapshots ss
-left join public.source_registry sr on sr.id=ss.source_id;
-`,
-  },
-  {
     destination: '20260922189959_replay_gt_market_access_evidence.sql',
     before: '20260922190000_primary_gt_enrichment.sql',
     required: [
@@ -460,11 +433,11 @@ create table if not exists public._claude_push_staging (
 `,
   },
   {
-    destination: '20260920204959_replay_gemini_embedding_column.sql',
-    before: '20260920205000_optimize_gemini_embedding_queue_scan.sql',
+    destination: '20260920133005_replay_gemini_embedding_column.sql',
+    before: '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql',
     required: [
       '20260617191632_signals_embedding_1024.sql',
-      '20260920205000_optimize_gemini_embedding_queue_scan.sql',
+      '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql',
     ],
     content: `-- Replay-only reconstruction of the production Gemini embedding column.
 --
