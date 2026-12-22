@@ -37,7 +37,8 @@
     "sharp": "0.35.5",
     "source-map-js": "^1.2.2",
     "@grpc/grpc-js": "^1.13.6",
-    "fast-uri": "^3.1.6"
+    "fast-uri": "^3.1.6",
+    "tar": "8.1.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",
