@@ -390,10 +390,10 @@ test('replay materializes the missing education policy identities immediately be
   assert.match(foundation.content, /policyname = 'public read sections of published modules'/i)
 
   const gemini = syntheticFoundations.find(
-    (item) => item.destination === '20260920204959_replay_gemini_embedding_column.sql',
+    (item) => item.destination === '20260920133005_replay_gemini_embedding_column.sql',
   )
   assert.ok(gemini)
-  assert.equal(gemini.before, '20260920205000_optimize_gemini_embedding_queue_scan.sql')
+  assert.equal(gemini.before, '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql')
   assert.match(gemini.content, /embedding_gemini_1024 vector\(1024\)/)
 
   const claudeStaging = syntheticFoundations.find(
@@ -1032,4 +1032,24 @@ test('replay compares market_access_status as text so either column shape works'
   assert.match(patch.replacement, /WHERE market_access_status::text IS DISTINCT FROM \(CASE regulatory_tier/)
   // The SET clause keeps its enum cast; only the predicate changes.
   assert.match(original, /END::market_access_status\nWHERE/)
+})
+
+
+test('Gemini replay foundation precedes the earliest recovered index and is unique', () => {
+  const dependency = '20260617191632_signals_embedding_1024.sql'
+  const firstIndex = '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql'
+  const laterIndex = '20260920205000_optimize_gemini_embedding_queue_scan.sql'
+  const destination = '20260920133005_replay_gemini_embedding_column.sql'
+  const plans = (migrationFiles) => planReplaySyntheticFoundations({ migrationFiles })
+    .filter((item) => item.destination.includes('gemini_embedding_column'))
+  const [foundation] = plans([dependency, firstIndex, laterIndex])
+  assert.equal(plans([dependency, firstIndex, laterIndex]).length, 1)
+  assert.equal(foundation.destination, destination)
+  assert.equal(foundation.before, firstIndex)
+  assert.ok(destination < firstIndex)
+  assert.match(foundation.content, /add column if not exists embedding_gemini_1024 vector\(1024\)/)
+  assert.equal(plans([dependency, firstIndex]).length, 1)
+  assert.equal(plans([dependency, laterIndex]).length, 0)
+  assert.equal(plans([firstIndex, laterIndex]).length, 0)
+  assert.equal(plans([dependency, firstIndex, destination]).length, 0)
 })
