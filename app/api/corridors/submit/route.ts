@@ -1,3 +1,4 @@
+import { enforceRateLimit, getClientIp } from '@/lib/network/rateLimit'
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse }  from 'next/server'
 import { SUPABASE_DB_SCHEMA } from '@/lib/supabase/env'
@@ -14,8 +15,12 @@ function getDb() {
 
 type Body = { corridorKey?: unknown; daysTaken?: unknown; role?: unknown }
 
-export async function POST(request: Request) {
-  const body = (await request.json().catch(() => ({}))) as Body
+export async function POST(req: Request) {
+  const rate = await enforceRateLimit({ route: '/api/corridors/submit', ip: getClientIp(req), limit: 5, windowMs: 60_000 })
+  if (!rate.allowed) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } })
+  }
+  const body = (await req.json().catch(() => ({}))) as Body
 
   const corridorKey = typeof body.corridorKey === 'string' ? body.corridorKey.trim() : ''
   const daysTaken   = typeof body.daysTaken   === 'number' ? Math.round(body.daysTaken) : NaN
