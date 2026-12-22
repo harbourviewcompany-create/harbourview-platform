@@ -24,11 +24,17 @@ jobs:
       pull-requests: write
       issues: write
     name: AI PR review
+    env:
+      OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
     steps:
+      - name: Report unavailable advisory review
+        if: env.OPENAI_KEY == ''
+        run: echo "::notice::Optional AI PR review not run: provider credential is not configured. Required CI and independent review still apply."
       - name: Run PR-Agent
+        if: env.OPENAI_KEY != ''
         uses: the-pr-agent/pr-agent@828ae46b4220e3df31f226132ca066689f465b30 # immutable main commit verified 2026-09-11
         env:
-          OPENAI_KEY: ${{ secrets.OPENAI_KEY }}
+          OPENAI_API_KEY: ${{ env.OPENAI_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "true"

@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server'
+import { enforceRateLimit, getClientIp } from '@/lib/network/rateLimit'
 
 export const dynamic = 'force-dynamic'
-
-const rateLimit = new Map<string, { count: number; resetAt: number }>()
-const RATE_LIMIT    = 10
-const RATE_WINDOW_MS = 60 * 1000
 
 // Simple query-result cache — keyed by normalised query string, 5-min TTL, capped at 50 entries
 type CacheEntry = { results: RpcRow[]; expiresAt: number }
@@ -47,16 +44,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Search service not configured' }, { status: 503 })
     }
 
-    const ip  = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
-    const now = Date.now()
-    const rl  = rateLimit.get(ip)
-    if (rl && rl.resetAt > now) {
-      if (rl.count >= RATE_LIMIT) {
-        return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
-      }
-      rl.count++
-    } else {
-      rateLimit.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
+    // Shared limiter: an in-memory map resets on every cold start and per instance.
+    const rate = await enforceRateLimit({ route: '/api/ai/source-search', ip: getClientIp(request), limit: 10, windowMs: 60_000 })
+    if (!rate.allowed) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } })
     }
 
     const body  = (await request.json()) as Body

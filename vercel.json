@@ -3,12 +3,16 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "main": true,
+      "main": false,
       "preview/*": true
     }
   },
   "ignoreCommand": "bash scripts/vercel-ignore-wbcc-only.sh",
   "crons": [
+    {
+      "path": "/api/cron/platform-health",
+      "schedule": "0 1 * * *"
+    },
     {
       "path": "/api/cron/intelligence-ingest",
       "schedule": "0 2 * * *"

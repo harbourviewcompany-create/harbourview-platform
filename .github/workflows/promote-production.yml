@@ -40,6 +40,15 @@ jobs:
     timeout-minutes: 60
 
     steps:
+      - name: Enforce explicit production release authorization
+        env:
+          RELEASE_AUTHORIZED: ${{ vars.HARBOURVIEW_PRODUCTION_RELEASE_AUTHORIZED }}
+        run: |
+          if [ "$RELEASE_AUTHORIZED" != "true" ]; then
+            echo "::error::Production release HOLD: explicit repository authorization is required."
+            exit 1
+          fi
+
       - name: Checkout selected release ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -63,7 +72,6 @@ jobs:
             "Type Check"
             "Next.js Build"
             "Security / Leakage"
-            "Critical Env Secrets"
             "Compare repository and live migration ledgers"
           )
 
@@ -108,13 +116,24 @@ jobs:
           exit 1
 
       - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check critical production environment secrets
+        env:
+          HF_TOKEN_SERVER: ${{ secrets.HF_TOKEN_SERVER }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HARBOURVIEW_EDGE_OPERATOR_SECRET: ${{ secrets.HARBOURVIEW_EDGE_OPERATOR_SECRET }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          HF_ENDPOINT_EMBED_BGE_M3: ${{ secrets.HF_ENDPOINT_EMBED_BGE_M3 }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: npm run check:critical-env
 
       - name: Typecheck
         run: npm run typecheck
@@ -256,7 +275,7 @@ jobs:
 
       - name: Install Supabase CLI for read-only post-deploy drift verification
         if: steps.freshness.outputs.deploy == 'true'
-        uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
         with:
           version: 2.109.1
 
@@ -290,7 +309,7 @@ jobs:
 
       - name: Upload production release evidence
         if: always() && steps.freshness.outputs.deploy == 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: production-release-${{ steps.release.outputs.sha }}
           path: |

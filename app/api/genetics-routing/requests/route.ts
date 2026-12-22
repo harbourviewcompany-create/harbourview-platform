@@ -1,3 +1,4 @@
+import { enforceRateLimit, getClientIp } from '@/lib/network/rateLimit'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/server/supabaseRestClient'
 import { createGeneticsRoutingRecord } from '@/lib/introduction-routing/geneticsExecution'
@@ -15,12 +16,20 @@ function getServiceClient(): SupabaseLike | null {
 }
 
 export async function POST(req: NextRequest) {
+  const rate = await enforceRateLimit({ route: '/api/genetics-routing/requests', ip: getClientIp(req), limit: 5, windowMs: 60_000 })
+  if (!rate.allowed) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } })
+  }
   try {
     const body = await req.json()
     const record = createGeneticsRoutingRecord(body)
     const client = getServiceClient()
 
-    if (client) {
+    // Never report success for a request that was not stored.
+    if (!client) {
+      return NextResponse.json({ success: false, error: 'service_unavailable' }, { status: 503 })
+    }
+    {
       const recordResult = await persistGeneticsRoutingRecord({ client, record })
       if (recordResult.error) {
         return NextResponse.json({ success: false, error: 'request_persist_failed' }, { status: 500 })
