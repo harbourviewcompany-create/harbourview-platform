@@ -41,6 +41,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { getAdminAuthCheck } from '@/lib/admin-auth'
 import {
   queryFullGraph,
   queryEntityNeighborhood,
@@ -59,6 +60,16 @@ const VALID_TYPES = new Set([
 ])
 
 export async function GET(req: NextRequest) {
+  // The graph holds counterparty, buyer and seller entities and is read with the
+  // service role, so it is restricted to admins and operators.
+  const auth = await getAdminAuthCheck(req)
+  if (!auth.ok) {
+    return NextResponse.json(
+      { error: 'Admin or operator access required.' },
+      { status: auth.reason === 'missing_admin_role' ? 403 : 401 },
+    )
+  }
+
   const { searchParams } = new URL(req.url)
 
   const entityId = searchParams.get('entity_id')?.trim() || null

@@ -42,14 +42,14 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
       - name: Geometry, coverage, precedence and evidence contracts
         run: npx vitest run tests/globe/subnational-regulatory-tiers.test.ts tests/globe/market-access-evidence.test.ts tests/globe/supabaseGlobeData.test.ts
-      - uses: supabase/setup-cli@46f7f98c7f948ad727d22c1e67fab04c223a0520
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
         with:
           version: 2.109.1
       - name: Prepare production-faithful migration replay
