@@ -285,6 +285,7 @@ async function loadMarketplaceMedia(itemIds: string[]): Promise<{ imagesByItem: 
     }
     const timer = setTimeout(() => {
       controller.abort()
+      console.error('[marketplace-media] timed out', { items: itemIds.length, ms: MARKETPLACE_MEDIA_TIMEOUT_MS })
       finish({}, true)
     }, MARKETPLACE_MEDIA_TIMEOUT_MS)
 
