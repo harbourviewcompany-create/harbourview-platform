@@ -1,14 +1,14 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
 const mocks = vi.hoisted(() => ({
-  createClient: vi.fn(),
+  createSupabaseServiceClient: vi.fn(),
   searchInteractionFixtures: vi.fn(),
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: mocks.createClient,
+  createSupabaseServiceClient: mocks.createSupabaseServiceClient,
 }))
 
 vi.mock('@/lib/fixtures/clinical/interactions', () => ({
@@ -38,6 +38,7 @@ const dbRow = {
   primary_source_url: 'https://pubmed.ncbi.nlm.nih.gov/28782097/',
   verified_at: '2026-08-18T00:00:00Z',
   review_status: 'published',
+  source_locator: 'Table 1 — interaction monitoring',
 }
 
 const fixtureRow = {
@@ -50,7 +51,7 @@ const fixtureRow = {
   uncertainty: null,
   monitoringConsideration: 'Fixture monitoring',
   primarySourceTitle: 'Fixture source',
-  primarySourceUrl: 'https://example.invalid/fixture',
+  primarySourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/28782097/',
   verifiedAt: '2026-01-01T00:00:00Z',
 }
 
@@ -63,12 +64,15 @@ describe('Clinical interaction DB versus fixture contract', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.stubEnv('HARBOURVIEW_CLINICAL_FIXTURES', '')
     mocks.searchInteractionFixtures.mockReturnValue([fixtureRow])
   })
 
+  afterEach(() => vi.unstubAllEnvs())
+
   it('uses published database rows when the DB returns data', async () => {
     const query = makeQuery({ data: [dbRow], error: null })
-    mocks.createClient.mockResolvedValue({ from: vi.fn(() => query) })
+    mocks.createSupabaseServiceClient.mockResolvedValue({ from: vi.fn(() => query) })
 
     const result = await searchClinicalInteractions({ q: 'valproate', limit: 12 })
 
@@ -79,25 +83,45 @@ describe('Clinical interaction DB versus fixture contract', () => {
     expect(mocks.searchInteractionFixtures).not.toHaveBeenCalled()
   })
 
-  it('uses fixtures only when the database query returns an error', async () => {
+  it('uses explicitly labelled fixtures only when the development fixture gate is enabled', async () => {
+    vi.stubEnv('NODE_ENV', 'test')
+    vi.stubEnv('HARBOURVIEW_CLINICAL_FIXTURES', '1')
     const query = makeQuery({ data: null, error: { message: 'schema unavailable' } })
-    mocks.createClient.mockResolvedValue({ from: vi.fn(() => query) })
+    mocks.createSupabaseServiceClient.mockResolvedValue({ from: vi.fn(() => query) })
 
     const result = await searchClinicalInteractions({ q: 'fixture', limit: 12 })
 
-    expect(result.state).toBe('loaded')
+    expect(result.state).toBe('fixture')
     expect(result.interactions[0]?.id).toBe('fixture-row')
     expect(mocks.searchInteractionFixtures).toHaveBeenCalledTimes(1)
   })
 
-  it('uses fixtures when the database is healthy but has no matching rows', async () => {
+  it('preserves a healthy empty production result without substituting fixtures', async () => {
     const query = makeQuery({ data: [], error: null })
-    mocks.createClient.mockResolvedValue({ from: vi.fn(() => query) })
+    mocks.createSupabaseServiceClient.mockResolvedValue({ from: vi.fn(() => query) })
 
     const result = await searchClinicalInteractions({ q: 'fixture', limit: 12 })
 
-    expect(result.state).toBe('loaded')
-    expect(result.interactions[0]?.id).toBe('fixture-row')
-    expect(mocks.searchInteractionFixtures).toHaveBeenCalledTimes(1)
+    expect(result.state).toBe('empty')
+    expect(result.interactions).toEqual([])
+    expect(mocks.searchInteractionFixtures).not.toHaveBeenCalled()
+  })
+
+  it('never serves development fixtures in production, including on database failure', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('HARBOURVIEW_CLINICAL_FIXTURES', '1')
+    mocks.createSupabaseServiceClient.mockResolvedValue({ from: vi.fn(() => makeQuery({ data: null, error: { message: 'unavailable' } })) })
+    const result = await searchClinicalInteractions({ q: 'fixture' })
+    expect(result.state).toBe('error')
+    expect(result.interactions).toEqual([])
+    expect(mocks.searchInteractionFixtures).not.toHaveBeenCalled()
+  })
+
+  it('withholds rows lacking a record-specific source locator', async () => {
+    mocks.createSupabaseServiceClient.mockResolvedValue({ from: vi.fn(() => makeQuery({ data: [{ ...dbRow, source_locator: null }], error: null })) })
+    const result = await searchClinicalInteractions({ q: 'valproate' })
+    expect(result.state).toBe('review-required')
+    expect(result.interactions).toEqual([])
+    expect(result.rejectedForProvenance).toBe(1)
   })
 })

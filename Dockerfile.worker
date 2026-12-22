@@ -22,14 +22,15 @@ ENV NODE_ENV=production
 # Install dependencies first (separate layer for build-cache efficiency).
 # tsx is a devDependency but is the runtime entrypoint here (no separate
 # compile step) — installing without --omit=dev is intentional.
-COPY package.json package-lock.json* ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --include=dev --no-audit --no-fund && npm cache clean --force
 
 # Copy only what the worker actually needs at runtime: the engine code, the
 # entrypoint script, and shared config. Avoids dragging the whole Next.js
 # app (app/, components/, public/, etc.) into this image.
 COPY tsconfig.json ./
 COPY lib/intelligence-engine ./lib/intelligence-engine
+COPY lib/supabase/env.ts ./lib/supabase/env.ts
 COPY scripts/engine ./scripts/engine
 
 EXPOSE 8080

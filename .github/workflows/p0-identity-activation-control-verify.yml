@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Verify immutable binding
         run: node scripts/p0-identity-activation-control.mjs verify --control supabase/release-controls/p0-identity-org-context-activation.json --migration supabase/migrations/20260814122000_p0_identity_org_context.sql

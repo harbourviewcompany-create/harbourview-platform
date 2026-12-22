@@ -539,3 +539,21 @@ test('activation baseline permits known unrelated pending versions but blocks ne
     ['20260801150000'],
   )
 })
+
+test('one live execution recognizes only byte-identical repository aliases', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'migration-aliases-'))
+  try {
+    const controlPath = path.join(directory, 'equivalences.json')
+    const first = { live_version: '20260924123109', repository_version: '20260924130001', file: '20260924130001_capture.sql', git_blob_sha: 'a'.repeat(40) }
+    const second = { ...first, repository_version: '20260924130500', file: '20260924130500_capture.sql' }
+    const write = (entries) => fs.writeFileSync(controlPath, JSON.stringify({ version: 1, equivalences: entries }))
+    write([first, second])
+    assert.equal(loadLiveVersionEquivalences(controlPath).equivalences.length, 2)
+    write([first, { ...second, git_blob_sha: 'b'.repeat(40) }])
+    assert.throws(() => loadLiveVersionEquivalences(controlPath), /Conflicting live migration equivalence/)
+    write([first, { ...second, repository_version_state: 'history_placeholder', provenance: { repository_history_name_null: true, repository_history_statements_null: true, production_statement_md5: 'c'.repeat(32), production_statement_chars: 10 } }])
+    assert.throws(() => loadLiveVersionEquivalences(controlPath), /Conflicting live migration equivalence/)
+    write([first, first])
+    assert.throws(() => loadLiveVersionEquivalences(controlPath), /Duplicate repository migration equivalence/)
+  } finally { fs.rmSync(directory, { recursive: true, force: true }) }
+})

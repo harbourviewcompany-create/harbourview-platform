@@ -4,7 +4,7 @@
  *
  * Sanity-checks that critical environment secrets are present before a
  * deployment or CI run proceeds. Run by the CI "env-check" job on every
- * push/PR to main.
+ * push to main against the live Vercel environment.
  *
  * In CI: variables are sourced from GitHub Actions secrets. A missing secret
  * means the variable is an empty string — this script treats empty as absent.
@@ -119,7 +119,7 @@ const BOLD   = '\x1b[1m';
 const DIM    = '\x1b[2m';
 
 function isSet(name) {
-  const val = process.env[name];
+  const val = name === 'GEMINI_API_KEY' ? (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY) : process.env[name];
   return typeof val === 'string' && val.trim().length > 0;
 }
 
