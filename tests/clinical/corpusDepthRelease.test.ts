@@ -126,14 +126,15 @@ describe('Clinical corpus-depth governed release contract', () => {
     expect(evidenceRoute).toContain('jurisdiction: request.nextUrl.searchParams.get')
     expect(evidenceRoute).toContain('country: request.nextUrl.searchParams.get')
     expect(evidenceRoute).toContain('const jurisdiction = parsed.data.jurisdiction ?? parsed.data.country')
-    expect(explorer).toContain("params.set('country', countryIso2)")
+    expect(explorer).toContain('new URLSearchParams({ q: question, jurisdiction,')
+    expect(explorer).toContain('countryIso2FromCommandHref(commandHref)')
   })
 
   it('keeps interactions DB-first and fixtures as an explicit fallback', () => {
     const dbQueryIndex = interactionQuery.indexOf(".from('clinical_medication_interactions')")
     const awaitQueryIndex = interactionQuery.indexOf('const { data, error } = await query')
     const errorFallbackIndex = interactionQuery.indexOf('if (error)')
-    const emptyFallbackIndex = interactionQuery.indexOf('if (!interactions.length)')
+    const emptyFallbackIndex = interactionQuery.indexOf("return { state: 'empty'")
     expect(dbQueryIndex).toBeGreaterThan(0)
     expect(awaitQueryIndex).toBeGreaterThan(dbQueryIndex)
     expect(errorFallbackIndex).toBeGreaterThan(awaitQueryIndex)
@@ -142,10 +143,11 @@ describe('Clinical corpus-depth governed release contract', () => {
 
   it('keeps the interactions API/mobile primarySource contract wired', () => {
     expect(interactionRoute).toContain('primarySource: {')
-    expect(interactionRoute).toContain('publisher: ix.primarySourceTitle')
-    expect(interactionRoute).toContain('url: ix.primarySourceUrl ?? undefined')
-    expect(explorer).toContain('primarySource?: { publisher?: string; url?: string }')
-    expect(explorer).toContain('ix.primarySource?.url')
+    expect(interactionRoute).toContain('publisher: interaction.primarySourceTitle')
+    expect(interactionRoute).toContain('url: interaction.primarySourceUrl')
+    expect(interactionRoute).toContain('locator: interaction.sourceLocator')
+    expect(explorer).toContain('/api/clinical/ask?')
+    expect(explorer).toContain('citation.sourceUrl')
   })
 
   it('does not add public grants for private governance provenance', () => {
