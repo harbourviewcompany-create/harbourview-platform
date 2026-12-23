@@ -1088,3 +1088,31 @@ test('canonical subnational migration suppresses only equivalent archived replay
     fs.rmSync(temporary, { recursive: true, force: true })
   }
 })
+
+test('unresolved migration versions fail before staging mutates files', () => {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'hv-replay-collision-'))
+  try {
+    const migrations = path.join(temporary, 'supabase/migrations')
+    const controls = path.join(temporary, 'supabase/release-controls')
+    fs.mkdirSync(migrations, { recursive: true })
+    fs.mkdirSync(controls, { recursive: true })
+    for (const name of ['pending-production-migration-decisions.json', 'migration-live-version-equivalences.json']) {
+      fs.writeFileSync(path.join(controls, name), '{}')
+    }
+    const first = '20990101000000_first.sql'
+    const second = '20990101000000_second.sql'
+    fs.writeFileSync(path.join(migrations, first), 'select 1;')
+    fs.writeFileSync(path.join(migrations, second), 'select 2;')
+    for (const apply of [false, true]) {
+      assert.throws(() => runReplayPreparation({ repositoryRoot: temporary, apply }),
+        /Unresolved replay migration version 20990101000000/)
+      assert.deepEqual(fs.readdirSync(migrations).sort(), [first, second])
+      assert.equal(fs.readFileSync(path.join(migrations, first), 'utf8'), 'select 1;')
+      assert.equal(fs.readFileSync(path.join(migrations, second), 'utf8'), 'select 2;')
+    }
+    fs.renameSync(path.join(migrations, second), path.join(migrations, '20990101000001_second.sql'))
+    assert.doesNotThrow(() => runReplayPreparation({ repositoryRoot: temporary, apply: false }))
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true })
+  }
+})
