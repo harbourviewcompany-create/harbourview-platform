@@ -484,6 +484,39 @@
         "production_name": "two_phase_source_snapshot_capture",
         "production_apply_evidence": "Applied through the Supabase connector at the owner's request; two consecutive scheduled runs succeeded. Identical statements."
       }
+    },
+    {
+      "live_version": "20261223134024",
+      "repository_version": "20261223134500",
+      "file": "20261223134500_isolate_bad_pages_in_snapshot_capture.sql",
+      "git_blob_sha": "5fc895a8373810c12ce9defd441ff2b5489d8940",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "isolate_bad_pages_in_snapshot_capture",
+        "production_apply_evidence": "Applied through the Supabase connector at the owner's request; verified by later capture runs."
+      }
+    },
+    {
+      "live_version": "20261223202736",
+      "repository_version": "20261223135000",
+      "file": "20261223135000_isolate_bad_urls_in_snapshot_capture.sql",
+      "git_blob_sha": "fa58d44d9f2a3794e140e2d4fd582a23e79f9a8d",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "isolate_bad_urls_in_snapshot_capture",
+        "production_apply_evidence": "Applied through the Supabase connector at the owner's request; verified by later capture runs."
+      }
+    },
+    {
+      "live_version": "20261223202817",
+      "repository_version": "20261223203500",
+      "file": "20261223203500_fix_greedy_script_stripping_in_snapshot_capture.sql",
+      "git_blob_sha": "64063a958804e22b64cc90376cd615206cbf5d0b",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "fix_greedy_script_stripping_in_snapshot_capture",
+        "production_apply_evidence": "Applied through the Supabase connector at the owner's request; verified by later capture runs."
+      }
     }
   ]
 }
