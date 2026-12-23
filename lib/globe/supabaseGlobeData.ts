@@ -25,7 +25,7 @@ export type GlobeCountryMarker = {
   regulatoryTierEvidenceKey: string | null
   regulatoryTierVerifiedAt: string | null
   regulatoryTierExpiresAt: string | null
-  regulatoryTierProvenance: 'verified' | 'legacy' | null
+  regulatoryTierProvenance: 'verified' | 'legacy' | 'unverified' | null
 }
 
 export type GlobeSignal = {
@@ -92,7 +92,7 @@ export function resolvePublishedRegulatoryTier(
 export function resolveGlobeRegulatoryTier(
   row: PublishedTierRow,
   nowMs: number = Date.now(),
-): { tier: RegulatoryTier | null; provenance: 'verified' | 'legacy' | null } {
+): { tier: RegulatoryTier | null; provenance: 'verified' | 'legacy' | 'unverified' | null } {
   const verified = resolvePublishedRegulatoryTier(row, nowMs)
   if (verified) return { tier: verified, provenance: 'verified' }
 
@@ -106,8 +106,11 @@ export function resolveGlobeRegulatoryTier(
     Number.isFinite(derivedAt) &&
     derivedAt <= nowMs &&
     derivedAt >= nowMs - 31 * 24 * 60 * 60 * 1000
-  return legacyEligible
-    ? { tier: legacy, provenance: 'legacy' }
+  if (legacyEligible) return { tier: legacy, provenance: 'legacy' }
+  // An older classification is still shown, but labelled unverified in the
+  // legend. Records flagged for review stay neutral.
+  return legacy && row.regulatory_tier_needs_review !== true
+    ? { tier: legacy, provenance: 'unverified' }
     : { tier: null, provenance: null }
 }
 
