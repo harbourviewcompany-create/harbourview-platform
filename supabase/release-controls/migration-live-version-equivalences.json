@@ -473,6 +473,17 @@
         "production_name": "cannabis_export_workspace",
         "production_apply_evidence": "Applied 2026-12-22 (Ottawa) through the Supabase connector at the owner's request and verified by read-only query. Same tables, indexes, grants and RLS; per-table RLS/grant statements applied in a loop."
       }
+    },
+    {
+      "live_version": "20261223124455",
+      "repository_version": "20261223130000",
+      "file": "20261223130000_two_phase_source_snapshot_capture.sql",
+      "git_blob_sha": "54d70456f0a738e42e3c70ba5f82391ec5d6c55a",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "two_phase_source_snapshot_capture",
+        "production_apply_evidence": "Applied through the Supabase connector at the owner's request; two consecutive scheduled runs succeeded. Identical statements."
+      }
     }
   ]
 }
