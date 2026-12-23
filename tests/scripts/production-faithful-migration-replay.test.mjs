@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import test from 'node:test'
 import {
+  runReplayPreparation,
   planReplayContentPatches,
   planReplayExclusions,
   planReplayLiveVersionShadows,
@@ -1054,4 +1056,35 @@ test('Gemini replay foundation precedes the earliest recovered index and is uniq
   assert.equal(plans([dependency]).length, 0)
   assert.equal(plans([firstIndex, laterIndex]).length, 0)
   assert.equal(plans([dependency, firstIndex, destination]).length, 0)
+})
+
+test('canonical subnational migration suppresses only equivalent archived replay SQL', () => {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'hv-replay-subnational-'))
+  try {
+    const migrations = path.join(temporary, 'supabase/migrations')
+    const controls = path.join(temporary, 'supabase/release-controls')
+    const archive = path.join(controls, 'recovered-migration-sources')
+    fs.mkdirSync(migrations, { recursive: true })
+    fs.mkdirSync(archive, { recursive: true })
+    for (const name of ['pending-production-migration-decisions.json', 'migration-live-version-equivalences.json']) {
+      fs.writeFileSync(path.join(controls, name), '{}')
+    }
+    const canonical = path.join(migrations, '20260922101715_drop_view_if_exists_public_v_jurisdiction_data_d.sql')
+    const recovered = path.join(archive, '20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql')
+    for (const name of ['20260922101323_jurisdiction_data_depth_v1.sql', '20260922110000_jurisdiction_dimension_coverage.sql']) {
+      fs.writeFileSync(path.join(migrations, name), 'select 1;')
+    }
+    const plans = () => runReplayPreparation({ repositoryRoot: temporary }).syntheticFoundations
+      .filter((item) => item.sourceArtifact?.includes('20260922101715'))
+    fs.writeFileSync(recovered, '-- archival header\n\nselect 1;\n')
+    assert.equal(plans().length, 1)
+    fs.writeFileSync(canonical, '-- canonical header\n\nselect 1;\n')
+    assert.equal(plans().length, 0)
+    fs.writeFileSync(canonical, 'select 2;')
+    assert.throws(plans, /differs from recovered production SQL/)
+    fs.unlinkSync(recovered)
+    assert.throws(plans, /ENOENT/)
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true })
+  }
 })
