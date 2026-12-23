@@ -1503,6 +1503,29 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   })
   const contentPatches = planReplayContentPatches({ migrationFiles })
 
+  // Validate the projected replay inventory before changing any files.
+  const projected = new Set(migrationFiles)
+  for (const item of [...exclusions, ...liveVersionShadows]) projected.delete(item.file)
+  for (const file of zeroStateSkips) projected.delete(file)
+  for (const item of [...relocations, ...versionCollisionRenames]) {
+    if (!projected.delete(item.source) || projected.has(item.destination)) {
+      throw new Error(`Conflicting replay relocation: ${item.source} -> ${item.destination}`)
+    }
+    projected.add(item.destination)
+  }
+  for (const item of syntheticFoundations) {
+    if (projected.has(item.destination)) throw new Error(`Conflicting replay foundation: ${item.destination}`)
+    projected.add(item.destination)
+  }
+  const versions = new Map()
+  for (const file of projected) {
+    const version = migrationVersion(file)
+    if (!version) continue
+    const previous = versions.get(version)
+    if (previous) throw new Error(`Unresolved replay migration version ${version}: ${previous}, ${file}`)
+    versions.set(version, file)
+  }
+
   if (apply) {
     for (const item of exclusions) {
       const source = path.join(migrationDirectory, item.file)
