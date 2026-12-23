@@ -1487,7 +1487,20 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   const liveVersionShadows = planReplayLiveVersionShadows({ decisions: equivalences, migrationFiles })
   const relocations = planReplayRelocations({ migrationFiles })
   const versionCollisionRenames = planReplayVersionCollisionRenames({ migrationFiles })
-  const syntheticFoundations = planReplaySyntheticFoundations({ migrationFiles })
+  // The canonical live migration now contains the recovered SQL. Verify the
+  // archived body before suppressing the redundant replay-only materialization.
+  const canonicalSubnational = '20260922101715_drop_view_if_exists_public_v_jurisdiction_data_d.sql'
+  const recoveredSubnational = 'supabase/release-controls/recovered-migration-sources/20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql'
+  const syntheticFoundations = planReplaySyntheticFoundations({ migrationFiles }).filter((item) => {
+    if (item.sourceArtifact !== recoveredSubnational || !migrationFiles.includes(canonicalSubnational)) return true
+    const sqlBody = (sql) => sql.replace(/^(?:--[^\n]*\n)+\s*/, '').trim()
+    const canonical = fs.readFileSync(path.join(migrationDirectory, canonicalSubnational), 'utf8')
+    const archived = fs.readFileSync(path.join(repositoryRoot, recoveredSubnational), 'utf8')
+    if (sqlBody(canonical) !== sqlBody(archived)) {
+      throw new Error('Replay canonical subnational migration differs from recovered production SQL')
+    }
+    return false
+  })
   const contentPatches = planReplayContentPatches({ migrationFiles })
 
   if (apply) {
