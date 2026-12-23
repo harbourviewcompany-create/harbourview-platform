@@ -104,7 +104,7 @@
     "eslint-config-next": "16.5.1",
     "libpg-query": "^18.3.0",
     "postcss": "^8.5.28",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^5.4.5",
     "vite": "8.4.4",
