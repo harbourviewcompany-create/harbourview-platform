@@ -429,6 +429,50 @@
         "production_statement_chars": 3110,
         "production_apply_evidence": "Read-only verification on 2026-12-18 confirmed production live version 20260925183217 (progressive_depth_cycle_batch_tuning) is identical except for one trailing newline to repository migration 20260925190000: statement md5 172f6bf6d5b60c310e71dc10150893c8, 3110 chars. No production history row was changed."
       }
+    },
+    {
+      "live_version": "20261223021612",
+      "repository_version": "20261214204004",
+      "file": "20261214204004_protect_profile_entitlements.sql",
+      "git_blob_sha": "e7eca54ccf64721b71371542b1918d3bc901d924",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "protect_profile_entitlements",
+        "production_apply_evidence": "Applied 2026-12-22 (Ottawa) through the Supabase connector at the owner's request and verified by read-only query. Identical statements; begin/commit omitted."
+      }
+    },
+    {
+      "live_version": "20261223021644",
+      "repository_version": "20260929084500",
+      "file": "20260929084500_expand_client_error_boundaries.sql",
+      "git_blob_sha": "6448d7e5c407cca5ab3ea3ff66d5bc88eb16c70a",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "expand_client_error_boundaries",
+        "production_apply_evidence": "Applied 2026-12-22 (Ottawa) through the Supabase connector at the owner's request and verified by read-only query. Identical statements."
+      }
+    },
+    {
+      "live_version": "20261223021650",
+      "repository_version": "20260919160000",
+      "file": "20260919160000_marketplace_inquiry_commercial_outcome.sql",
+      "git_blob_sha": "dd10429cd8dde951a29f1ea3012429f66f2e975b",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "marketplace_inquiry_commercial_outcome",
+        "production_apply_evidence": "Applied 2026-12-22 (Ottawa) through the Supabase connector at the owner's request and verified by read-only query. Same column, constraint and backfill statements; table-existence wrapper omitted."
+      }
+    },
+    {
+      "live_version": "20261223021709",
+      "repository_version": "20261011152500",
+      "file": "20261011152500_cannabis_export_workspace.sql",
+      "git_blob_sha": "b833048598714cbd3925cbf227f4ea07fa1cb310",
+      "provenance": {
+        "type": "apply_time_alias_current_repair",
+        "production_name": "cannabis_export_workspace",
+        "production_apply_evidence": "Applied 2026-12-22 (Ottawa) through the Supabase connector at the owner's request and verified by read-only query. Same tables, indexes, grants and RLS; per-table RLS/grant statements applied in a loop."
+      }
     }
   ]
 }
