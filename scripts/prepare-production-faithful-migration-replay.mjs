@@ -327,33 +327,6 @@ create table if not exists public._claude_push_staging (
 `,
   },
   {
-    destination: '20260920204959_replay_gemini_embedding_column.sql',
-    before: '20260920205000_optimize_gemini_embedding_queue_scan.sql',
-    required: [
-      '20260617191632_signals_embedding_1024.sql',
-      '20260920205000_optimize_gemini_embedding_queue_scan.sql',
-    ],
-    content: `-- Replay-only reconstruction of the production Gemini embedding column.
---
--- Production has a 1024-dimensional Gemini embedding column on public.signals,
--- but the recovered repository migration history contains consumers of that
--- column without a canonical CREATE/ALTER COLUMN migration. This foundation
--- exists only in the temporary production-faithful replay workspace so later
--- historical migrations can execute. It is never a production migration or
--- migration-ledger entry.
-alter table public.signals
-  a then false
-    when ss.captured_at is null then false
-    when ss.fetch_status <> 'success' then false
-    when ss.captured_text is null or length(ss.captured_text)=0 then false
-    when sr.id is null or sr.source_url is null then false
-    else true
-  end qualifying_snapshot
-from public.source_snapshots ss
-left join public.source_registry sr on sr.id=ss.source_id;
-`,
-  },
-  {
     destination: '20260922189959_replay_gt_market_access_evidence.sql',
     before: '20260922190000_primary_gt_enrichment.sql',
     required: [
@@ -460,12 +433,10 @@ create table if not exists public._claude_push_staging (
 `,
   },
   {
-    destination: '20260920204959_replay_gemini_embedding_column.sql',
-    before: '20260920205000_optimize_gemini_embedding_queue_scan.sql',
-    required: [
-      '20260617191632_signals_embedding_1024.sql',
-      '20260920205000_optimize_gemini_embedding_queue_scan.sql',
-    ],
+    destination: '20260920133005_replay_gemini_embedding_column.sql',
+    before: '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql',
+    fallbackBefore: '20260920205000_optimize_gemini_embedding_queue_scan.sql',
+    required: ['20260617191632_signals_embedding_1024.sql'],
     content: `-- Replay-only reconstruction of the production Gemini embedding column.
 --
 -- Production has a 1024-dimensional Gemini embedding column on public.signals,
@@ -1484,6 +1455,9 @@ export function planReplaySyntheticFoundations({ migrationFiles }) {
   // canonical copies, while earlier duplicates may contain truncated recovery
   // text. Reverse-filter-reverse keeps the canonical source order intact.
   return [...REPLAY_SYNTHETIC_FOUNDATIONS]
+    .map((item) => !fileSet.has(item.before) && item.fallbackBefore && fileSet.has(item.fallbackBefore)
+      ? { ...item, before: item.fallbackBefore }
+      : item)
     .reverse()
     .filter((item) => {
       if (seenDestinations.has(item.destination)) return false
@@ -1513,8 +1487,44 @@ export function runReplayPreparation({ repositoryRoot = process.cwd(), apply = f
   const liveVersionShadows = planReplayLiveVersionShadows({ decisions: equivalences, migrationFiles })
   const relocations = planReplayRelocations({ migrationFiles })
   const versionCollisionRenames = planReplayVersionCollisionRenames({ migrationFiles })
-  const syntheticFoundations = planReplaySyntheticFoundations({ migrationFiles })
+  // The canonical live migration now contains the recovered SQL. Verify the
+  // archived body before suppressing the redundant replay-only materialization.
+  const canonicalSubnational = '20260922101715_drop_view_if_exists_public_v_jurisdiction_data_d.sql'
+  const recoveredSubnational = 'supabase/release-controls/recovered-migration-sources/20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql'
+  const syntheticFoundations = planReplaySyntheticFoundations({ migrationFiles }).filter((item) => {
+    if (item.sourceArtifact !== recoveredSubnational || !migrationFiles.includes(canonicalSubnational)) return true
+    const sqlBody = (sql) => sql.replace(/^(?:--[^\n]*\n)+\s*/, '').trim()
+    const canonical = fs.readFileSync(path.join(migrationDirectory, canonicalSubnational), 'utf8')
+    const archived = fs.readFileSync(path.join(repositoryRoot, recoveredSubnational), 'utf8')
+    if (sqlBody(canonical) !== sqlBody(archived)) {
+      throw new Error('Replay canonical subnational migration differs from recovered production SQL')
+    }
+    return false
+  })
   const contentPatches = planReplayContentPatches({ migrationFiles })
+
+  // Validate the projected replay inventory before changing any files.
+  const projected = new Set(migrationFiles)
+  for (const item of [...exclusions, ...liveVersionShadows]) projected.delete(item.file)
+  for (const file of zeroStateSkips) projected.delete(file)
+  for (const item of [...relocations, ...versionCollisionRenames]) {
+    if (!projected.delete(item.source) || projected.has(item.destination)) {
+      throw new Error(`Conflicting replay relocation: ${item.source} -> ${item.destination}`)
+    }
+    projected.add(item.destination)
+  }
+  for (const item of syntheticFoundations) {
+    if (projected.has(item.destination)) throw new Error(`Conflicting replay foundation: ${item.destination}`)
+    projected.add(item.destination)
+  }
+  const versions = new Map()
+  for (const file of projected) {
+    const version = migrationVersion(file)
+    if (!version) continue
+    const previous = versions.get(version)
+    if (previous) throw new Error(`Unresolved replay migration version ${version}: ${previous}, ${file}`)
+    versions.set(version, file)
+  }
 
   if (apply) {
     for (const item of exclusions) {

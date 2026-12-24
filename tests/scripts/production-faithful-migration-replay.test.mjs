@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import test from 'node:test'
 import {
+  runReplayPreparation,
   planReplayContentPatches,
   planReplayExclusions,
   planReplayLiveVersionShadows,
@@ -390,10 +392,10 @@ test('replay materializes the missing education policy identities immediately be
   assert.match(foundation.content, /policyname = 'public read sections of published modules'/i)
 
   const gemini = syntheticFoundations.find(
-    (item) => item.destination === '20260920204959_replay_gemini_embedding_column.sql',
+    (item) => item.destination === '20260920133005_replay_gemini_embedding_column.sql',
   )
   assert.ok(gemini)
-  assert.equal(gemini.before, '20260920205000_optimize_gemini_embedding_queue_scan.sql')
+  assert.equal(gemini.before, '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql')
   assert.match(gemini.content, /embedding_gemini_1024 vector\(1024\)/)
 
   const claudeStaging = syntheticFoundations.find(
@@ -1032,4 +1034,85 @@ test('replay compares market_access_status as text so either column shape works'
   assert.match(patch.replacement, /WHERE market_access_status::text IS DISTINCT FROM \(CASE regulatory_tier/)
   // The SET clause keeps its enum cast; only the predicate changes.
   assert.match(original, /END::market_access_status\nWHERE/)
+})
+
+
+test('Gemini replay foundation precedes the earliest recovered index and is unique', () => {
+  const dependency = '20260617191632_signals_embedding_1024.sql'
+  const firstIndex = '20260920133006_create_index_if_not_exists_idx_signals_pending_g.sql'
+  const laterIndex = '20260920205000_optimize_gemini_embedding_queue_scan.sql'
+  const destination = '20260920133005_replay_gemini_embedding_column.sql'
+  const plans = (migrationFiles) => planReplaySyntheticFoundations({ migrationFiles })
+    .filter((item) => item.destination.includes('gemini_embedding_column'))
+  const [foundation] = plans([dependency, firstIndex, laterIndex])
+  assert.equal(plans([dependency, firstIndex, laterIndex]).length, 1)
+  assert.equal(foundation.destination, destination)
+  assert.equal(foundation.before, firstIndex)
+  assert.ok(destination < firstIndex)
+  assert.match(foundation.content, /add column if not exists embedding_gemini_1024 vector\(1024\)/)
+  assert.equal(plans([dependency, firstIndex]).length, 1)
+  assert.equal(plans([dependency, laterIndex]).length, 1)
+  assert.equal(plans([dependency, laterIndex])[0].before, laterIndex)
+  assert.equal(plans([dependency]).length, 0)
+  assert.equal(plans([firstIndex, laterIndex]).length, 0)
+  assert.equal(plans([dependency, firstIndex, destination]).length, 0)
+})
+
+test('canonical subnational migration suppresses only equivalent archived replay SQL', () => {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'hv-replay-subnational-'))
+  try {
+    const migrations = path.join(temporary, 'supabase/migrations')
+    const controls = path.join(temporary, 'supabase/release-controls')
+    const archive = path.join(controls, 'recovered-migration-sources')
+    fs.mkdirSync(migrations, { recursive: true })
+    fs.mkdirSync(archive, { recursive: true })
+    for (const name of ['pending-production-migration-decisions.json', 'migration-live-version-equivalences.json']) {
+      fs.writeFileSync(path.join(controls, name), '{}')
+    }
+    const canonical = path.join(migrations, '20260922101715_drop_view_if_exists_public_v_jurisdiction_data_d.sql')
+    const recovered = path.join(archive, '20260922101715_jurisdiction_data_depth_subnational_source_alignment_v2.sql')
+    for (const name of ['20260922101323_jurisdiction_data_depth_v1.sql', '20260922110000_jurisdiction_dimension_coverage.sql']) {
+      fs.writeFileSync(path.join(migrations, name), 'select 1;')
+    }
+    const plans = () => runReplayPreparation({ repositoryRoot: temporary }).syntheticFoundations
+      .filter((item) => item.sourceArtifact?.includes('20260922101715'))
+    fs.writeFileSync(recovered, '-- archival header\n\nselect 1;\n')
+    assert.equal(plans().length, 1)
+    fs.writeFileSync(canonical, '-- canonical header\n\nselect 1;\n')
+    assert.equal(plans().length, 0)
+    fs.writeFileSync(canonical, 'select 2;')
+    assert.throws(plans, /differs from recovered production SQL/)
+    fs.unlinkSync(recovered)
+    assert.throws(plans, /ENOENT/)
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true })
+  }
+})
+
+test('unresolved migration versions fail before staging mutates files', () => {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'hv-replay-collision-'))
+  try {
+    const migrations = path.join(temporary, 'supabase/migrations')
+    const controls = path.join(temporary, 'supabase/release-controls')
+    fs.mkdirSync(migrations, { recursive: true })
+    fs.mkdirSync(controls, { recursive: true })
+    for (const name of ['pending-production-migration-decisions.json', 'migration-live-version-equivalences.json']) {
+      fs.writeFileSync(path.join(controls, name), '{}')
+    }
+    const first = '20990101000000_first.sql'
+    const second = '20990101000000_second.sql'
+    fs.writeFileSync(path.join(migrations, first), 'select 1;')
+    fs.writeFileSync(path.join(migrations, second), 'select 2;')
+    for (const apply of [false, true]) {
+      assert.throws(() => runReplayPreparation({ repositoryRoot: temporary, apply }),
+        /Unresolved replay migration version 20990101000000/)
+      assert.deepEqual(fs.readdirSync(migrations).sort(), [first, second])
+      assert.equal(fs.readFileSync(path.join(migrations, first), 'utf8'), 'select 1;')
+      assert.equal(fs.readFileSync(path.join(migrations, second), 'utf8'), 'select 2;')
+    }
+    fs.renameSync(path.join(migrations, second), path.join(migrations, '20990101000001_second.sql'))
+    assert.doesNotThrow(() => runReplayPreparation({ repositoryRoot: temporary, apply: false }))
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true })
+  }
 })
