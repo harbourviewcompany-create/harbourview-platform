@@ -34,7 +34,7 @@ describe('evidence-backed Market Access publication', () => {
     }, now)).toEqual({ tier: 'legal_commercial_access', provenance: 'legacy' })
   })
 
-  it('does not use a stale or review-flagged legacy tier as fallback', () => {
+  it('labels a stale tier unverified and keeps review-flagged records neutral', () => {
     expect(resolveGlobeRegulatoryTier({
       regulatory_tier: 'legal_commercial_access',
       regulatory_tier_needs_review: true,
@@ -44,7 +44,7 @@ describe('evidence-backed Market Access publication', () => {
       regulatory_tier: 'legal_commercial_access',
       regulatory_tier_needs_review: false,
       regulatory_tier_last_derived_at: '2026-01-01T00:00:00Z',
-    }, now)).toEqual({ tier: null, provenance: null })
+    }, now)).toEqual({ tier: 'legal_commercial_access', provenance: 'unverified' })
   })
 
   it('loads both evidence-backed publication fields and legacy coverage fields', () => {

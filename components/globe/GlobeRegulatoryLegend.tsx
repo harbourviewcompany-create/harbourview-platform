@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { RegulatoryTier } from '@/lib/globe/globe-materials'
+import { useGlobe } from './GlobeProvider'
 
 /**
  * Legend for the regulatory-tier globe colouring.
@@ -54,6 +55,9 @@ const SWATCHES: Record<RegulatoryTier, string> = {
 }
 
 export function GlobeRegulatoryLegend() {
+  const { liveData } = useGlobe()
+  const unverifiedCount =
+    liveData?.countries.filter((c) => c.regulatoryTierProvenance === 'unverified').length ?? 0
   // Collapsed by default: on a small viewport the full panel can eat close to
   // half the visible globe before a user has done anything. The globe itself
   // is the point; the legend is reference material a user pulls up, not a
@@ -79,7 +83,7 @@ export function GlobeRegulatoryLegend() {
           ))}
         </span>
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d8be76]/80">
-          Market access
+          {unverifiedCount > 0 ? 'Market access · unverified' : 'Market access'}
         </span>
       </button>
     )
@@ -128,6 +132,13 @@ export function GlobeRegulatoryLegend() {
           </li>
         ))}
       </ul>
+
+      {unverifiedCount > 0 ? (
+        <p role="note" className="mt-2.5 border-t border-white/8 pt-2 text-[10px] leading-[14px] text-[#f2c53d]">
+          {unverifiedCount} jurisdictions show an older classification that is not currently
+          verified. Check the primary source before relying on it.
+        </p>
+      ) : null}
 
       {/* Countries with no reviewed tier keep the neutral plate. Say so, rather
           than letting a viewer read "unreviewed" as "prohibited". */}
